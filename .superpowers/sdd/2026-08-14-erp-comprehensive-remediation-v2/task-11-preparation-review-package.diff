@@ -1,0 +1,464 @@
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/.env.example" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/.env.example"
+index a55f50e..a8f9bcd 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/.env.example"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/.env.example"
+@@ -3,3 +3,5 @@ DB_USERNAME=erp
+ DB_PASSWORD=change-me
+ JWT_SECRET=replace-with-at-least-32-random-bytes
+ FORCE_INITIAL_PASSWORD_CHANGE=true
++# Keep false for normal application and Compose startup. Controlled migration runs override it explicitly.
++FLYWAY_ENABLED=false
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/docker-compose.yml" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/docker-compose.yml"
+index 8a1c4fd..5b26bab 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/docker-compose.yml"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/docker-compose.yml"
+@@ -39,6 +39,7 @@ services:
+       REDIS_HOST: redis
+       JWT_SECRET: ${JWT_SECRET:-replace-this-development-jwt-secret-before-production}
+       FORCE_INITIAL_PASSWORD_CHANGE: "false"
++      FLYWAY_ENABLED: "false"
+       CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost,http://127.0.0.1
+     ports:
+       - "127.0.0.1:8080:8080"
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/pom.xml" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/pom.xml"
+index fa9844a..203a4ca 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/pom.xml"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/pom.xml"
+@@ -33,10 +33,13 @@
+     <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-impl</artifactId><version>${jjwt.version}</version><scope>runtime</scope></dependency>
+     <dependency><groupId>io.jsonwebtoken</groupId><artifactId>jjwt-jackson</artifactId><version>${jjwt.version}</version><scope>runtime</scope></dependency>
+     <dependency><groupId>org.apache.poi</groupId><artifactId>poi-ooxml</artifactId><version>${poi.version}</version></dependency>
++    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
++    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-mysql</artifactId></dependency>
+     <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><optional>true</optional></dependency>
+     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+     <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
++    <dependency><groupId>org.testcontainers</groupId><artifactId>mysql</artifactId><scope>test</scope></dependency>
+   </dependencies>
+   <build>
+     <plugins>
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/src/main/resources/application.yml" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/application.yml"
+index 8ecff19..17a7fc0 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/src/main/resources/application.yml"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/application.yml"
+@@ -8,6 +8,10 @@ spring:
+     username: ${DB_USERNAME:erp}
+     password: ${DB_PASSWORD:erp_dev_password}
+     driver-class-name: com.mysql.cj.jdbc.Driver
++  flyway:
++    enabled: ${FLYWAY_ENABLED:false}
++    baseline-on-migrate: true
++    baseline-version: 1
+   data:
+     redis:
+       host: ${REDIS_HOST:localhost}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V1__baseline_schema.sql" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V1__baseline_schema.sql"
+new file mode 100644
+index 0000000..32f8f91
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V1__baseline_schema.sql"
+@@ -0,0 +1,47 @@
++SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
++
++CREATE TABLE IF NOT EXISTS sys_department (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, dept_name VARCHAR(100) NOT NULL UNIQUE, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL
++);
++CREATE TABLE IF NOT EXISTS sys_user (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, username VARCHAR(50) NOT NULL UNIQUE, real_name VARCHAR(50) NOT NULL, phone VARCHAR(20), password_hash VARCHAR(255) NOT NULL, dept_id BIGINT, status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', last_login_at DATETIME NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_user_status(status), CONSTRAINT fk_user_dept FOREIGN KEY(dept_id) REFERENCES sys_department(id)
++);
++CREATE TABLE IF NOT EXISTS sys_role (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, role_code VARCHAR(50) NOT NULL UNIQUE, role_name VARCHAR(100) NOT NULL UNIQUE, status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL
++);
++CREATE TABLE IF NOT EXISTS sys_permission (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, permission_code VARCHAR(100) NOT NULL UNIQUE, permission_name VARCHAR(100) NOT NULL, created_at DATETIME NOT NULL
++);
++CREATE TABLE IF NOT EXISTS sys_user_role (user_id BIGINT NOT NULL, role_id BIGINT NOT NULL, PRIMARY KEY(user_id,role_id), CONSTRAINT fk_ur_user FOREIGN KEY(user_id) REFERENCES sys_user(id), CONSTRAINT fk_ur_role FOREIGN KEY(role_id) REFERENCES sys_role(id));
++CREATE TABLE IF NOT EXISTS sys_role_permission (role_id BIGINT NOT NULL, permission_id BIGINT NOT NULL, PRIMARY KEY(role_id,permission_id), CONSTRAINT fk_rp_role FOREIGN KEY(role_id) REFERENCES sys_role(id), CONSTRAINT fk_rp_permission FOREIGN KEY(permission_id) REFERENCES sys_permission(id));
++
++CREATE TABLE IF NOT EXISTS customer (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, customer_code VARCHAR(50) NOT NULL UNIQUE, customer_name VARCHAR(200) NOT NULL, customer_type VARCHAR(50), contact_name VARCHAR(50), phone VARCHAR(20), status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', address VARCHAR(255), remark VARCHAR(500), created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_customer_name(customer_name), INDEX idx_customer_status(status)
++);
++CREATE TABLE IF NOT EXISTS supplier (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, supplier_code VARCHAR(50) NOT NULL UNIQUE, supplier_name VARCHAR(200) NOT NULL, supplier_type VARCHAR(50), contact_name VARCHAR(50), phone VARCHAR(20), status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', address VARCHAR(255), remark VARCHAR(500), created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_supplier_name(supplier_name), INDEX idx_supplier_status(status)
++);
++CREATE TABLE IF NOT EXISTS inventory_item (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, sku VARCHAR(100) NOT NULL UNIQUE, product_name VARCHAR(200) NOT NULL, category VARCHAR(100), specification VARCHAR(200), unit VARCHAR(20), unit_cost DECIMAL(18,2) NOT NULL DEFAULT 0, quantity INT NOT NULL DEFAULT 0, available_quantity INT NOT NULL DEFAULT 0, warning_threshold INT NOT NULL DEFAULT 0, status VARCHAR(30) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_inventory_name(product_name), INDEX idx_inventory_category(category), INDEX idx_inventory_status(status)
++);
++CREATE TABLE IF NOT EXISTS sales_order (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_no VARCHAR(50) NOT NULL UNIQUE, customer_id BIGINT NOT NULL, total_amount DECIMAL(18,2) NOT NULL DEFAULT 0, order_date DATE NOT NULL, delivery_date DATE, status VARCHAR(30) NOT NULL, remark VARCHAR(500), created_by BIGINT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_sales_date(order_date), INDEX idx_sales_status(status), CONSTRAINT fk_sales_customer FOREIGN KEY(customer_id) REFERENCES customer(id)
++);
++CREATE TABLE IF NOT EXISTS sales_order_item (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_id BIGINT NOT NULL, item_id BIGINT NOT NULL, quantity INT NOT NULL, unit_price DECIMAL(18,2) NOT NULL, discount DECIMAL(8,2) NOT NULL DEFAULT 100, amount DECIMAL(18,2) NOT NULL, CONSTRAINT fk_soi_order FOREIGN KEY(order_id) REFERENCES sales_order(id) ON DELETE CASCADE, CONSTRAINT fk_soi_item FOREIGN KEY(item_id) REFERENCES inventory_item(id)
++);
++CREATE TABLE IF NOT EXISTS purchase_order (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_no VARCHAR(50) NOT NULL UNIQUE, supplier_id BIGINT NOT NULL, total_amount DECIMAL(18,2) NOT NULL DEFAULT 0, order_date DATE NOT NULL, expected_arrival_date DATE, status VARCHAR(30) NOT NULL, remark VARCHAR(500), created_by BIGINT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_purchase_date(order_date), INDEX idx_purchase_status(status), CONSTRAINT fk_purchase_supplier FOREIGN KEY(supplier_id) REFERENCES supplier(id)
++);
++CREATE TABLE IF NOT EXISTS production_order (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_no VARCHAR(50) NOT NULL UNIQUE, product_name VARCHAR(200) NOT NULL, planned_quantity INT NOT NULL, planned_start_date DATE, planned_end_date DATE, status VARCHAR(30) NOT NULL, remark VARCHAR(500), created_by BIGINT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_production_status(status), INDEX idx_production_date(planned_start_date)
++);
++CREATE TABLE IF NOT EXISTS receivable (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, bill_no VARCHAR(50) NOT NULL UNIQUE, customer_id BIGINT NOT NULL, receivable_amount DECIMAL(18,2) NOT NULL, received_amount DECIMAL(18,2) NOT NULL DEFAULT 0, outstanding_amount DECIMAL(18,2) NOT NULL DEFAULT 0, due_date DATE, status VARCHAR(30) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_receivable_status(status), INDEX idx_receivable_due(due_date), CONSTRAINT fk_receivable_customer FOREIGN KEY(customer_id) REFERENCES customer(id)
++);
++CREATE TABLE IF NOT EXISTS inventory_transaction (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, sku VARCHAR(100) NOT NULL, type VARCHAR(20) NOT NULL, quantity INT NOT NULL, business_no VARCHAR(100), remark VARCHAR(500), operator_id BIGINT, created_at DATETIME NOT NULL, INDEX idx_tx_sku_time(sku,created_at), INDEX idx_tx_business(business_no)
++);
++CREATE TABLE IF NOT EXISTS sys_audit_log (
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, user_id BIGINT, module VARCHAR(50), action VARCHAR(255), target_id BIGINT, request_method VARCHAR(20), request_uri VARCHAR(255), ip VARCHAR(64), detail VARCHAR(1000), created_at DATETIME NOT NULL, INDEX idx_audit_user_time(user_id,created_at), INDEX idx_audit_module(module)
++);
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V2__sales_order_item_timestamps.sql" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V2__sales_order_item_timestamps.sql"
+new file mode 100644
+index 0000000..227961c
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/main/resources/db/migration/V2__sales_order_item_timestamps.sql"
+@@ -0,0 +1,13 @@
++ALTER TABLE sales_order_item
++  ADD COLUMN created_at DATETIME NULL AFTER amount,
++  ADD COLUMN updated_at DATETIME NULL AFTER created_at;
++
++UPDATE sales_order_item soi
++JOIN sales_order so ON so.id = soi.order_id
++SET soi.created_at = so.created_at,
++    soi.updated_at = so.updated_at
++WHERE soi.created_at IS NULL OR soi.updated_at IS NULL;
++
++ALTER TABLE sales_order_item
++  MODIFY created_at DATETIME NOT NULL,
++  MODIFY updated_at DATETIME NOT NULL;
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+new file mode 100644
+index 0000000..e8ba27a
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+@@ -0,0 +1,280 @@
++package com.example.erp.migration;
++
++import org.flywaydb.core.Flyway;
++import org.flywaydb.core.api.MigrationVersion;
++import org.flywaydb.core.api.output.MigrateResult;
++import org.junit.jupiter.api.Test;
++import org.springframework.core.io.ClassPathResource;
++import org.springframework.jdbc.datasource.init.ScriptUtils;
++import org.testcontainers.containers.MySQLContainer;
++
++import java.sql.Connection;
++import java.sql.DriverManager;
++import java.sql.PreparedStatement;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++import java.sql.Statement;
++import java.time.LocalDateTime;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++class FlywayMigrationMySqlTest {
++    private static final String MYSQL_IMAGE = "mysql:8.4";
++    private static final String MIGRATION_LOCATION = "classpath:db/migration";
++
++    @Test
++    void emptyDatabaseMigratesThroughV1AndV2() throws Exception {
++        assertMigrationResourcesPresent();
++        try (MySQLContainer<?> mysql = newDisposableMySql()) {
++            mysql.start();
++            Flyway flyway = flyway(mysql, false);
++
++            MigrateResult result = flyway.migrate();
++
++            assertEquals(2, result.migrationsExecuted);
++            assertSuccessfulMigration(mysql, "1", "SQL");
++            assertSuccessfulMigration(mysql, "2", "SQL");
++            LocalDateTime createdAt = LocalDateTime.parse("2026-08-14T09:30:00");
++            LocalDateTime updatedAt = LocalDateTime.parse("2026-08-14T10:45:00");
++            long orderId = insertOrder(mysql, createdAt, updatedAt);
++            long itemRowId = insertMigratedOrderItem(mysql, orderId, createdAt, updatedAt);
++            assertTimestampColumnsNotNull(mysql);
++            assertItemTimestampsPresent(mysql, itemRowId);
++            flyway.validate();
++        }
++    }
++
++    @Test
++    void nonEmptyDatabaseBaselinesV1AndBackfillsExistingOrderItem() throws Exception {
++        assertMigrationResourcesPresent();
++        try (MySQLContainer<?> mysql = newDisposableMySql()) {
++            mysql.start();
++            executeV1WithoutFlywayHistory(mysql);
++            LocalDateTime createdAt = LocalDateTime.parse("2026-08-13T08:15:00");
++            LocalDateTime updatedAt = LocalDateTime.parse("2026-08-14T16:20:00");
++            long orderId = insertOrder(mysql, createdAt, updatedAt);
++            long itemRowId = insertLegacyOrderItem(mysql, orderId);
++            assertEquals(0, countHistoryTable(mysql));
++
++            Flyway flyway = flyway(mysql, true);
++            MigrateResult result = flyway.migrate();
++
++            assertEquals(1, result.migrationsExecuted);
++            assertSuccessfulMigration(mysql, "1", "BASELINE");
++            assertSuccessfulMigration(mysql, "2", "SQL");
++            assertTimestampColumnsNotNull(mysql);
++            assertItemTimestamps(mysql, itemRowId, createdAt, updatedAt);
++            flyway.validate();
++        }
++    }
++
++    private static MySQLContainer<?> newDisposableMySql() {
++        return new MySQLContainer<>(MYSQL_IMAGE)
++            .withDatabaseName("erp")
++            .withUsername("erp_test")
++            .withPassword("erp_test_password");
++    }
++
++    private static void assertMigrationResourcesPresent() {
++        assertTrue(
++            new ClassPathResource("db/migration/V1__baseline_schema.sql").exists(),
++            "V1 baseline migration must exist"
++        );
++        assertTrue(
++            new ClassPathResource("db/migration/V2__sales_order_item_timestamps.sql").exists(),
++            "V2 timestamp migration must exist"
++        );
++    }
++
++    private static Flyway flyway(MySQLContainer<?> mysql, boolean baselineOnMigrate) {
++        return Flyway.configure()
++            .dataSource(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword())
++            .locations(MIGRATION_LOCATION)
++            .baselineOnMigrate(baselineOnMigrate)
++            .baselineVersion(MigrationVersion.fromVersion("1"))
++            .load();
++    }
++
++    private static void executeV1WithoutFlywayHistory(MySQLContainer<?> mysql) throws SQLException {
++        try (Connection connection = connection(mysql)) {
++            ScriptUtils.executeSqlScript(
++                connection,
++                new ClassPathResource("db/migration/V1__baseline_schema.sql")
++            );
++        }
++    }
++
++    private static long insertOrder(
++        MySQLContainer<?> mysql,
++        LocalDateTime createdAt,
++        LocalDateTime updatedAt
++    ) throws SQLException {
++        try (Connection connection = connection(mysql)) {
++            execute(connection, """
++                INSERT INTO customer (
++                    customer_code, customer_name, status, created_at, updated_at
++                ) VALUES ('C-MIGRATION', 'Migration Customer', 'ACTIVE', ?, ?)
++                """, createdAt, updatedAt);
++            execute(connection, """
++                INSERT INTO inventory_item (
++                    sku, product_name, unit_cost, quantity, available_quantity,
++                    warning_threshold, status, created_at, updated_at
++                ) VALUES ('SKU-MIGRATION', 'Migration Item', 10.00, 5, 5, 1, 'NORMAL', ?, ?)
++                """, createdAt, updatedAt);
++            try (PreparedStatement statement = connection.prepareStatement("""
++                    INSERT INTO sales_order (
++                        order_no, customer_id, total_amount, order_date, status,
++                        created_at, updated_at
++                    ) VALUES ('SO-MIGRATION', 1, 10.00, '2026-08-14', 'PENDING_REVIEW', ?, ?)
++                    """, Statement.RETURN_GENERATED_KEYS)) {
++                statement.setObject(1, createdAt);
++                statement.setObject(2, updatedAt);
++                assertEquals(1, statement.executeUpdate());
++                return generatedId(statement);
++            }
++        }
++    }
++
++    private static long insertLegacyOrderItem(MySQLContainer<?> mysql, long orderId) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 INSERT INTO sales_order_item (
++                     order_id, item_id, quantity, unit_price, discount, amount
++                 ) VALUES (?, 1, 1, 10.00, 100.00, 10.00)
++                 """, Statement.RETURN_GENERATED_KEYS)) {
++            statement.setLong(1, orderId);
++            assertEquals(1, statement.executeUpdate());
++            return generatedId(statement);
++        }
++    }
++
++    private static long insertMigratedOrderItem(
++        MySQLContainer<?> mysql,
++        long orderId,
++        LocalDateTime createdAt,
++        LocalDateTime updatedAt
++    ) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 INSERT INTO sales_order_item (
++                     order_id, item_id, quantity, unit_price, discount, amount,
++                     created_at, updated_at
++                 ) VALUES (?, 1, 1, 10.00, 100.00, 10.00, ?, ?)
++                 """, Statement.RETURN_GENERATED_KEYS)) {
++            statement.setLong(1, orderId);
++            statement.setObject(2, createdAt);
++            statement.setObject(3, updatedAt);
++            assertEquals(1, statement.executeUpdate());
++            return generatedId(statement);
++        }
++    }
++
++    private static void assertTimestampColumnsNotNull(MySQLContainer<?> mysql) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 SELECT COUNT(*)
++                 FROM information_schema.columns
++                 WHERE table_schema = DATABASE()
++                   AND table_name = 'sales_order_item'
++                   AND column_name IN ('created_at', 'updated_at')
++                   AND is_nullable = 'NO'
++                 """);
++             ResultSet result = statement.executeQuery()) {
++            assertTrue(result.next());
++            assertEquals(2, result.getInt(1));
++        }
++    }
++
++    private static void assertItemTimestampsPresent(MySQLContainer<?> mysql, long itemRowId)
++        throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 SELECT created_at, updated_at FROM sales_order_item WHERE id = ?
++                 """)) {
++            statement.setLong(1, itemRowId);
++            try (ResultSet result = statement.executeQuery()) {
++                assertTrue(result.next());
++                assertNotNull(result.getTimestamp("created_at"));
++                assertNotNull(result.getTimestamp("updated_at"));
++            }
++        }
++    }
++
++    private static void assertItemTimestamps(
++        MySQLContainer<?> mysql,
++        long itemRowId,
++        LocalDateTime expectedCreatedAt,
++        LocalDateTime expectedUpdatedAt
++    ) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 SELECT created_at, updated_at FROM sales_order_item WHERE id = ?
++                 """)) {
++            statement.setLong(1, itemRowId);
++            try (ResultSet result = statement.executeQuery()) {
++                assertTrue(result.next());
++                assertEquals(expectedCreatedAt, result.getTimestamp("created_at").toLocalDateTime());
++                assertEquals(expectedUpdatedAt, result.getTimestamp("updated_at").toLocalDateTime());
++            }
++        }
++    }
++
++    private static void assertSuccessfulMigration(
++        MySQLContainer<?> mysql,
++        String version,
++        String type
++    ) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 SELECT COUNT(*)
++                 FROM flyway_schema_history
++                 WHERE version = ? AND type = ? AND success = 1
++                 """)) {
++            statement.setString(1, version);
++            statement.setString(2, type);
++            try (ResultSet result = statement.executeQuery()) {
++                assertTrue(result.next());
++                assertEquals(1, result.getInt(1));
++            }
++        }
++    }
++
++    private static int countHistoryTable(MySQLContainer<?> mysql) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement("""
++                 SELECT COUNT(*)
++                 FROM information_schema.tables
++                 WHERE table_schema = DATABASE() AND table_name = 'flyway_schema_history'
++                 """);
++             ResultSet result = statement.executeQuery()) {
++            assertTrue(result.next());
++            return result.getInt(1);
++        }
++    }
++
++    private static Connection connection(MySQLContainer<?> mysql) throws SQLException {
++        return DriverManager.getConnection(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword());
++    }
++
++    private static void execute(
++        Connection connection,
++        String sql,
++        LocalDateTime createdAt,
++        LocalDateTime updatedAt
++    ) throws SQLException {
++        try (PreparedStatement statement = connection.prepareStatement(sql)) {
++            statement.setObject(1, createdAt);
++            statement.setObject(2, updatedAt);
++            assertEquals(1, statement.executeUpdate());
++        }
++    }
++
++    private static long generatedId(PreparedStatement statement) throws SQLException {
++        try (ResultSet keys = statement.getGeneratedKeys()) {
++            assertTrue(keys.next());
++            return keys.getLong(1);
++        }
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/src/test/resources/application.yml" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/test/resources/application.yml"
+index 3b51b7e..54566fb 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/erp-server/src/test/resources/application.yml"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/erp-server/src/test/resources/application.yml"
+@@ -4,6 +4,8 @@ spring:
+     username: sa
+     password:
+     driver-class-name: org.h2.Driver
++  flyway:
++    enabled: false
+   sql:
+     init:
+       mode: always
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/snapshot-manifest.txt" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/snapshot-manifest.txt"
+index 2a6a339..cd08e57 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/snapshot-manifest.txt"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/snapshot-manifest.txt"
+@@ -1,11 +1,11 @@
+-PRESENT	F49A68F7A3FD4B783FE179E8AB8C1EB4BE08C4062629EB18B56D580FC99B4ED6	erp-server\pom.xml
+-PRESENT	E45A979B4B3B595B21E4C2E391D0BC7341D4344A3B6C0DA02123C981BBFD7026	erp-server\src\main\resources\application.yml
+-PRESENT	B103AF8CC5B9447155D5FC353355D9CA76B0B8A4EE62CD1D7B917C153F1BAC35	erp-server\src\test\resources\application.yml
+-MISSING	-	erp-server\src\main\resources\db\migration\V1__baseline_schema.sql
+-MISSING	-	erp-server\src\main\resources\db\migration\V2__sales_order_item_timestamps.sql
++PRESENT	956F60166B310E9339C1BE3FFED227E2367C9A39023B26BD1DC7E1950536C770	erp-server\pom.xml
++PRESENT	028CF7ED369C309044F0B5A72369AD9A3694166AF3170F7A0D452FE71DD1EE59	erp-server\src\main\resources\application.yml
++PRESENT	FBCE597479A747AE78BA799B5501FA232090EEA8D9380653753BDBA78949F74E	erp-server\src\test\resources\application.yml
++PRESENT	7ED741DC41E0EC44DC039B6AA54DA5DCD43FB4B0F15FC7597C42BCF26C257E79	erp-server\src\main\resources\db\migration\V1__baseline_schema.sql
++PRESENT	2A3EF21D4F1F61F9C621AF43A715150F0FCD5078B4DF6697D5E3DD46B1435596	erp-server\src\main\resources\db\migration\V2__sales_order_item_timestamps.sql
+ PRESENT	9646AD2E6DF49CDFC261322601705CA01827F73EB6CBA57EDB19A588A118E415	erp-server\src\main\java\com\example\erp\sales\entity\SalesOrderItem.java
+-MISSING	-	erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
+-PRESENT	31FDE1C4C72361E0528359349945BE2A07184C9C177520BED68E7FA8955762CC	sql\schema.sql
+-PRESENT	1BEB00DDF4AE62423518FFF5C92B3DBE1A4CE15A780C034E78CB47D4A153457D	docker-compose.yml
+-PRESENT	44980F6A30D238418B33A96A41122E07525FFF9E8118C83DBB3514BDC3EB0860	.env.example
++PRESENT	FA6DBA846E53D441C0B27B2FF10DF4C4800651F69EE44857401A6432E57A129B	erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
++PRESENT	35C95E8037AB5EFF4D3673D5BEBAD3D66939D1DAF71667E061D0A120E14ABAE4	sql\schema.sql
++PRESENT	80E2DEE45402C6F46D9629595AC3B1BC3ACE92A27DA0141139DE1721EA6A31E8	docker-compose.yml
++PRESENT	3A1E9ADE7A064C18E233BA823E86C55C826FC0EB0554EB505980A8DA32D17630	.env.example
+ PRESENT	CE6B43A805C2D2CA847B7C3B556681B4820ADA3AE7761824FF4977796D2121F5	README.md
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/sql/schema.sql" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/sql/schema.sql"
+index 3012d3a..1ee2325 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11/sql/schema.sql"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation/sql/schema.sql"
+@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS sales_order (
+   id BIGINT PRIMARY KEY AUTO_INCREMENT, order_no VARCHAR(50) NOT NULL UNIQUE, customer_id BIGINT NOT NULL, total_amount DECIMAL(18,2) NOT NULL DEFAULT 0, order_date DATE NOT NULL, delivery_date DATE, status VARCHAR(30) NOT NULL, remark VARCHAR(500), created_by BIGINT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_sales_date(order_date), INDEX idx_sales_status(status), CONSTRAINT fk_sales_customer FOREIGN KEY(customer_id) REFERENCES customer(id)
+ );
+ CREATE TABLE IF NOT EXISTS sales_order_item (
+-  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_id BIGINT NOT NULL, item_id BIGINT NOT NULL, quantity INT NOT NULL, unit_price DECIMAL(18,2) NOT NULL, discount DECIMAL(8,2) NOT NULL DEFAULT 100, amount DECIMAL(18,2) NOT NULL, CONSTRAINT fk_soi_order FOREIGN KEY(order_id) REFERENCES sales_order(id) ON DELETE CASCADE, CONSTRAINT fk_soi_item FOREIGN KEY(item_id) REFERENCES inventory_item(id)
++  id BIGINT PRIMARY KEY AUTO_INCREMENT, order_id BIGINT NOT NULL, item_id BIGINT NOT NULL, quantity INT NOT NULL, unit_price DECIMAL(18,2) NOT NULL, discount DECIMAL(8,2) NOT NULL DEFAULT 100, amount DECIMAL(18,2) NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, CONSTRAINT fk_soi_order FOREIGN KEY(order_id) REFERENCES sales_order(id) ON DELETE CASCADE, CONSTRAINT fk_soi_item FOREIGN KEY(item_id) REFERENCES inventory_item(id)
+ );
+ CREATE TABLE IF NOT EXISTS purchase_order (
+   id BIGINT PRIMARY KEY AUTO_INCREMENT, order_no VARCHAR(50) NOT NULL UNIQUE, supplier_id BIGINT NOT NULL, total_amount DECIMAL(18,2) NOT NULL DEFAULT 0, order_date DATE NOT NULL, expected_arrival_date DATE, status VARCHAR(30) NOT NULL, remark VARCHAR(500), created_by BIGINT, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_purchase_date(order_date), INDEX idx_purchase_status(status), CONSTRAINT fk_purchase_supplier FOREIGN KEY(supplier_id) REFERENCES supplier(id)

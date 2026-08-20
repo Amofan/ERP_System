@@ -1,0 +1,335 @@
+{
+  "source": "b5435616-2a4b-4d72-bb79-d9b259e699c7.png",
+  "sourceSha256": "76BB236C52EFDEB4EEA10EFAEEB5FA034E0770B5EC7562EF70108702B5B17C4A",
+  "sourceSize": {
+    "width": 1536,
+    "height": 1024
+  },
+  "threshold": 0.2,
+  "maxDiffPixelRatio": 0.08,
+  "viewports": [
+    {
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "pages": [
+    {
+      "route": "/dashboard",
+      "name": "dashboard",
+      "sourceRect": { "x": 7, "y": 4, "width": 580, "height": 405 },
+      "contentRect": { "x": 0, "y": 0, "width": 580, "height": 405 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/dashboard.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/dashboard.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/dashboard.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".dashboard-page",
+        ".dashboard-page .kpi-grid",
+        ".dashboard-page .chart-grid",
+        ".dashboard-page .bottom-grid",
+        ".dashboard-page .panel-more"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/sales/orders",
+      "name": "sales-orders",
+      "sourceRect": { "x": 594, "y": 4, "width": 539, "height": 365 },
+      "contentRect": { "x": 0, "y": 0, "width": 539, "height": 365 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/sales-orders.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/sales-orders.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/sales-orders.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/purchase/orders",
+      "name": "purchase-orders",
+      "sourceRect": { "x": 1138, "y": 4, "width": 391, "height": 365 },
+      "contentRect": { "x": 0, "y": 0, "width": 391, "height": 365 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/purchase-orders.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/purchase-orders.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/purchase-orders.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/inventory/list",
+      "name": "inventory-list",
+      "sourceRect": { "x": 8, "y": 420, "width": 503, "height": 266 },
+      "contentRect": { "x": 0, "y": 0, "width": 503, "height": 266 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/inventory-list.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/inventory-list.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/inventory-list.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/production/orders",
+      "name": "production-orders",
+      "sourceRect": { "x": 520, "y": 420, "width": 529, "height": 266 },
+      "contentRect": { "x": 0, "y": 0, "width": 529, "height": 266 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/production-orders.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/production-orders.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/production-orders.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/finance/receivables",
+      "name": "finance-receivables",
+      "sourceRect": { "x": 1060, "y": 420, "width": 469, "height": 266 },
+      "contentRect": { "x": 0, "y": 0, "width": 469, "height": 266 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/finance-receivables.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/finance-receivables.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/finance-receivables.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .summary-grid",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/reports/sales",
+      "name": "reports-sales",
+      "sourceRect": { "x": 8, "y": 723, "width": 391, "height": 258 },
+      "contentRect": { "x": 0, "y": 0, "width": 391, "height": 258 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/reports-sales.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/reports-sales.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/reports-sales.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".report-page",
+        ".report-page .filters",
+        ".report-page .report-kpis",
+        ".report-page .report-charts",
+        ".report-page .report-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/customers",
+      "name": "customers",
+      "sourceRect": { "x": 409, "y": 723, "width": 364, "height": 258 },
+      "contentRect": { "x": 0, "y": 0, "width": 364, "height": 258 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/customers.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/customers.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/customers.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/suppliers",
+      "name": "suppliers",
+      "sourceRect": { "x": 779, "y": 723, "width": 349, "height": 258 },
+      "contentRect": { "x": 0, "y": 0, "width": 349, "height": 258 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/suppliers.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/suppliers.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/suppliers.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    },
+    {
+      "route": "/system/users",
+      "name": "system-users",
+      "sourceRect": { "x": 1137, "y": 723, "width": 392, "height": 258 },
+      "contentRect": { "x": 0, "y": 0, "width": 392, "height": 258 },
+      "captureMode": "viewport",
+      "rootSelector": "[data-testid='app-shell']",
+      "references": {
+        "1600x900": "erp-web/e2e/baselines/reference/1600x900/system-users.png",
+        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/system-users.png",
+        "390x844": "erp-web/e2e/baselines/reference/390x844/system-users.png"
+      },
+      "referenceKind": {
+        "1600x900": "prototype-normalized-cover-top-left",
+        "1920x1080": "prototype-normalized-cover-top-left",
+        "390x844": "approved-responsive-golden"
+      },
+      "requiredLandmarks": [
+        ".app-sidebar",
+        ".app-header",
+        ".app-header .current-page-title",
+        "[data-testid='app-shell']",
+        ".business-page",
+        ".business-page .sr-only",
+        ".business-page .search-toolbar",
+        ".business-page .toolbar-buttons",
+        ".business-page .table-region",
+        ".business-page .el-table"
+      ],
+      "allowedDynamicMasks": []
+    }
+  ]
+}

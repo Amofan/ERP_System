@@ -1,0 +1,61 @@
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f2937;
+  background: #f5f7fa;
+  font-synthesis: none;
+  --erp-primary: #1677ff;
+  --erp-sidebar: #172b3d;
+  --erp-sidebar-deep: #122536;
+  --erp-page-bg: #f5f7fa;
+  --erp-white: #ffffff;
+  --erp-text: #1f2937;
+  --erp-secondary: #667085;
+  --erp-muted: #98a2b3;
+  --erp-border: #e5e7eb;
+  --erp-success: #22c55e;
+  --erp-warning: #f59e0b;
+  --erp-danger: #ef4444;
+  --erp-purple: #7c5cfc;
+  --erp-teal: #21b890;
+  --erp-sidebar-width: 208px;
+  --erp-sidebar-collapsed: 64px;
+  --erp-header-height: 64px;
+  --el-color-primary: #1677ff;
+  --el-border-radius-base: 6px;
+  --el-font-size-base: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+body { min-height: 100vh; overflow-x: hidden; }
+button, input, textarea, select { font: inherit; }
+
+.erp-card {
+  background: #fff;
+  border: 1px solid var(--erp-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%);
+}
+
+.el-card { border-color: var(--erp-border) !important; border-radius: 8px !important; }
+.el-button { min-height: 34px; letter-spacing: 0; }
+.el-input__wrapper, .el-select__wrapper { min-height: 34px; box-shadow: 0 0 0 1px #d9dee7 inset !important; }
+.el-input__wrapper.is-focus, .el-select__wrapper.is-focused { box-shadow: 0 0 0 1px var(--erp-primary) inset !important; }
+.el-table { --el-table-header-bg-color: #f8fafc; --el-table-row-hover-bg-color: #f6faff; color: #344054; }
+.el-table th.el-table__cell { height: 46px; color: #475467; font-weight: 600; }
+.el-table td.el-table__cell { height: 50px; padding: 8px 0; }
+.el-table .cell { line-height: 22px; }
+.el-tag { border: 0 !important; border-radius: 4px !important; }
+.el-pagination { --el-pagination-button-width: 30px; --el-pagination-button-height: 30px; }
+.el-drawer__header { margin-bottom: 0; padding: 20px 24px; border-bottom: 1px solid var(--erp-border); color: var(--erp-text); font-weight: 600; }
+.el-drawer__body { padding: 22px 24px; }
+.el-drawer__footer { padding: 16px 24px; border-top: 1px solid var(--erp-border); }
+
+@media (max-width: 900px) {
+  :root { --erp-header-height: 56px; }
+  .el-message { min-width: 280px !important; max-width: calc(100vw - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:erp;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-test.sql
+      data-locations: classpath:data-test.sql
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    type: simple
+erp:
+  security:
+    force-initial-password-change: false
+    initial-password: 123456
+  jwt:
+    secret: test-only-erp-jwt-secret-that-is-long-enough-123456
+    expiration-seconds: 7200
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
+logging:
+  level:
+    root: warn
+management:
+  health:
+    redis:
+      enabled: false

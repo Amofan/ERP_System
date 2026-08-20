@@ -1,0 +1,1124 @@
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/README.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/README.md"
+index 24b3e28..267f8e3 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/README.md"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/README.md"
+@@ -1,32 +1,27 @@
+ # ERP 管理系统
+ 
+-根据仓库内 10 页 ERP 高保真原型与架构文档实现的企业级进销存、生产、财务和主数据管理系统。前端默认使用本地 Mock 适配器，可在不启动后端时完整体验；将 `VITE_USE_MOCK=false` 后，同一套页面组件连接 Spring Boot API。
++基于 10 页 ERP 原型实现的 Vue 3 + Spring Boot 管理系统。前端默认使用浏览器内 Mock Adapter；设置 `VITE_USE_MOCK=false` 后，同一套页面连接真实 API。
+ 
+ ## 技术栈
+ 
+ - 前端：Vue 3、Vite、TypeScript、Pinia、Vue Router、Element Plus、ECharts、Axios
+ - 后端：Java 17、Spring Boot 3.5、Spring Security、JWT、MyBatis-Plus、MySQL 8、Redis
+-- 文档与导出：Springdoc OpenAPI / Swagger UI、Apache POI
+-- 验证：Vitest、Playwright、JUnit 5、MockMvc、H2
++- 数据与导出：Flyway、Apache POI、H2（测试）
++- 验证：Vitest、Playwright、JUnit 5、MockMvc、Testcontainers
+ 
+ ## 项目结构
+ 
+ ```text
+-erp-web/       Vue 前端、Mock Adapter、单元与 Playwright 测试
+-erp-server/    Spring Boot API、JWT/RBAC、业务服务、集成测试
+-sql/           MySQL schema、权限与业务初始化数据
++erp-web/       Vue 前端、Mock/real adapter、Vitest 与 Playwright
++erp-server/    Spring Boot API、JWT/RBAC、业务服务与集成测试
++sql/           新数据库初始化脚本
++docs/          计划、审计与验证证据
+ docker-compose.yml
+ ```
+ 
+-## 环境要求
++## 本地运行
+ 
+-- Node.js 22+ 与 npm 10+
+-- JDK 17+ 与 Maven 3.9+
+-- 真实 API 模式：MySQL 8.4、Redis 7.4，或 Docker Compose
+-
+-## 前端启动
+-
+-默认 Mock 模式，无需数据库：
++Mock 模式无需数据库：
+ 
+ ```powershell
+ cd erp-web
+@@ -34,30 +29,9 @@ npm install
+ npm run dev
+ ```
+ 
+-访问 `http://localhost:5173`，默认账号 `admin`，默认密码 `123456`。Mock 数据只存在于浏览器运行期，刷新开发服务器会恢复初始化数据。
+-
+-连接真实后端：
+-
+-```powershell
+-$env:VITE_USE_MOCK='false'
+-npm run dev
+-```
+-
+-## 数据库初始化
+-
+-MySQL 空库依次执行：
+-
+-```text
+-sql/schema.sql
+-sql/permission.sql
+-sql/data.sql
+-```
+-
+-脚本创建 `erp` 数据库、业务表、索引、RBAC 与原型业务数据。默认开发密码仅用于本地环境；后端默认通过 `FORCE_INITIAL_PASSWORD_CHANGE=true` 强制初始密码账号先改密，Compose 演示环境显式关闭该门禁以便直接验收。生产环境必须替换所有密码和 JWT Secret，并保持首次改密门禁开启。
++访问 `http://localhost:5173`。本地演示账号为 `admin`，初始密码为 `123456`；生产环境不得沿用默认凭据。
+ 
+-## 后端启动
+-
+-先启动 MySQL 与 Redis，然后设置本地环境变量：
++真实 API 模式需要 MySQL 8.4 与 Redis 7.4：
+ 
+ ```powershell
+ $env:DB_URL='jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+@@ -66,58 +40,90 @@ $env:DB_PASSWORD='[REDACTED_EXAMPLE]'
+ $env:JWT_SECRET='[REDACTED_EXAMPLE]'
+ cd erp-server
+ mvn spring-boot:run
++
++cd ../erp-web
++$env:VITE_USE_MOCK='false'
++npm run dev
+ ```
+ 
+-API 根地址：`http://localhost:8080/api`  
+-Swagger UI：`http://localhost:8080/swagger-ui.html`  
+-健康检查：`http://localhost:8080/actuator/health`
++API 根地址为 `http://localhost:8080/api`，Swagger UI 为 `http://localhost:8080/swagger-ui.html`，健康检查为 `http://localhost:8080/actuator/health`。
++
++## 当前业务契约
+ 
+-## 权限说明
++- 七个动态主数据路由位于 `/api/lookups`：`customers`、`suppliers`、`products`、`roles`、`departments`、`categories`、`salespersons`。页面每次打开编辑抽屉或使用报表筛选时读取当前启用数据，新建启用主数据无需前端 rebuild。
++- Dashboard 趋势仅接受 `6m`、`9m`、`12m`，按上海时区当前自然月生成连续窗口；环比由后端计算，无数据来源的库存、应收和应付环比显示不可用。
++- 销售报表可见四 KPI 固定为销售总额、销售成本、毛利额、毛利率；趋势图为销售额柱线与成本折线，明细支持分页和空状态。
++- 报表精确导出路由为 `GET /api/reports/sales/export`。real adapter 下载后端 Apache POI 生成的 `.xlsx`；Mock adapter 汇总全部过滤结果并在浏览器生成标注为 `-mock` 的 `.csv`，两者文件格式不同但筛选范围一致。
++- `REPORT_VIEWER` 可通过动态角色 lookup 分配，只能访问 Dashboard 与销售报表。
+ 
+-后端使用 `User -> Role -> Permission` RBAC。JWT 包含角色和权限声明；业务接口通过 `@PreAuthorize` 校验。初始化角色包括系统管理员、销售、采购、仓库、生产、财务与报表查看员，前端按钮可通过同名权限码控制。
++## 数据库与 Flyway 门禁
+ 
+-## 业务能力
++新空库可依次执行 `sql/schema.sql`、`sql/permission.sql`、`sql/data.sql`。已有持久库不得直接重放初始化脚本。
+ 
+-- Dashboard：6 个 KPI、销售趋势、产品占比、待办、最新订单和库存预警
+-- 销售：分页查询、CRUD、审核、发货、导出
+-- 采购：分页查询、CRUD、审核、收货、导出
+-- 库存：查询、预警、事务性入库/出库、库存流水、导出
+-- 生产：创建、编辑、下达、开工、暂停、完成
+-- 财务：应收统计、逾期刷新、登记收款、导出
+-- 报表：销售汇总、趋势、分类、客户排行、明细和导出
+-- 客户/供应商：CRUD、启用/停用、导出
+-- 用户：CRUD、角色分配、启用/停用、重置密码、导出
+-- 横向能力：统一响应与异常、JWT/RBAC、Redis 缓存、操作审计、Swagger
++Flyway 在应用、Compose 和普通 H2 测试中均默认关闭：`FLYWAY_ENABLED=false`。V1/V2 migration 与一次性 MySQL 8.4 Testcontainers 验证机制已准备，但对当前持久 MySQL 应用 V2、执行 DDL、备份/恢复或重建镜像都必须单独审批。未获批准时，不应把持久实例描述为已迁移。
+ 
+ ## 验证命令
+ 
++普通安全门禁：
++
+ ```powershell
+-cd erp-web
++cd erp-server
++mvn test
++
++cd ../erp-web
+ npm test
++npx vue-tsc --noEmit -p tsconfig.app.json
+ npm run build
++```
++
++三套 E2E 必须按以下顺序串行执行，不能并发：
++
++```powershell
++cd erp-web
+ npm run test:e2e
+ npm run test:e2e:real
++npm run test:e2e:compose
++```
+ 
+-cd ../erp-server
+-mvn test
++- `test:e2e` 使用 Mock Adapter，单 worker。
++- `test:e2e:real` 由 Playwright 启动隔离的 H2 test profile，不依赖本机 MySQL/Redis。
++- `test:e2e:compose` 使用持久 Compose 服务；只有在镜像、数据库和执行权限获得确认后运行。
++
++10 页 × 3 视口视觉回归命令：
++
++```powershell
++cd erp-web
++npm run test:e2e -- e2e/visual-matrix.spec.ts
+ ```
+ 
+-`npm run test:e2e` 使用 Mock Adapter，验证 10 个路由、销售查询、Drawer 校验，并为 10 个页面生成 1600x900 与 390x844 视觉矩阵截图；Dashboard 额外生成 1920x1080 截图。`npm run test:e2e:real` 会自动启动使用 H2 内存库的 Spring Boot 测试实例和真实 API 前端，验证登录、10 个路由、销售订单持久化、报表筛选与 Excel 下载、RBAC 和浏览器错误监控，不依赖本机 MySQL/Redis。
++固定视口为 `1600x900`、`1920x1080`、`390x844`，固定 `threshold: 0.20`、`maxDiffPixelRatio: 0.08`，共 30 个页面视口断言，另含 3 个结构/交互断言。
+ 
+-## Docker Compose
++## MySQL 专用测试
+ 
+-`.env.example` 仅为变量清单。填入本地安全值后可使用；Compose 默认仅绑定 `127.0.0.1`，不会把数据库、Redis 或应用端口暴露到局域网：
++当 `MYSQL_TEST_URL`、`MYSQL_TEST_USERNAME`、`MYSQL_TEST_PASSWORD` 均未设置时，普通 `mvn test` 不连接 MySQL；若当前 shell 残留这些变量，普通测试也会启用持久 MySQL 原子回归。该回归只能在确认目标数据库后单独设置变量并执行，结束后立即清理：
+ 
+ ```powershell
+-Copy-Item .env.example .env
+-docker compose up --build
++$env:MYSQL_TEST_URL='jdbc:mysql://127.0.0.1:3306/erp?...'
++$env:MYSQL_TEST_USERNAME='approved-test-user'
++$env:MYSQL_TEST_PASSWORD='[REDACTED_EXAMPLE]'
++cd erp-server
++mvn -Dtest=AtomicUpdateMySqlRegressionTest test
++Remove-Item Env:MYSQL_TEST_URL,Env:MYSQL_TEST_USERNAME,Env:MYSQL_TEST_PASSWORD
+ ```
+ 
+-该命令会创建持久化 MySQL/Redis 卷并执行数据库初始化，属于有状态操作；执行前确认本地卷和端口不会影响已有环境。前端地址为 `http://localhost:5173`。
++Flyway 专项测试仅在明确选择时启用，并会创建一次性 MySQL 8.4 Testcontainers；启动 Docker 前同样需要批准：
++
++```powershell
++cd erp-server
++mvn -Dtest=FlywayMigrationMySqlTest test
++```
++
++## Docker Compose
++
++`.env.example` 只是变量清单。`docker compose up --build` 会构建镜像、创建或复用持久 MySQL/Redis 卷并改变本地状态，执行前必须确认端口、卷、凭据和回滚方式。Compose 默认只绑定 `127.0.0.1`，且 `FLYWAY_ENABLED` 保持 `false`。
+ 
+-## 生产部署
++## 生产注意事项
+ 
+-- 替换数据库密码、JWT Secret，限制 CORS 域名，不使用默认管理员密码。
+-- 将 MySQL/Redis 放在私有网络并启用备份、TLS/认证与监控。
+-- 在网关终止 HTTPS，限制 Swagger 与健康检查的外网访问。
+-- 审核并按岗位分配 RBAC 权限，定期归档 `sys_audit_log`。
++- 替换数据库密码、JWT Secret 和默认管理员密码，限制 CORS、Swagger 与健康检查暴露范围。
++- MySQL/Redis 放在私有网络，启用备份、认证、监控和恢复演练。
++- 按岗位分配 RBAC，定期归档 `sys_audit_log`，对 migration、部署和远程状态变更保留审批记录。
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/audits/2026-08-14-plan-compliance-audit.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-plan-compliance-audit.md"
+index ff38a32..a641a55 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/audits/2026-08-14-plan-compliance-audit.md"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-plan-compliance-audit.md"
+@@ -1,144 +1,88 @@
+ # ERP Plan Compliance Audit
+ 
+-**Audit date:** 2026-08-14  
+-**Baseline:** `ERP后台管理系统_完整代码生成提示词与架构.md` (2,191 lines, 42 top-level chapters)  
+-**Prototype:** `b5435616-2a4b-4d72-bb79-d9b259e699c7.png` (1,536 x 1,024 overview containing the ten reference pages)  
+-**Scope:** frontend, backend, SQL, Docker Compose, README, unit/integration/E2E tests, and available visual artifacts.
++**Audit refreshed:** 2026-08-15
++**Baseline:** `ERP后台管理系统_完整代码生成提示词与架构.md`（42 章）
++**Current plan:** `docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md`
+ 
+ ## Audit Method
+ 
+-- Requirements containing `必须`, `严格`, `所有`, or a final acceptance checkbox are treated as mandatory.
+-- Text marked `推荐`, `建议`, `示例`, or `可显示` is not counted as a mandatory failure unless a later mandatory section adopts it.
+-- `完成` means current code or this audit's runtime evidence supports the requirement.
+-- `部分完成` means the main capability exists but one or more explicit details, contracts, states, or verification conditions are missing.
+-- `合理偏离` means an equivalent implementation exists but the repository structure or suggested route differs.
+-- Test success alone is not proof of requirement compliance. Visual similarity is not called 1:1 without an image baseline and repeatable comparison threshold.
++- `Complete` 仅表示当前源码和本轮或既有任务证据覆盖本章要求。
++- `Reasonable deviation` 表示结构与建议样例不同，但行为契约等价。
++- `Prepared; persistent pending` 表示 migration 机制和一次性验证已建立，但当前持久实例未获批准应用。
++- `Partial / approval-gated` 不等于失败；表示 Compose、持久 MySQL 或部署证据仍被明确门禁。
++- Task 15 的 fresh 命令证据见 `docs/audits/2026-08-14-remediation-verification.md`。
+ 
+ ## Executive Conclusion
+ 
+-The repository is a runnable full-stack ERP, not a static prototype. The ten routes, real ECharts, Mock/real adapter, Spring Boot API, MySQL, Redis, JWT/RBAC, Excel export, audit persistence, Docker Compose, and major business workflows exist. It must nevertheless **not** be described as line-by-line complete or proven 1:1.
+-
+-Chapter-level result:
++安全范围内的代码、H2 后端、前端 unit/type/build、Mock E2E、隔离 H2 real-adapter E2E 和 30 视口视觉矩阵已完成验证。当前不能宣称整项 remediation 计划完成，因为持久 MySQL atomic、Flyway disposable-container fresh rerun、Compose E2E/health 和持久 V2 migration 均未获本轮批准。
+ 
+ | Status | Chapters | Count |
+ |---|---|---:|
+-| Complete | 1, 2, 3, 8, 9, 11, 13, 14, 17, 18, 20, 21, 26, 27, 32, 33, 41 | 17 |
+-| Partially complete | 5, 6, 7, 10, 12, 15, 16, 19, 22, 23, 24, 25, 28, 29, 30, 34, 35, 36, 38, 39, 40, 42 | 22 |
+-| Reasonable structural deviation | 4, 37 | 2 |
+-| Recommended item not adopted | 31 | 1 |
+-
+-There is no P0 blocker. The highest priority gaps are data correctness, report contract/pagination, dynamic lookup data, frontend validation/state parity, Dashboard real metrics, and the missing response VO boundary.
+-
+-## Runtime Evidence From This Audit
+-
+-The following evidence was collected on 2026-08-14, after starting the **existing** Compose containers without rebuilding images, removing volumes, or executing migrations:
+-
+-- `docker compose ps`: MySQL, Redis, and backend were `healthy`; frontend was running.
+-- `GET http://127.0.0.1:8080/actuator/health`: `UP`.
+-- `GET /v3/api-docs`: HTTP 200; frontend root: HTTP 200.
+-- `redis-cli ping`: `PONG`.
+-- MySQL schema: 16 tables; 7 roles; 35 permissions.
+-- 30 consecutive `POST /api/auth/login` requests returned HTTP 200.
+-- `sys_audit_log` increased from 14 to 44 rows, proving write-path persistence.
+-- All 44 audit rows had `target_id IS NULL`, proving the current audit trail lacks object-level traceability.
+-
+-These checks verify service connectivity and selected paths. They do not replace the full test suite or prove every acceptance item.
+-
+-Fresh verification completed later in the same audit:
+-
+-- `mvn test`: build success; 36 discovered, 33 executed and passed, 3 MySQL-only regression tests skipped because that command did not set `MYSQL_TEST_URL`.
+-- `mvn -Dtest=AtomicUpdateMySqlRegressionTest test` with the running local Compose MySQL: 3/3 passed; every test used an explicit transaction rollback.
+-- `npm test`: 2 files, 9/9 tests passed.
+-- `npm run build`: success; Rollup reported large Element Plus/ECharts chunks but no compile error.
+-- `npm run test:e2e`: 7/7 passed when run alone. An earlier attempt that launched Mock, real-adapter, and Compose E2E concurrently produced two Mock timeouts; isolated rerun passed, so final verification must keep these suites sequential.
+-- `npm run test:e2e:real`: 4/4 passed against the H2-backed real API test profile.
+-- `npm run test:e2e:compose`: 1/1 passed against the running MySQL/Redis/backend/frontend Compose stack.
++| Complete | 1-3, 5-18, 20-30, 32-36, 38, 40-41 | 36 |
++| Reasonable deviation | 4, 37 | 2 |
++| Prepared; persistent pending | 19 | 1 |
++| Recommended item pending product decision | 31 | 1 |
++| Partial / approval-gated | 39, 42 | 2 |
+ 
+ ## Chapter-by-Chapter Traceability
+ 
+-| Ch. / baseline lines | Level | Status | Current evidence | Exact gap or deviation |
+-|---|---|---|---|---|
+-| 1 / 18-48 Product definition | Mandatory | Complete | `erp-web/src`, `erp-server/src`, `sql`; shared components and API adapter | The intended runnable full-stack product exists. Remaining cross-cutting details are recorded below. |
+-| 2 / 51-79 Ten pages and menu | Mandatory | Complete | `erp-web/src/router/index.ts:6`; `AppSidebar.vue:15-25` | Ten routes and menu order exist. |
+-| 3 / 83-133 Global UI | Mandatory | Complete | `assets/styles/index.css:1-25`; `stores/app.ts:4-12` | 208 px sidebar, 64 px header, palette, spacing, radii, typography, and non-emoji icons match the specification. |
+-| 4 / 137-212 Frontend directory | Recommended structure; strict API/type wording later | Reasonable deviation | `api/adapter.ts`; `types/common.ts`; `components/common/BusinessTablePage.vue` | Uses a generic adapter, config-driven pages, and shared types instead of per-domain API/type files. Behavior is equivalent, but the exact directory is not reproduced. |
+-| 5 / 216-261 Header and Sidebar | Mandatory | Partial | `AppHeader.vue:47-83`; `AppSidebar.vue:32-58` | Required controls exist. Global search and profile are message-only placeholders; notifications are static; collapsed icon control lacks a stable accessible name. |
+-| 6 / 265-330 Dashboard | Mandatory | Partial | `dashboard/index.vue:50-110`; `api/adapter.ts:54-66`; `DashboardServiceImpl.java:19-59` | Six blocks and APIs exist, with Skeleton/Error. Six MoM values are hard-coded; doughnut center is hard-coded; the visible 9m selector is not interactive and differs from the 6m baseline example. |
+-| 7 / 335-431 Sales | Mandatory | Partial | `pageConfigs.ts:10-24`; `RecordDrawer.vue:23-50`; sales controller/service | CRUD, approve, ship, item rows, and amount calculation exist. Customer/product lookups are hard-coded to five values; view mode exposes IDs; frontend lacks delivery-after-order validation; action visibility and Mock state rules do not mirror backend restrictions. |
+-| 8 / 435-488 Purchase | Mandatory | Complete | `pageConfigs.ts:27-41`; purchase controller/service | Required filters, columns, CRUD, approve, receive, and export capability exist. Dynamic lookup and stronger validation are quality gaps, not explicit chapter-8 omissions. |
+-| 9 / 492-565 Inventory | Mandatory | Complete | `pageConfigs.ts:44-54`; inventory controller/mapper/service | Required fields, server-derived three-state stock status, alerts, stock-in, and stock-out exist. |
+-| 10 / 569-630 Production | Mandatory | Partial | `pageConfigs.ts:57-68`; production controller/service | CRUD, release, start, pause, complete exist. `RELEASED` is reachable but absent from the filter; zero quantity and reversed plan dates are not blocked in the browser. Cancelled is display/filter-only and has no transition; the chapter does not mandate a cancel API. |
+-| 11 / 635-700 Receivables | Mandatory | Complete | `finance/receivables.vue`; `pageConfigs.ts:71-80`; receivable mapper/service | Statistics, list, details, payment, states, and atomic overpayment protection exist. Browser amount control incorrectly disallows 0.01-0.99, recorded as validation parity work. |
+-| 12 / 704-763 Sales report | Mandatory | Partial | `reports/sales.vue:67-80`; `api/adapter.ts:68-78`; report controller/service | Four charts, filters, details, and export capability exist. Exact `/api/reports/sales/export` is absent; detail UI requests only page 1/100 with no pagination or empty state. The prototype is authoritative for visible KPI labels and chart composition: sales total, cost, gross profit, gross margin, with sales bars plus cost line. `orderCount` and `averageOrderValue` remain valid backend extension fields. |
+-| 13 / 768-821 Customers | Mandatory | Complete | `pageConfigs.ts:83-92`; customer controller/service | CRUD, enable/disable, search, pagination, and export exist. |
+-| 14 / 826-879 Suppliers | Mandatory | Complete | `pageConfigs.ts:88-92`; supplier controller/service | CRUD, enable/disable, search, pagination, and export exist. |
+-| 15 / 884-943 Users | Mandatory | Partial | `pageConfigs.ts:95-101`; `SysUserController.java`; `SysUserServiceImpl.java:32-44` | CRUD, status, reset password, and role-based authorization exist. UI role lookup is hard-coded and omits `REPORT_VIEWER`; assignment supports one role only. Single-role assignment is acceptable for the prototype, but lookup drift makes authorization incomplete in practice. |
+-| 16 / 948-1007 Backend structure | Mandatory | Partial | Domain controller/service/impl/mapper/entity/request DTO packages | Persistent modules have the expected layers, but response VO classes are absent and controllers return entities or raw maps. This conflicts with the strict no-omitted-VO wording. |
+-| 17 / 1008-1038 Unified response | Mandatory | Complete | `common/Result.java` | JSON APIs use `code/message/data`; binary Excel is a reasonable exception. |
+-| 18 / 1039-1057 Unified pagination | Mandatory | Complete | `PageQuery.java:9-32`; `PageResult.java`; MyBatis-Plus config | Business lists use bounded page/pageSize and server pagination. Report detail is paginated server-side but not exposed correctly by the frontend. |
+-| 19 / 1058-1204 Database design | Mandatory | Partial | `sql/schema.sql:6-49`; eight core entities extend `BaseEntity` | Required core tables/fields exist. Strict “all entities have createdAt/updatedAt” is not met by `SalesOrderItem`; append-only transaction/audit records have only createdAt. No migration/versioning mechanism exists for persistent-volume upgrades. |
+-| 20 / 1205-1261 RBAC | Mandatory | Complete | `permission.sql:4-21`; security annotations; `AppSidebar.vue:17-25` | User-Role-Permission, suggested roles, permissions, backend enforcement, and frontend visibility exist. |
+-| 21 / 1262-1306 Login/JWT | Mandatory | Complete | auth controller/service; JWT filter/provider; user details service | Login, expiry, user data, BCrypt, per-request user/permission refresh, and initial-password change are implemented. |
+-| 22 / 1307-1340 Axios | Mandatory | Partial | `utils/request.ts`; `api/adapter.ts:74-78` | Normal JSON calls use common timeout, token, unwrap, and 401 handling. Blob export creates a separate Axios call and bypasses the shared timeout/error/401 path. |
+-| 23 / 1341-1377 Unified pages | Mandatory result, suggested component split | Partial | `BusinessTablePage.vue:116-171`; `RecordDrawer.vue` | Equivalent shared page/table/form structure exists. Domain field validation is mostly `required`; loading/disabled behavior is incomplete for concurrent actions and export. |
+-| 24 / 1378-1405 Table actions | Mandatory | Partial | `BusinessTablePage.vue:27-101` | View/edit/delete links and delete confirmation exist. Edit/delete visibility is not state-aware, so invalid actions remain visible until the real API rejects them; Mock does not consistently reject them. |
+-| 25 / 1406-1430 Mock | Mandatory | Partial | `mock/seed.ts`; `mock/service.ts` | Rich business data, filtering, pagination, CRUD, and workflows exist. Report category UI uses `电子产品/机械设备`, while Mock rows use `电子元器件/机械零件`, so those filters produce false empty results. Mock export only serializes the loaded page as CSV. |
+-| 26 / 1431-1459 API sample shape | Example adopted | Complete | `types/common.ts:1-12`; `utils/request.ts` | Response and page shapes match. |
+-| 27 / 1460-1508 Routes | Mandatory | Complete | `router/index.ts` | Ten routes, login, metadata, and permission guard exist. |
+-| 28 / 1509-1625 Main generation prompt | Mandatory aggregate | Partial | Whole repository | Main stack and product are implemented, but strict directory/type/VO, validation, real-data, and visual-proof constraints remain open. |
+-| 29 / 1626-1726 Per-page prompts | Mandatory aggregate | Partial | Ten view modules and shared page config | Ten pages exist; the page-specific deviations in chapters 6-15 remain. |
+-| 30 / 1727-1790 Service design | Recommended, adopted | Partial | Ten service interfaces/implementations | Named services exist. Dashboard/report services return raw maps rather than typed DTO/VO contracts. |
+-| 31 / 1791-1836 Inferred business links | Recommended inference | Recommended item not adopted | Order actions currently update state only | Sales-to-receivable, purchase-to-inventory, and production-to-inventory automatic links are not implemented. They must not be added without confirmed business rules because the baseline labels them as inferred. |
+-| 32 / 1837-1862 Inventory transaction | Recommended, adopted | Complete | `schema.sql:45-46`; inventory transaction entity/mapper/service | In/out transactions and real operator IDs are persisted. |
+-| 33 / 1863-1896 Role-permission tables | Recommended, adopted | Complete | `schema.sql:12-19`; `permission.sql` | Complete RBAC tables and seed assignments exist. |
+-| 34 / 1897-1932 Audit log | Recommended plus final acceptance | Partial | `AuditLogFilter.java:21-38`; live `sys_audit_log` query | Non-read API calls persist user/module/method/URI/IP/status. `target_id` is always null; actions are raw HTTP strings; failures thrown before `chain.doFilter` returns may not be logged; sensitive-field redaction is not a structured policy. |
+-| 35 / 1933-1955 Excel export | Mandatory pages; suggested route | Partial | export controller/service; Apache POI dependency | Eight modules export XLSX through `/api/export/{module}`. Capability is present, but report chapter's exact route is absent and Mock export is current-page CSV rather than filtered full export. |
+-| 36 / 1956-1982 Global errors | Mandatory | Partial | `GlobalExceptionHandler.java:19-78` | Validation, business, database conflict, auth, and fallback handlers exist. Frontend domain validation/status white lists remain weak; this chapter's backend handler itself is complete. |
+-| 37 / 1983-2020 Docker Compose | Recommended | Reasonable deviation | `docker-compose.yml` | Four services, health dependencies, persistent volumes, loopback binding, and env variables improve on the sample. No Flyway/Liquibase upgrade path exists. |
+-| 38 / 2021-2051 README | Mandatory | Partial | `README.md:1-123` | Required subjects are covered, including database and Redis startup through Compose. README states `npm run test:e2e:real` is independent of local MySQL/Redis, but an optional MySQL regression test still depends on an external DB environment when explicitly selected; migration/upgrade limitations are not described. |
+-| 39 / 2052-2106 Final acceptance | Mandatory | Partial | test sources and visual artifacts; this audit's service checks | Core routes and workflows have tests. Only Dashboard has a 1920 screenshot; other pages lack 1920 coverage and all pages lack prototype baseline diff/tolerance. Seven business areas lack full real-API browser workflow coverage. User authorization is role assignment only. |
+-| 40 / 2108-2135 Final hard constraints | Mandatory | Partial | repository scan and architecture | No TODO/Lorem/emoji/static chart images; real APIs and modular layers exist. Hard-coded lookup data, Dashboard center/MoM values, missing VOs, and Mock/real divergence violate the real-data/extensibility intent. |
+-| 41 / 2136-2161 Final project form | Recommended | Complete | root structure | `erp-web`, `erp-server`, `sql`, Compose, and README exist. |
+-| 42 / 2162-2191 End-to-end closure | Mandatory conclusion | Partial | running Compose stack and major workflow tests | Vue -> API -> MySQL/Redis -> JWT/RBAC is operational, but exact plan conformance and proven 1:1 visual acceptance are not closed. |
+-
+-## Priority Gap Register
+-
+-### P1 - Required Before Claiming Plan Completion
+-
+-| ID | Gap | Evidence | Acceptance target |
+-|---|---|---|---|
+-| P1-01 | Dashboard MoM, doughnut center, and range are not real/controlled | `DashboardServiceImpl.java:28`; `dashboard/index.vue:77-82` | Current/previous-period metrics are calculated; center equals summary value; range selection reloads data. |
+-| P1-02 | Dynamic customer/supplier/product/role/department/category/salesperson lookups are absent | `pageConfigs.ts:20,37,99`; `RecordDrawer.vue:24-27` | Newly created enabled master data appears without a frontend rebuild; `REPORT_VIEWER` is assignable. |
+-| P1-03 | Report contract and UI are incomplete | `reports/sales.vue:47-80`; `adapter.ts:71-72` | Exact export route exists; visible KPI labels remain the prototype set; trend remains the prototype bar-plus-line composition; detail pagination and empty state work. |
+-| P1-04 | Mock report category filter is wrong | `mock/seed.ts:23-31`; `mock/service.ts:154-162`; `reports/sales.vue:72` | Every visible category filter returns the same category in Mock and real mode. |
+-| P1-05 | Frontend validation and state rules do not match backend | `RecordDrawer.vue:30,47-50`; `BusinessTablePage.vue:27-33` | Positive/decimal/date/phone rules and state-aware actions block invalid requests before submission; Mock rejects the same transitions. |
+-| P1-06 | Report detail pagination silently caps at 100 groups | `adapter.ts:71`; `reports/sales.vue:80` | Page, pageSize, total, page changes, filtered reload, and export are covered. |
+-| P1-07 | Response VO layer is omitted | controllers and services return Entity/Map | Typed response DTO/VOs exist for user, Dashboard, report, sales detail, and page records; password/internal columns cannot leak. |
+-| P1-08 | High-value workflows lack real browser closure | existing E2E focuses routes, sales, reports, and RBAC | Purchase, stock, production, payment, customer, supplier, and user workflows persist and reload under real APIs. |
+-| P1-09 | Visual 1:1 claim has no repeatable proof | prototype overview plus screenshots only | Ten pages have 1600, 1920, and 390 evidence; reference crops and agreed screenshot thresholds exist; no clipping/console errors. |
+-
+-### P2 - Quality and Contract Hardening
+-
+-- Add stable business action codes and target IDs to audit records; cover success, validation failure, forbidden, and authentication failure without logging secrets.
+-- Add status allow-list validation for customer, supplier, and user; document append-only timestamp exceptions.
+-- Route export through the shared HTTP client; include timeout, normalized errors, 401 handling, loading, and double-submit protection.
+-- Replace free-text prototype dictionaries with selects where required; expose labels in view mode rather than foreign-key IDs.
+-- Add report Empty and receivable-statistics Loading states; add accessible names to icon-only controls.
+-- Add a migration/versioning mechanism before the next persistent-volume schema change.
+-- Add ESLint and Prettier only if the team elects to adopt the recommended toolchain; their absence is not a current mandatory functional failure.
+-
+-### P3 - Requires Product Decision
+-
+-- Confirm whether users may hold multiple roles and whether role/permission administration pages are in scope.
+-- Confirm automatic sales/receivable, purchase/inventory, and production/inventory links before implementing chapter 31.
+-
+-The report conflict is already resolved by the project's prototype-first requirement: the visible report uses the prototype KPI set and bar-plus-line trend. The backend may expose order count and average order value without adding non-prototype visual modules.
+-
+-## Verification Gaps and Residual Risk
+-
+-- The current suites pass as recorded above, but their coverage does not prove the open requirements in the P1 register.
+-- Starting existing containers validates the current images, not necessarily the unbuilt working-tree source.
+-- The root directory is not a Git repository, so `git status`, `git diff`, and `git diff --check` cannot be used. File-level checks replace Git review for this audit.
+-- The prototype is a single overview image rather than ten separate ground-truth images. Crop coordinates and visual tolerances must be recorded before any 1:1 claim.
+-
+-The executable remediation sequence is maintained in `docs/superpowers/plans/2026-08-14-erp-plan-gap-closure.md`.
++| Ch. | Status | Current evidence | Current conclusion |
++|---:|---|---|---|
++| 1 | Complete | `erp-web/src`, `erp-server/src`, `sql`; Task 15 build/E2E logs | Runnable full-stack ERP and Mock mode both exist. |
++| 2 | Complete | `erp-web/src/router/index.ts`, `AppSidebar.vue`; Mock `37/37`, real `12/12` | Ten planned routes render and navigate. |
++| 3 | Complete | `erp-web/src/assets/styles/index.css`; Task 14 visual matrix | Shared shell, typography, spacing and responsive rules are covered. |
++| 4 | Reasonable deviation | `erp-web/src/api/adapter.ts`, `types`, shared page components | Config-driven adapter/shared types replace the suggested per-domain directory split without changing behavior. |
++| 5 | Complete | `AppHeader.vue`, `AppSidebar.vue`; `accessibility-and-busy.test.ts`; visual matrix structural tests | Search, account actions, accessible names, keyboard behavior and navigation are implemented. |
++| 6 | Complete | Dashboard VO/service/view; `DashboardMetricsIntegrationTest`; Dashboard Vitest and real E2E | Real rolling `6m/9m/12m` ranges, backend MoM and unavailable states replace fixed values. |
++| 7 | Complete | sales VO/service, dynamic lookup, `RecordDrawer.vue`; real sales workflow | CRUD/workflow, item pricing, validation, labels and state actions are coherent. |
++| 8 | Complete | purchase controller/service/config; real purchase workflow | Approval, receive, duplicate rejection and export paths are covered. |
++| 9 | Complete | inventory service/mapper/config; real inventory workflow | Atomic in/out, exact quantities, overdraw rejection and status projection are covered. |
++| 10 | Complete | production service/config; real production workflow | Legal action sequence and completed-state controls are verified. |
++| 11 | Complete | receivable service/view; real receivable workflow | Statistics, exact `0.01` payment and overpayment rejection are verified in H2; persistent MySQL atomic evidence remains a Task 15 gate, not a chapter implementation gap. |
++| 12 | Complete | `reports/sales.vue`, `SalesReportController.java`; report unit and real E2E | Four visible KPI, sales/cost series, pagination, empty state and exact export route work. |
++| 13 | Complete | customer controller/service/config; master-data real E2E | Lifecycle, referenced-delete protection and dynamic lookup are verified. |
++| 14 | Complete | supplier controller/service/config; master-data real E2E | Lifecycle, referenced-delete protection and dynamic lookup are verified. |
++| 15 | Complete | user VO/service/config; `/api/lookups/roles`; real user workflow | Single-role assignment includes `REPORT_VIEWER`, token invalidation and password reset. |
++| 16 | Complete | domain `vo` packages; `ResponseExposureIntegrationTest` | Controller responses use named VO/page contracts; Entity/raw Map exposure scan is clean. |
++| 17 | Complete | `common/Result.java`; contract tests | JSON response envelope is unified; binary export is the documented exception. |
++| 18 | Complete | `PageQuery`, `PageResult`; report and business-page tests | Bounded pagination, page reset, page 2 and empty state are covered. |
++| 19 | Prepared; persistent pending | `db/migration/V1__baseline_schema.sql`, `V2__sales_order_item_timestamps.sql`; Task 11 disposable MySQL `3/3` | Migration/versioning mechanism and new-volume schema are ready. V2 has not been applied or inspected on the current persistent MySQL. |
++| 20 | Complete | `sql/permission.sql`, security annotations, sidebar guards | RBAC and `REPORT_VIEWER` permission projection are implemented. |
++| 21 | Complete | auth/JWT services; auth integration and real user E2E | Login, expiry, refresh of effective authority and credential invalidation are covered. |
++| 22 | Complete | `erp-web/src/utils/request.ts`, `api/adapter.ts`; request/export tests | JSON and Blob use shared timeout, 401 and error handling while preserving Axios context. |
++| 23 | Complete | `BusinessTablePage.vue`, `RecordDrawer.vue`; Vitest | Shared loading/empty/error/disabled states and domain validation are covered. |
++| 24 | Complete | state matrix, shared table actions; unit and real workflows | Visible actions follow legal backend/Mock states and request-level busy guards. |
++| 25 | Complete | `mock/service.ts`, `mock/seed.ts`; Mock unit/E2E | Mock filtering, pagination, workflow, category semantics and full filtered export match the adapter contract. |
++| 26 | Complete | `types/common.ts`, request wrapper; contract tests | Response and page samples match current typed contracts. |
++| 27 | Complete | router and real/Mock route suites | Login, ten routes, metadata and permission guards are verified. |
++| 28 | Complete | repository source plus Tasks 1-14 checkpoints | Aggregate generation requirements are implemented within documented deviations and gates. |
++| 29 | Complete | ten view modules; 30-view visual matrix and structural assertions | Each planned page has current behavior and responsive evidence. |
++| 30 | Complete | service interfaces/implementations and named Dashboard/report VO | Shared service contracts are typed; raw-map Dashboard/report boundaries were removed. |
++| 31 | Pending product decision | Plan section `残余产品决策`; state-only order actions | Automatic sales/receivable, purchase/inventory and production/inventory links remain intentionally unimplemented until rules are approved. |
++| 32 | Complete | inventory transaction table/entity/service; inventory tests | Stock movements and real operator IDs are recorded. |
++| 33 | Complete | role/permission schema and seed; lookup/user tests | RBAC tables, roles and permission assignments are complete. |
++| 34 | Complete | audit resolver/filter/tests | Semantic action, target ID, escaping-failure status and sensitive-value redaction are covered. |
++| 35 | Complete | `ExcelExportService`, exact report export controller; export unit/real E2E | Real downloads XLSX; Mock downloads full filtered CSV with explicit `-mock` label. |
++| 36 | Complete | `GlobalExceptionHandler`; validation and workflow tests | Validation, conflicts, authorization and fallback errors retain actionable messages. |
++| 37 | Reasonable deviation | `docker-compose.yml`; `FLYWAY_ENABLED: "false"`; Task 11 migration files | Four-service Compose and explicit Flyway-off gate improve the sample. Source-current Compose health/E2E is not verified in Task 15, and persistent V2 remains unapplied. |
++| 38 | Complete | `README.md`; Task 15 documentation scan | Current lookup, KPI/export, migration gate, sequential E2E, visual and MySQL-test facts are documented. |
++| 39 | Partial / approval-gated | Task 15 Maven/Vitest/build/Mock/real logs; Task 14 visual evidence | Safe final gates pass. Compose E2E/health and dedicated MySQL/Flyway commands were not run, so full environment acceptance remains open. |
++| 40 | Complete | Task 15 placeholder/hard-code/secret scans; typed contract scans | No implementation placeholder, known Dashboard/lookup hard-code or real secret was found in the bounded source scan. |
++| 41 | Complete | root structure and README | Required project form is present. |
++| 42 | Partial / approval-gated | sequential Mock `37/37`, isolated-H2 real `12/12`; Compose not run | Frontend-to-real-API H2 closure is proven; persistent MySQL/Redis/Compose/deployment closure is intentionally not claimed. |
++
++## P1/P2 Closure
++
++All implementation P1/P2 items map to current code and passing safe evidence: typed Controller boundaries, dynamic lookup, Dashboard metrics, state/validation parity, exact report export/pagination/empty state, shared Blob handling, semantic audit records, seven real business families, and 10-page visual regression. The remaining open items are environment/approval gates rather than hidden implementation claims:
++
++- Persistent `AtomicUpdateMySqlRegressionTest`: not run in Task 15.
++- Fresh `FlywayMigrationMySqlTest`: not run in Task 15; historical Task 11 disposable MySQL result was `3/3`.
++- `npm run test:e2e:compose`, Compose health, Redis PING and source-current image validation: not run.
++- Persistent V2 migration, backup/restore, deployment and remote operations: not approved and not executed.
++
++## Residual Risks
++
++- Flyway 11.7.2 previously warned that MySQL 8.4 is newer than its latest tested MySQL 8.1; reassess before a persistent migration.
++- Vite retains third-party PURE annotation and large chunk warnings; this plan did not introduce a packaging refactor.
++- Mockito/Byte Buddy dynamic-agent and deprecated `@SpyBean` warnings remain test-tooling debt.
++- Chapter 31 integrations require explicit product rules and a separate plan.
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/audits/2026-08-14-remediation-checkpoints.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-checkpoints.md"
+index 32db590..7513ba4 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/audits/2026-08-14-remediation-checkpoints.md"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-checkpoints.md"
+@@ -969,3 +969,68 @@ The two full-suite failures are explicit stale Dashboard assertions outside Task
+ - `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-14-fix-round-2-final-build.log`
+ - `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-14-fix-round-2-image-audit.log`
+ - `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/post-task-14-fix-round-2/`
++
++## Task 15 / 2026-08-15 / Safe scope complete; approval gates open
++
++### Changed files and artifacts
++
++- `README.md`
++- `erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java`
++- `erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java`
++- `erp-web/e2e/real-adapter.spec.ts`
++- `docs/audits/2026-08-14-plan-compliance-audit.md`
++- `docs/audits/2026-08-14-remediation-verification.md`
++- `docs/audits/2026-08-14-remediation-final-file-manifest.txt`
++- `docs/audits/2026-08-14-remediation-checkpoints.md`
++- `docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-report.md`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/pre-task-15/`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/post-task-15-safe/`
++
++### Commands and exit/results
++
++| Command/check | Exit/result |
++|---|---|
++| Dashboard stale assertion RED | exit 1; 30 tests, 2 expected failures |
++| Dashboard targeted GREEN | exit 0; 30/30 |
++| Initial ordinary `mvn test` | exit 1; exposed missing Flyway opt-in, 3 Testcontainers Docker-environment errors, no container started |
++| Final ordinary `mvn test` | exit 0; 116 tests, 0 failures/errors, 6 gated skips |
++| `npm test` | exit 0; 12 files, 87/87 |
++| `npx vue-tsc --noEmit -p tsconfig.app.json` | exit 0; no diagnostics |
++| `npm run build` | exit 0; 2317 modules; existing PURE and large-chunk warnings |
++| `npm run test:e2e` | exit 0; 37/37, including 30 visual viewport cases |
++| Initial `npm run test:e2e:real` | exit 1; 3 passed, 1 stale KPI-format assertion failed, 8 not run |
++| Targeted real report E2E | exit 0; 1/1 |
++| Final `npm run test:e2e:real` | exit 0; 12/12 |
++| Bounded placeholder/hard-code/secret scans | exit 0; 0 placeholders, 0 known hard-codes, 27 candidates reviewed, 0 real secrets |
++| Snapshot/manifests and `git diff --no-index` | exit 0; root remains non-Git; no commit |
++
++### Unverified items and concerns
++
++- Persistent `AtomicUpdateMySqlRegressionTest` was not run.
++- Fresh Docker/Testcontainers `FlywayMigrationMySqlTest` was not run; Task 11 historical disposable result remains 3/3.
++- `npm run test:e2e:compose`, Compose service health, backend Compose health and Redis PING were not run.
++- Persistent V2 migration/history/columns/row counts, Task 11 Steps 7-10, image rebuild, deployment and remote state remain unverified.
++- First ordinary Maven run attempted Testcontainers Docker discovery before the new opt-in condition, found no valid engine and started no container. No MySQL connection or write occurred.
++
++### Database approval state
++
++- `MYSQL_TEST_URL`, `MYSQL_TEST_USERNAME` and `MYSQL_TEST_PASSWORD` were confirmed unset before ordinary Maven.
++- `FLYWAY_ENABLED=false` remains the application/Compose default.
++- Persistent MySQL/Redis access, writes, DDL, migration, Docker/Compose, deployment and remote operations were not approved and were not executed.
++
++### Evidence paths
++
++- `docs/audits/2026-08-14-remediation-verification.md`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-report.md`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-dashboard-stale-red.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-dashboard-stale-green.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-maven-green.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-vitest.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-typecheck.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-build.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-e2e-mock.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-e2e-real-green.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-scan-final.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-scan-final-summary.log`
++- `.superpowers/sdd/2026-08-14-erp-comprehensive-remediation-v2/task-15-no-index.diff`
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-final-file-manifest.txt" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-final-file-manifest.txt"
+new file mode 100644
+index 0000000..6b3db45
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-final-file-manifest.txt"
+@@ -0,0 +1,282 @@
++E:\erp-houtai-management-system\.env.example`t280`t2026-08-15T02:56:00.4309435Z
++E:\erp-houtai-management-system\.gitignore`t118`t2026-08-12T14:33:09.2089267Z
++E:\erp-houtai-management-system\docker-compose.yml`t2113`t2026-08-15T02:56:00.4281486Z
++E:\erp-houtai-management-system\docs\audits\2026-08-14-plan-compliance-audit.md`t10013`t2026-08-15T12:12:32.2883302Z
++E:\erp-houtai-management-system\docs\audits\2026-08-14-remediation-baseline.md`t6136`t2026-08-14T03:03:40.1281524Z
++E:\erp-houtai-management-system\docs\audits\2026-08-14-remediation-checkpoints.md`t72322`t2026-08-15T12:25:52.6148544Z
++E:\erp-houtai-management-system\docs\audits\2026-08-14-remediation-file-manifest.txt`t20588`t2026-08-14T02:38:05.6603376Z
++E:\erp-houtai-management-system\docs\audits\2026-08-14-remediation-verification.md`t5074`t2026-08-15T12:29:11.0532183Z
++E:\erp-houtai-management-system\docs\audits\visual-baseline-manifest.json`t12380`t2026-08-15T06:05:03.8526281Z
++E:\erp-houtai-management-system\docs\decisions\2026-08-14-report-and-visual-authority.md`t2095`t2026-08-14T01:16:17.8081924Z
++E:\erp-houtai-management-system\docs\superpowers\plans\2026-08-14-erp-comprehensive-remediation-v2.md`t97692`t2026-08-15T12:10:33.2353664Z
++E:\erp-houtai-management-system\docs\superpowers\plans\2026-08-14-erp-plan-gap-closure.md`t28691`t2026-08-15T12:08:23.4067535Z
++E:\erp-houtai-management-system\erp-server\.dockerignore`t13`t2026-08-13T13:24:05.6442709Z
++E:\erp-houtai-management-system\erp-server\Dockerfile`t416`t2026-08-13T01:27:10.2267619Z
++E:\erp-houtai-management-system\erp-server\pom.xml`t3933`t2026-08-15T02:52:37.6627206Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\audit\AuditAction.java`t1776`t2026-08-14T18:00:23.0757849Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\audit\AuditContext.java`t1255`t2026-08-15T02:30:21.8518918Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\audit\AuditLogFilter.java`t3721`t2026-08-15T02:30:21.8518918Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\audit\AuditLogWriter.java`t1568`t2026-08-14T18:00:23.0779427Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\audit\AuditTargetResolver.java`t4843`t2026-08-14T18:00:23.0769440Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\auth\AuthController.java`t1037`t2026-08-13T01:35:30.8564208Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\auth\AuthService.java`t3232`t2026-08-13T14:47:04.1087583Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\auth\dto\ChangePasswordRequest.java`t355`t2026-08-13T01:35:30.8521504Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\auth\dto\LoginRequest.java`t235`t2026-08-13T00:57:36.3089257Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\auth\dto\LoginResponse.java`t283`t2026-08-13T14:47:04.1067587Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\BaseEntity.java`t558`t2026-08-13T00:56:02.4899225Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\BusinessException.java`t334`t2026-08-13T14:37:06.2836034Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\CurrentUser.java`t838`t2026-08-13T14:11:04.2801201Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\dto\PartyRequest.java`t426`t2026-08-13T00:59:54.5763015Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\GlobalExceptionHandler.java`t5737`t2026-08-14T18:05:53.7871215Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\OrderNumbers.java`t562`t2026-08-13T01:03:15.9316373Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\PageQuery.java`t1104`t2026-08-14T08:25:13.9891610Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\PageResult.java`t530`t2026-08-13T00:56:02.4827126Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\Result.java`t561`t2026-08-13T00:56:02.4817163Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\validation\ActiveStatus.java`t98`t2026-08-14T08:25:13.9801632Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\vo\DictionaryOptionVO.java`t100`t2026-08-14T02:44:00.1773505Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\vo\LookupOptionVO.java`t125`t2026-08-14T02:44:00.1753517Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\common\vo\PageVOMapper.java`t465`t2026-08-14T02:44:00.1793556Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\config\DashboardTimeConfig.java`t351`t2026-08-14T12:12:52.7403127Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\config\MybatisPlusConfig.java`t1375`t2026-08-13T00:56:02.4909204Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\config\OpenApiConfig.java`t829`t2026-08-13T00:56:02.4929252Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\config\RedisConfig.java`t2501`t2026-08-13T01:23:47.5031584Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\config\SecurityConfig.java`t4888`t2026-08-14T18:05:53.7846517Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\controller\CustomerController.java`t2107`t2026-08-14T18:11:47.6656357Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\dto\CustomerRequest.java`t642`t2026-08-14T18:00:23.0685999Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\entity\Customer.java`t518`t2026-08-13T00:59:54.5572957Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\mapper\CustomerMapper.java`t263`t2026-08-13T01:03:15.9286912Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\service\CustomerService.java`t480`t2026-08-14T03:53:43.8609409Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\service\impl\CustomerServiceImpl.java`t4168`t2026-08-15T02:30:21.8448386Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\vo\CustomerVO.java`t347`t2026-08-14T03:47:52.8554208Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\customer\vo\CustomerVOAssembler.java`t574`t2026-08-14T03:47:52.8688438Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\controller\DashboardController.java`t3032`t2026-08-14T12:16:04.9887847Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\DashboardCacheInvalidationAspect.java`t1547`t2026-08-14T12:12:52.7486047Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\service\DashboardService.java`t773`t2026-08-14T12:12:52.7441005Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\service\impl\DashboardServiceImpl.java`t8966`t2026-08-14T12:13:39.1059086Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\DashboardRange.java`t891`t2026-08-14T12:12:52.7393126Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\DashboardSummaryVO.java`t675`t2026-08-14T03:13:29.0594862Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\DashboardTodoVO.java`t112`t2026-08-14T03:13:29.0630163Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\DashboardTrendPointVO.java`t140`t2026-08-14T03:13:29.0610066Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\InventoryAlertVO.java`t174`t2026-08-14T03:13:29.0670180Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\ProductSalesRatioVO.java`t137`t2026-08-14T03:13:29.0620173Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\dashboard\vo\RecentDocumentVO.java`t291`t2026-08-14T03:13:29.0650170Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\ErpApplication.java`t626`t2026-08-13T01:15:33.2810501Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\export\ExcelExportController.java`t1025`t2026-08-13T03:01:54.3650110Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\export\ExcelExportService.java`t7699`t2026-08-14T16:11:28.8230525Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\export\ExportPermission.java`t965`t2026-08-13T02:21:17.4958525Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\controller\ReceivableController.java`t1491`t2026-08-14T03:53:43.8569334Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\dto\ReceivePaymentRequest.java`t267`t2026-08-13T00:59:54.5858226Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\entity\Receivable.java`t694`t2026-08-13T00:59:54.5742990Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\mapper\ReceivableMapper.java`t1959`t2026-08-13T14:53:47.2184056Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\service\impl\ReceivableServiceImpl.java`t3160`t2026-08-14T04:00:22.2659421Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\service\ReceivableService.java`t501`t2026-08-14T03:53:43.8545548Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\vo\ReceivableStatisticsVO.java`t207`t2026-08-14T03:47:52.8534256Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\vo\ReceivableVO.java`t435`t2026-08-14T03:47:52.8524245Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\finance\vo\ReceivableVOAssembler.java`t625`t2026-08-14T03:47:52.8678439Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\controller\InventoryController.java`t1796`t2026-08-14T18:04:43.8342779Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\dto\StockOperationRequest.java`t261`t2026-08-13T00:59:54.5838241Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\entity\InventoryItem.java`t565`t2026-08-13T00:59:54.5683030Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\entity\InventoryTransaction.java`t562`t2026-08-13T00:59:54.5692999Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\mapper\InventoryItemMapper.java`t1572`t2026-08-13T14:53:47.2153981Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\mapper\InventoryTransactionMapper.java`t301`t2026-08-13T01:03:15.9256928Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\service\impl\InventoryServiceImpl.java`t3817`t2026-08-14T03:51:23.5445122Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\service\InventoryService.java`t546`t2026-08-14T03:51:23.5405040Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\vo\InventoryItemVO.java`t384`t2026-08-14T03:47:52.8494206Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\inventory\vo\InventoryItemVOAssembler.java`t585`t2026-08-14T03:47:52.8648363Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\lookup\controller\LookupController.java`t2673`t2026-08-14T08:25:13.9871608Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\lookup\service\impl\LookupServiceImpl.java`t6560`t2026-08-14T08:26:23.6635198Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\lookup\service\LookupService.java`t629`t2026-08-14T08:25:13.9841620Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\lookup\vo\ProductLookupVO.java`t247`t2026-08-14T08:25:13.9831632Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\controller\ProductionOrderController.java`t2547`t2026-08-14T18:04:43.8332763Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\dto\ProductionOrderRequest.java`t407`t2026-08-13T00:59:54.5823043Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\entity\ProductionOrder.java`t581`t2026-08-13T00:59:54.5713016Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\mapper\ProductionOrderMapper.java`t288`t2026-08-13T01:03:15.9226836Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\service\impl\ProductionOrderServiceImpl.java`t4610`t2026-08-14T03:51:23.5515130Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\service\ProductionOrderService.java`t662`t2026-08-14T03:51:23.5465112Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\vo\ProductionOrderVO.java`t402`t2026-08-14T03:47:52.8504229Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\production\vo\ProductionOrderVOAssembler.java`t597`t2026-08-14T03:47:52.8658445Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\controller\PurchaseOrderController.java`t2148`t2026-08-14T18:04:43.8322776Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\dto\PurchaseOrderRequest.java`t396`t2026-08-13T00:59:54.5803027Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\entity\PurchaseOrder.java`t713`t2026-08-13T00:59:54.5652931Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\mapper\PurchaseOrderMapper.java`t1487`t2026-08-13T01:03:15.9212398Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\service\impl\PurchaseOrderServiceImpl.java`t3978`t2026-08-14T03:51:23.5385042Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\service\PurchaseOrderService.java`t595`t2026-08-14T03:51:23.5341136Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\vo\PurchaseOrderVO.java`t446`t2026-08-14T03:47:52.8469057Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\purchase\vo\PurchaseOrderVOAssembler.java`t599`t2026-08-14T03:47:52.8635672Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\controller\SalesReportController.java`t2811`t2026-08-14T13:06:11.5613191Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\service\impl\SalesReportServiceImpl.java`t9512`t2026-08-14T13:06:11.5593143Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\service\SalesReportService.java`t738`t2026-08-14T03:14:08.7447071Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\vo\CategorySalesVO.java`t131`t2026-08-14T03:13:29.0721776Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\vo\CustomerSalesRankVO.java`t135`t2026-08-14T03:13:29.0731833Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\vo\SalesReportDetailVO.java`t256`t2026-08-14T03:13:29.0757472Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\vo\SalesReportSummaryVO.java`t273`t2026-08-14T03:13:29.0681569Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\reports\vo\SalesTrendPointVO.java`t198`t2026-08-14T03:13:29.0701860Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\controller\SalesOrderController.java`t2265`t2026-08-14T18:04:43.8302763Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\dto\SalesOrderRequest.java`t804`t2026-08-13T01:34:35.6563860Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\entity\SalesOrder.java`t787`t2026-08-13T01:34:35.6523768Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\entity\SalesOrderItem.java`t524`t2026-08-13T01:34:35.6483490Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\mapper\SalesOrderItemMapper.java`t838`t2026-08-14T03:48:51.9811613Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\mapper\SalesOrderMapper.java`t1463`t2026-08-13T01:03:15.9191243Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\service\impl\SalesOrderServiceImpl.java`t5606`t2026-08-14T03:48:51.9881617Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\service\SalesOrderService.java`t550`t2026-08-14T03:48:51.9831614Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\vo\SalesOrderItemVO.java`t285`t2026-08-14T03:47:52.8436005Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\vo\SalesOrderVO.java`t587`t2026-08-14T03:47:52.8446001Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\sales\vo\SalesOrderVOAssembler.java`t730`t2026-08-14T03:47:52.8614251Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\security\ErpUserDetailsService.java`t1554`t2026-08-13T14:13:06.6428018Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\security\ErpUserPrincipal.java`t688`t2026-08-13T14:13:06.6418068Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\security\JwtAuthenticationFilter.java`t3202`t2026-08-13T14:47:04.1127605Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\security\JwtTokenProvider.java`t2090`t2026-08-13T14:47:04.1107609Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\controller\SupplierController.java`t2107`t2026-08-14T18:11:47.6666340Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\dto\SupplierRequest.java`t645`t2026-08-14T18:00:23.0697103Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\entity\Supplier.java`t518`t2026-08-13T00:59:54.5602950Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\mapper\SupplierMapper.java`t263`t2026-08-13T01:03:15.9301818Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\service\impl\SupplierServiceImpl.java`t4107`t2026-08-15T02:30:21.8480805Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\service\SupplierService.java`t480`t2026-08-14T03:53:43.8676648Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\vo\SupplierVO.java`t347`t2026-08-14T03:47:52.8584209Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\supplier\vo\SupplierVOAssembler.java`t574`t2026-08-14T03:47:52.8698461Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\controller\SysUserController.java`t3395`t2026-08-15T02:30:21.8575679Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\dto\SysUserRequest.java`t708`t2026-08-14T18:00:23.0722352Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\entity\SysUser.java`t916`t2026-08-13T01:30:20.0887951Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\mapper\SysUserMapper.java`t3128`t2026-08-14T07:20:44.8518861Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\service\impl\SysUserServiceImpl.java`t6627`t2026-08-15T02:30:21.8500047Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\service\SysUserService.java`t493`t2026-08-14T03:54:41.8331206Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\vo\SysUserVO.java`t641`t2026-08-14T03:47:52.8604227Z
++E:\erp-houtai-management-system\erp-server\src\main\java\com\example\erp\system\vo\SysUserVOAssembler.java`t705`t2026-08-14T03:47:52.8708452Z
++E:\erp-houtai-management-system\erp-server\src\main\resources\application.yml`t1555`t2026-08-15T02:56:00.4225956Z
++E:\erp-houtai-management-system\erp-server\src\main\resources\db\migration\V1__baseline_schema.sql`t6426`t2026-08-15T02:56:00.4342170Z
++E:\erp-houtai-management-system\erp-server\src\main\resources\db\migration\V2__sales_order_item_timestamps.sql`t445`t2026-08-15T02:56:00.4342170Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\AtomicUpdateMySqlRegressionTest.java`t6857`t2026-08-13T14:53:07.2651308Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\audit\AuditAndStatusIntegrationTest.java`t16903`t2026-08-15T02:28:23.9363212Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\audit\AuditLogFilterTest.java`t5452`t2026-08-15T02:28:23.9363212Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\audit\AuditTargetResolverTest.java`t4619`t2026-08-15T02:28:23.9363212Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\common\GlobalExceptionHandlerTest.java`t2656`t2026-08-13T15:08:27.9220639Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\contract\DashboardReportContractIntegrationTest.java`t7755`t2026-08-14T12:12:52.7506054Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\contract\ResponseExposureIntegrationTest.java`t10744`t2026-08-14T07:22:10.6970724Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\dashboard\DashboardMetricsIntegrationTest.java`t11588`t2026-08-14T12:49:51.5481857Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\ErpApiIntegrationTest.java`t31179`t2026-08-15T11:48:28.5490311Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\InitialPasswordIntegrationTest.java`t2775`t2026-08-13T14:44:10.9314502Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\lookup\LookupControllerIntegrationTest.java`t20788`t2026-08-14T08:52:20.4973216Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java`t14441`t2026-08-15T11:51:42.3024787Z
++E:\erp-houtai-management-system\erp-server\src\test\java\com\example\erp\reports\SalesReportIntegrationTest.java`t6126`t2026-08-14T13:04:30.3928750Z
++E:\erp-houtai-management-system\erp-server\src\test\resources\application.yml`t803`t2026-08-15T02:56:00.4251126Z
++E:\erp-houtai-management-system\erp-server\src\test\resources\data-test.sql`t4558`t2026-08-13T02:05:14.4785821Z
++E:\erp-houtai-management-system\erp-server\src\test\resources\schema-test.sql`t5221`t2026-08-13T14:40:55.6248409Z
++E:\erp-houtai-management-system\erp-web\.dockerignore`t66`t2026-08-13T13:24:05.6432824Z
++E:\erp-houtai-management-system\erp-web\.env.real-e2e`t65`t2026-08-13T03:21:21.8409779Z
++E:\erp-houtai-management-system\erp-web\Dockerfile`t298`t2026-08-13T01:27:10.2282380Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\customers.png`t73178`t2026-08-15T11:03:08.6979765Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\dashboard.png`t1232038`t2026-08-15T05:56:15.7266494Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\finance-receivables.png`t96525`t2026-08-15T11:02:38.5596975Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\inventory-list.png`t72922`t2026-08-15T11:02:20.3026020Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\production-orders.png`t1064874`t2026-08-15T05:56:16.6507280Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\purchase-orders.png`t80389`t2026-08-15T11:02:01.5003641Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\reports-sales.png`t86673`t2026-08-15T11:29:32.9387466Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\sales-orders.png`t1078911`t2026-08-15T05:56:15.9691585Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\suppliers.png`t166482`t2026-08-15T11:03:27.0498605Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1600x900\system-users.png`t73059`t2026-08-15T11:03:45.1543369Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\customers.png`t86585`t2026-08-15T11:03:16.7307492Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\dashboard.png`t1647258`t2026-08-15T05:56:15.8501396Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\finance-receivables.png`t116791`t2026-08-15T11:02:46.5530435Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\inventory-list.png`t93499`t2026-08-15T11:02:28.0706098Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\production-orders.png`t1411255`t2026-08-15T05:56:16.7765103Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\purchase-orders.png`t127237`t2026-08-15T11:02:09.5030566Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\reports-sales.png`t98944`t2026-08-15T11:29:37.9226283Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\sales-orders.png`t1446044`t2026-08-15T05:56:16.0891465Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\suppliers.png`t219228`t2026-08-15T11:03:34.8588647Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\1920x1080\system-users.png`t88279`t2026-08-15T11:03:52.7931574Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\customers.png`t39590`t2026-08-15T08:23:30.0393511Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\dashboard.png`t33937`t2026-08-15T06:28:12.4635144Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\finance-receivables.png`t46874`t2026-08-15T07:38:08.8907087Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\inventory-list.png`t35797`t2026-08-15T07:14:08.5854252Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\production-orders.png`t39909`t2026-08-15T07:27:44.2873750Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\purchase-orders.png`t42962`t2026-08-15T06:47:30.7394872Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\reports-sales.png`t29856`t2026-08-15T08:07:26.1499587Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\sales-orders.png`t43627`t2026-08-15T06:42:20.2877573Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\suppliers.png`t42244`t2026-08-15T09:28:02.7822588Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\reference\390x844\system-users.png`t34478`t2026-08-15T09:33:42.3678122Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\customers.png`t104978`t2026-08-15T05:56:17.2776050Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\dashboard.png`t251589`t2026-08-15T05:56:15.6018539Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\finance-receivables.png`t133462`t2026-08-15T05:56:16.7995843Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\inventory-list.png`t135587`t2026-08-15T05:56:16.3318063Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\production-orders.png`t142843`t2026-08-15T05:56:16.5598253Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\purchase-orders.png`t116463`t2026-08-15T05:56:16.1101594Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\reports-sales.png`t113492`t2026-08-15T05:56:17.0464699Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\sales-orders.png`t188318`t2026-08-15T05:56:15.8761565Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\suppliers.png`t102983`t2026-08-15T05:56:17.5073216Z
++E:\erp-houtai-management-system\erp-web\e2e\baselines\source\system-users.png`t102372`t2026-08-15T05:56:17.7513044Z
++E:\erp-houtai-management-system\erp-web\e2e\compose-smoke.spec.ts`t7135`t2026-08-15T09:38:01.2260120Z
++E:\erp-houtai-management-system\erp-web\e2e\erp.spec.ts`t3226`t2026-08-13T14:49:37.8508993Z
++E:\erp-houtai-management-system\erp-web\e2e\fixtures\real-api.ts`t3398`t2026-08-15T05:17:58.4453387Z
++E:\erp-houtai-management-system\erp-web\e2e\real-adapter.spec.ts`t34627`t2026-08-15T11:58:34.7540877Z
++E:\erp-houtai-management-system\erp-web\e2e\visual-matrix.spec.ts`t15269`t2026-08-15T11:09:54.1828246Z
++E:\erp-houtai-management-system\erp-web\index.html`t419`t2026-08-13T03:42:39.8651877Z
++E:\erp-houtai-management-system\erp-web\nginx.conf`t398`t2026-08-13T01:27:10.2292463Z
++E:\erp-houtai-management-system\erp-web\package-lock.json`t135605`t2026-08-13T13:18:13.8732103Z
++E:\erp-houtai-management-system\erp-web\package.json`t956`t2026-08-13T15:09:27.5399289Z
++E:\erp-houtai-management-system\erp-web\playwright.compose.config.ts`t608`t2026-08-15T06:00:54.4148909Z
++E:\erp-houtai-management-system\erp-web\playwright.config.ts`t738`t2026-08-15T06:00:54.4118932Z
++E:\erp-houtai-management-system\erp-web\playwright.real.config.ts`t1074`t2026-08-15T06:00:54.4138959Z
++E:\erp-houtai-management-system\erp-web\public\favicon.svg`t293`t2026-08-13T03:42:39.8691835Z
++E:\erp-houtai-management-system\erp-web\scripts\extract-prototype-baselines.ps1`t3637`t2026-08-15T05:54:06.8862590Z
++E:\erp-houtai-management-system\erp-web\src\api\adapter.ts`t7654`t2026-08-15T03:40:39.3338261Z
++E:\erp-houtai-management-system\erp-web\src\api\lookups.ts`t513`t2026-08-14T09:05:38.4311677Z
++E:\erp-houtai-management-system\erp-web\src\App.vue`t40`t2026-08-12T14:11:38.2906309Z
++E:\erp-houtai-management-system\erp-web\src\assets\styles\index.css`t2618`t2026-08-15T06:12:15.3853825Z
++E:\erp-houtai-management-system\erp-web\src\components\charts\EChart.vue`t1756`t2026-08-15T11:11:47.1398556Z
++E:\erp-houtai-management-system\erp-web\src\components\common\BusinessTablePage.vue`t24163`t2026-08-15T11:11:47.1418645Z
++E:\erp-houtai-management-system\erp-web\src\components\common\EmptyState.vue`t626`t2026-08-12T14:21:49.5955979Z
++E:\erp-houtai-management-system\erp-web\src\components\common\RecordDrawer.vue`t13715`t2026-08-15T03:40:39.3398604Z
++E:\erp-houtai-management-system\erp-web\src\components\common\StatusTag.vue`t320`t2026-08-12T14:21:49.5945961Z
++E:\erp-houtai-management-system\erp-web\src\components\layout\AppHeader.vue`t11819`t2026-08-15T09:43:01.8799584Z
++E:\erp-houtai-management-system\erp-web\src\components\layout\AppSidebar.vue`t6191`t2026-08-15T11:00:15.2435096Z
++E:\erp-houtai-management-system\erp-web\src\composables\useLookupOptions.ts`t1445`t2026-08-14T09:10:29.3202512Z
++E:\erp-houtai-management-system\erp-web\src\env.d.ts`t157`t2026-08-12T14:11:38.2886299Z
++E:\erp-houtai-management-system\erp-web\src\layouts\DefaultLayout.vue`t7569`t2026-08-15T11:11:47.1418645Z
++E:\erp-houtai-management-system\erp-web\src\main.ts`t350`t2026-08-12T14:11:38.2916307Z
++E:\erp-houtai-management-system\erp-web\src\mock\seed.ts`t11181`t2026-08-15T08:32:31.9674748Z
++E:\erp-houtai-management-system\erp-web\src\mock\service.ts`t21657`t2026-08-14T17:02:24.5997220Z
++E:\erp-houtai-management-system\erp-web\src\router\index.ts`t3084`t2026-08-15T03:51:31.1072370Z
++E:\erp-houtai-management-system\erp-web\src\stores\app.ts`t510`t2026-08-12T14:18:04.6699846Z
++E:\erp-houtai-management-system\erp-web\src\stores\auth.ts`t3343`t2026-08-15T03:40:39.3377690Z
++E:\erp-houtai-management-system\erp-web\src\stores\index.ts`t72`t2026-08-12T14:11:38.2926326Z
++E:\erp-houtai-management-system\erp-web\src\types\common.ts`t2248`t2026-08-14T10:13:09.6362975Z
++E:\erp-houtai-management-system\erp-web\src\types\dashboard.ts`t1103`t2026-08-14T03:15:59.7946534Z
++E:\erp-houtai-management-system\erp-web\src\types\domain.ts`t2871`t2026-08-14T07:20:44.8558906Z
++E:\erp-houtai-management-system\erp-web\src\types\reports.ts`t707`t2026-08-14T03:15:59.7967321Z
++E:\erp-houtai-management-system\erp-web\src\utils\format.ts`t1144`t2026-08-13T02:13:00.2375412Z
++E:\erp-houtai-management-system\erp-web\src\utils\request.ts`t3171`t2026-08-14T17:32:45.8350214Z
++E:\erp-houtai-management-system\erp-web\src\utils\stateMatrix.ts`t2159`t2026-08-14T10:51:36.7790295Z
++E:\erp-houtai-management-system\erp-web\src\utils\status.ts`t1400`t2026-08-13T01:30:20.0812124Z
++E:\erp-houtai-management-system\erp-web\src\utils\validation.ts`t2674`t2026-08-14T10:34:35.5268535Z
++E:\erp-houtai-management-system\erp-web\src\views\auth\LoginView.vue`t2747`t2026-08-12T14:19:39.9574518Z
++E:\erp-houtai-management-system\erp-web\src\views\customers\index.vue`t229`t2026-08-12T14:23:30.9992662Z
++E:\erp-houtai-management-system\erp-web\src\views\dashboard\index.vue`t14049`t2026-08-15T10:35:10.9077720Z
++E:\erp-houtai-management-system\erp-web\src\views\finance\receivables.vue`t2563`t2026-08-15T03:40:39.3416784Z
++E:\erp-houtai-management-system\erp-web\src\views\inventory\list.vue`t409`t2026-08-15T07:04:41.5757029Z
++E:\erp-houtai-management-system\erp-web\src\views\pageConfigs.ts`t14391`t2026-08-14T10:51:36.7810263Z
++E:\erp-houtai-management-system\erp-web\src\views\production\orders.vue`t233`t2026-08-12T14:23:30.9972670Z
++E:\erp-houtai-management-system\erp-web\src\views\purchase\orders.vue`t229`t2026-08-12T14:23:30.9952661Z
++E:\erp-houtai-management-system\erp-web\src\views\reports\sales.vue`t16487`t2026-08-15T11:27:47.6458612Z
++E:\erp-houtai-management-system\erp-web\src\views\sales\orders.vue`t223`t2026-08-12T14:23:30.9932680Z
++E:\erp-houtai-management-system\erp-web\src\views\suppliers\index.vue`t229`t2026-08-12T14:23:31.0002660Z
++E:\erp-houtai-management-system\erp-web\src\views\system\users.vue`t221`t2026-08-12T14:23:31.0022665Z
++E:\erp-houtai-management-system\erp-web\tests\accessibility-and-busy.test.ts`t10886`t2026-08-15T03:45:47.9268925Z
++E:\erp-houtai-management-system\erp-web\tests\business-table-page.test.ts`t12428`t2026-08-14T11:56:17.5853968Z
++E:\erp-houtai-management-system\erp-web\tests\dashboard.test.ts`t4724`t2026-08-14T12:41:28.6028493Z
++E:\erp-houtai-management-system\erp-web\tests\export.test.ts`t11647`t2026-08-14T17:34:48.5126610Z
++E:\erp-houtai-management-system\erp-web\tests\lookups.test.ts`t1738`t2026-08-14T09:02:05.5375728Z
++E:\erp-houtai-management-system\erp-web\tests\mock-service.test.ts`t11152`t2026-08-14T16:12:41.8024111Z
++E:\erp-houtai-management-system\erp-web\tests\record-drawer.test.ts`t5899`t2026-08-14T11:03:19.4789936Z
++E:\erp-houtai-management-system\erp-web\tests\request.test.ts`t5659`t2026-08-14T17:31:14.7014531Z
++E:\erp-houtai-management-system\erp-web\tests\sales-report.test.ts`t6643`t2026-08-15T11:27:47.6466224Z
++E:\erp-houtai-management-system\erp-web\tests\state-matrix.test.ts`t2294`t2026-08-14T11:48:41.4998164Z
++E:\erp-houtai-management-system\erp-web\tests\use-lookup-options.test.ts`t822`t2026-08-14T09:26:57.8823057Z
++E:\erp-houtai-management-system\erp-web\tests\validation.test.ts`t5773`t2026-08-14T10:45:45.8896344Z
++E:\erp-houtai-management-system\erp-web\tsconfig.app.json`t689`t2026-08-12T14:11:38.2846300Z
++E:\erp-houtai-management-system\erp-web\tsconfig.json`t119`t2026-08-12T14:11:38.2836294Z
++E:\erp-houtai-management-system\erp-web\tsconfig.node.json`t436`t2026-08-12T14:26:11.9004847Z
++E:\erp-houtai-management-system\erp-web\vite.config.ts`t888`t2026-08-13T03:23:55.1500953Z
++E:\erp-houtai-management-system\README.md`t5517`t2026-08-15T12:25:52.6098549Z
++E:\erp-houtai-management-system\sql\data.sql`t5466`t2026-08-15T03:18:13.7090150Z
++E:\erp-houtai-management-system\sql\permission.sql`t3683`t2026-08-13T13:47:22.9460117Z
++E:\erp-houtai-management-system\sql\schema.sql`t6580`t2026-08-15T02:57:55.8433019Z
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-verification.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-verification.md"
+new file mode 100644
+index 0000000..42576e3
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/audits/2026-08-14-remediation-verification.md"
+@@ -0,0 +1,45 @@
++# ERP Remediation Final Verification
++
++**Safe-scope verification date:** 2026-08-15
++**Environment:** Windows, Java 17, Maven 3.9, Node 22, Chrome Playwright; no approved persistent MySQL/Redis/Compose operation.
++
++| Command/Check | Date | Exit | Count | Result | Known skips/risks |
++|---|---|---:|---:|---|---|
++| `mvn -Dtest=ErpApiIntegrationTest test` before test repair | 2026-08-15 | 1 | 30 tests; 2 failed | Expected RED reproduced the fixed `2024-06` month and removed `2m` contract | Test-only failure; no production change |
++| `mvn -Dtest=ErpApiIntegrationTest test` after repair | 2026-08-15 | 0 | 30/30 | Rolling Shanghai month and `6m/9m/12m` contract pass | Mockito/agent warning remains |
++| Initial `mvn test` | 2026-08-15 | 1 | 116 tests; 3 errors; 3 skips | Exposed missing opt-in gate on `FlywayMigrationMySqlTest` | Testcontainers probed for Docker, found no engine, started no container and touched no MySQL |
++| Final `mvn test` | 2026-08-15 | 0 | 116; 0 failures; 0 errors; 6 skips | Ordinary H2 suite passes | 3 atomic MySQL and 3 Flyway disposable-container tests are explicitly skipped |
++| `npm test` | 2026-08-15 | 0 | 12 files; 87/87 | Frontend unit suite passes | None |
++| `npx vue-tsc --noEmit -p tsconfig.app.json` | 2026-08-15 | 0 | 0 diagnostics | Type check passes | None |
++| `npm run build` | 2026-08-15 | 0 | 2317 modules | Production build passes | Third-party PURE annotation warnings; ECharts and Element Plus chunks exceed 500 kB |
++| `npm run test:e2e` | 2026-08-15 | 0 | 37/37 | Mock suite passes with one worker | Node `NO_COLOR`/`FORCE_COLOR` warning |
++| 10 pages x 3 viewport visual matrix within Mock suite | 2026-08-15 | 0 | 30/30 viewports + 3 structural | `1600x900`, `1920x1080`, `390x844` pass fixed threshold `0.20` / ratio `0.08` | Responsive goldens are regression evidence, not a separate mobile design source |
++| Initial `npm run test:e2e:real` | 2026-08-15 | 1 | 3 passed; 1 failed; 8 not run | Found stale KPI text assertion requiring `.00` after accepted no-decimal visual formatting | Production report data was correct |
++| Targeted real report E2E after repair | 2026-08-15 | 0 | 1/1 | Filter, table and XLSX download path pass | None |
++| Final `npm run test:e2e:real` | 2026-08-15 | 0 | 12/12 | Isolated H2 real-adapter suite passes with one worker | No persistent MySQL/Redis used |
++| Task 11 historical `mvn -Dtest=FlywayMigrationMySqlTest test` | 2026-08-15 historical evidence | 0 | 3/3 | Empty V1/V2, baseline/backfill and fresh Compose SQL order passed in disposable MySQL 8.4 | Not rerun in Task 15; Flyway 11.7.2/MySQL 8.4 support warning remains |
++| Bounded placeholder/hard-code/secret scan | 2026-08-15 | 0 | 0 placeholders; 0 known hard-codes; 27 candidates reviewed | No real secret found; candidates were environment references, explicit local/example values, test values or password-field handling | Paths and line numbers only in `task-15-scan-final.log`; summary in `task-15-scan-final-summary.log` |
++| No-Git final file manifest | 2026-08-15 | 0 | baseline 164; final 282; delta +118 | Final bounded source/config/document inventory generated | The manifest excludes itself, generated dependencies and test/build outputs |
++| Task checkpoint completeness | 2026-08-15 | 0 | Task 0 through Task 15 | One append-only section exists for every task | Task 15 records gated steps as unverified |
++| Persistent database approval state | 2026-08-15 | N/A | 0 writes | `FLYWAY_ENABLED=false`; persistent V2 application is not claimed | No schema/history query was made because persistent MySQL access was prohibited |
++
++## Real-Adapter Coverage
++
++The final 12-test isolated-H2 suite covers the existing route/Dashboard/sales/report flows plus seven business families required by the remediation: customer, supplier, purchase, inventory, production, receivable and user. It also verifies dynamic lookup refresh, `REPORT_VIEWER`, exact report export, legal state actions, expected error paths, cleanup and browser/API issue monitoring.
++
++## Approval-Gated Items
++
++- `AtomicUpdateMySqlRegressionTest` against `127.0.0.1:3306`: not run.
++- Fresh `FlywayMigrationMySqlTest` with Docker/Testcontainers: not run.
++- `npm run test:e2e:compose`: not run.
++- `docker compose ps`, backend Compose health and Redis `PING`: not run.
++- Persistent migration V2/history/column/row verification, Task 11 Steps 7-10, image rebuild, deployment and remote operations: not run.
++
++These items remain open in the plan. Safe-scope success must not be read as full persistent-environment acceptance.
++
++## Snapshot Evidence
++
++- `pre-task-15/snapshot-manifest.txt`: 281 entries, SHA-256 `98FAA43FC49F9045E63B29290C63DFA4E14F8EC01C258E92D36E2BA958253D58`.
++- `post-task-15-safe/snapshot-manifest.txt`: 283 entries; final hash is recorded in `task-15-report.md` after the final documentation sync.
++- `git diff --no-index --binary`: expected exit `1` because Task 15 changed files; retained as `task-15-no-index.diff`.
++- `git diff --no-index --check` with Windows CR-at-EOL handling: expected exit `1` for a non-empty diff, zero whitespace diagnostics.
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md"
+index 441636a..ad3cde8 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md"
+@@ -1692,11 +1692,11 @@ Expected: 真实 API 页面无空白图表、裁切、溢出和控制台错误
+ - Create: `docs/audits/2026-08-14-remediation-verification.md`
+ - Modify: `docs/superpowers/plans/2026-08-14-erp-comprehensive-remediation-v2.md`
+ 
+-- [ ] **Step 1: 更新 README 当前事实**
++- [x] **Step 1: 更新 README 当前事实**
+ 
+ README 必须说明：动态 lookup 路由、报表四 KPI 决策、`/api/reports/sales/export`、Mock 与 real 导出差异、Flyway 默认关闭和审批门禁、三套 E2E 必须串行、十页视觉命令、MySQL 专用测试环境变量。
+ 
+-- [ ] **Step 2: 运行后端普通测试**
++- [x] **Step 2: 运行后端普通测试**
+ 
+ ```powershell
+ cd erp-server
+@@ -1707,6 +1707,8 @@ Expected: exit 0，zero failures/errors；明确记录测试总数和任何基
+ 
+ - [ ] **Step 3: 单独运行 MySQL 原子回归和 migration 测试**
+ 
++2026-08-15 状态：未获持久 MySQL 与 Docker/Testcontainers 批准，本步骤未执行。普通 Maven 中两类专项测试各 3 项均按门禁 skipped，不视为本步骤通过。
++
+ ```powershell
+ cd erp-server
+ $compose = docker compose -f ../docker-compose.yml config --format json | ConvertFrom-Json
+@@ -1721,7 +1723,7 @@ mvn -Dtest=FlywayMigrationMySqlTest test
+ Expected: 两条命令均 exit 0；Atomic 测试继续使用事务回滚，Flyway 使用一次性容器。
+ Atomic Surefire 摘要必须明确显示 `Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`；如果仍为 skipped，本步骤失败。
+ 
+-- [ ] **Step 4: 运行前端 unit 和 build**
++- [x] **Step 4: 运行前端 unit 和 build**
+ 
+ ```powershell
+ cd erp-web
+@@ -1733,6 +1735,8 @@ Expected: exit 0；记录测试文件数、测试数和 build warning。大包 w
+ 
+ - [ ] **Step 5: 串行运行三套 E2E**
+ 
++2026-08-15 状态：Mock `37/37` 与隔离 H2 real-adapter `12/12` 已按顺序通过；Compose 套件未获批准，因此本步骤保持未完成。
++
+ ```powershell
+ cd erp-web
+ npm run test:e2e
+@@ -1744,6 +1748,8 @@ Expected: 三条命令依次 exit 0；不得并发运行。
+ 
+ - [ ] **Step 6: 验证服务状态**
+ 
++2026-08-15 状态：本轮禁止 Docker/Compose/持久服务操作，未运行 Compose health、backend health 或 Redis PING，本步骤保持未验证。
++
+ ```powershell
+ cd ..
+ docker compose ps
+@@ -1755,9 +1761,11 @@ Expected: 四个服务运行，MySQL/Redis/backend healthy，backend `UP`，Redi
+ 
+ - [ ] **Step 7: 验证数据库 migration 状态但不自动执行**
+ 
++2026-08-15 状态：仅确认源码和 Compose 配置默认 `FLYWAY_ENABLED=false`；未连接持久 MySQL 检查 history、列或行数，V2 记为“机制已准备、持久实例未验证/未执行”。
++
+ 若用户尚未批准持久库 migration，记录 `FLYWAY_ENABLED=false` 和 V2 未应用为“已准备、未执行”，不得把时间戳数据库改动描述成当前持久库已完成。若用户已另行批准并执行，记录备份文件、Flyway history、列定义和行数验证。
+ 
+-- [ ] **Step 8: 扫描占位、硬编码和敏感信息**
++- [x] **Step 8: 扫描占位、硬编码和敏感信息**
+ 
+ ```powershell
+ $placeholderPattern = ('TO' + 'DO|TB' + 'D|此处' + '省略|自行' + '实现|Lorem ' + 'Ipsum|implement ' + 'later|类似' + '处理')
+@@ -1804,7 +1812,7 @@ $scanFiles |
+ 
+ 扫描只允许上述 source/config/document 路径和扩展名；明确排除真实 `.env` 文件、SQL dump/backup、`.superpowers`、依赖目录、构建/测试输出、图片和二进制。三类扫描均只输出 `Path`、`LineNumber`，禁止打印匹配行内容。Expected: 无实现占位、无已知 Dashboard/lookup 硬编码、无真实密钥；README 或 `.env.example` 中明确标注的本地默认开发值按路径/行号人工审阅，不计为泄漏。
+ 
+-- [ ] **Step 9: 在无 Git 环境生成最终变更清单**
++- [x] **Step 9: 在无 Git 环境生成最终变更清单**
+ 
+ ```powershell
+ $rootFiles = Get-Item README.md,docker-compose.yml,.env.example,.gitignore
+@@ -1824,11 +1832,11 @@ git diff
+ git status --short
+ ```
+ 
+-- [ ] **Step 10: 逐章重做 42 章审计**
++- [x] **Step 10: 逐章重做 42 章审计**
+ 
+ 每一章必须引用当前文件或本轮命令证据后才能改为 `Complete`。Chapter 31 保持“推荐项未采用/待产品决策”；Chapter 4、37 可保持合理结构偏离；数据库 V2 未获批准时，Chapter 19/37 必须准确说明“机制已建立、持久实例未执行”。
+ 
+-- [ ] **Step 11: 写最终验证报告**
++- [x] **Step 11: 写最终验证报告**
+ 
+ `docs/audits/2026-08-14-remediation-verification.md` 使用下表格式：
+ 
+@@ -1837,22 +1845,22 @@ git status --short
+ 
+ 报告必须包含 30 视口视觉结果、七类 real E2E、Flyway 一次性数据库结果、逐任务检查点完整性和持久库审批状态。
+ 
+-- [ ] **Step 12: 最终自审**
++- [x] **Step 12: 最终自审**
+ 
+ 逐项确认：
+ 
+ ```text
+-[ ] 所有 P1/P2 都能映射到通过证据
+-[ ] Controller 无 Entity/Map 响应
+-[ ] 新建启用主数据无需前端 rebuild 可见
+-[ ] REPORT_VIEWER 可分配
+-[ ] 前端、Mock、后端状态一致
+-[ ] 报表 page 2、empty、精确 export 路由可用
+-[ ] 审计 target_id/action/失败路径/脱敏通过
+-[ ] migration 未越过审批门禁
+-[ ] 10 页 x 3 视口通过固定阈值
++[x] 所有 P1/P2 都能映射到通过证据
++[x] Controller 无 Entity/Map 响应
++[x] 新建启用主数据无需前端 rebuild 可见
++[x] REPORT_VIEWER 可分配
++[x] 前端、Mock、后端状态一致
++[x] 报表 page 2、empty、精确 export 路由可用
++[x] 审计 target_id/action/失败路径/脱敏通过
++[x] migration 未越过审批门禁
++[x] 10 页 x 3 视口通过固定阈值
+ [ ] 三套 E2E 串行通过
+-[ ] README 与当前事实一致
++[x] README 与当前事实一致
+ ```
+ 
+ ---
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/superpowers/plans/2026-08-14-erp-plan-gap-closure.md" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/superpowers/plans/2026-08-14-erp-plan-gap-closure.md"
+index 15b4def..d450cb5 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/docs/superpowers/plans/2026-08-14-erp-plan-gap-closure.md"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/docs/superpowers/plans/2026-08-14-erp-plan-gap-closure.md"
+@@ -565,7 +565,8 @@ For every row in `docs/audits/2026-08-14-plan-compliance-audit.md`, replace stat
+ - [ ] **Step 6: Scan plans and source for placeholders and accidental secrets**
+ 
+ ```powershell
+-Get-ChildItem -Recurse -File docs,erp-web/src,erp-server/src | Select-String -Pattern 'TBD|此处省略|自行实现|Lorem Ipsum'
++$placeholderPattern = ('TB' + 'D|此处' + '省略|自行' + '实现|Lorem ' + 'Ipsum')
++Get-ChildItem -Recurse -File docs,erp-web/src,erp-server/src | Select-String -Pattern $placeholderPattern
+ Get-ChildItem -Recurse -File . -Exclude package-lock.json | Select-String -Pattern 'BEGIN PRIVATE KEY|Bearer\s+[A-Za-z0-9_-]{20,}|password\s*[:=]\s*[^$\{]'
+ ```
+ 
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java"
+index d790650..563d85b 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java"
+@@ -15,7 +15,10 @@ import org.springframework.test.context.jdbc.Sql;
+ import org.springframework.jdbc.core.JdbcTemplate;
+ import org.springframework.cache.CacheManager;
+ import java.io.ByteArrayInputStream;
++import java.time.Clock;
+ import java.time.LocalDate;
++import java.time.YearMonth;
++import java.time.ZoneId;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.concurrent.CountDownLatch;
+@@ -29,7 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
+ @AutoConfigureMockMvc
+ @Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+ class ErpApiIntegrationTest {
+-    @Autowired MockMvc mvc; @Autowired ObjectMapper objectMapper; @Autowired JdbcTemplate jdbc; @Autowired CacheManager cacheManager;
++    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
++
++    @Autowired MockMvc mvc; @Autowired ObjectMapper objectMapper; @Autowired JdbcTemplate jdbc; @Autowired CacheManager cacheManager; @Autowired Clock clock;
+ 
+     @BeforeEach void clearCaches() {
+         cacheManager.getCacheNames().forEach(name -> {
+@@ -190,11 +195,13 @@ class ErpApiIntegrationTest {
+ 
+     @Test void dashboardAndExportReturnRealData() throws Exception {
+         String token=token();
++        YearMonth currentMonth = YearMonth.now(clock.withZone(SHANGHAI));
+         mvc.perform(get("/api/dashboard/summary").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(jsonPath("$.data.salesOrderAmount").value(69134));
+         mvc.perform(get("/api/dashboard/sales-trend?range=9m").header("Authorization","Bearer "+token))
+             .andExpect(status().isOk())
+-            .andExpect(jsonPath("$.data[0].month").value("2024-06"))
+-            .andExpect(jsonPath("$.data[0].value").value(69134));
++            .andExpect(jsonPath("$.data.length()").value(9))
++            .andExpect(jsonPath("$.data[0].month").value(currentMonth.minusMonths(8).toString()))
++            .andExpect(jsonPath("$.data[8].month").value(currentMonth.toString()));
+         mvc.perform(get("/api/dashboard/product-sales-ratio").header("Authorization","Bearer "+token))
+             .andExpect(status().isOk())
+             .andExpect(jsonPath("$.data[0].name").value("机械设备"))
+@@ -220,13 +227,12 @@ class ErpApiIntegrationTest {
+     }
+ 
+     @Test void dashboardSalesTrendHonorsRequestedMonthCount() throws Exception {
+-        jdbc.update("INSERT INTO sales_order(order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES('SO2024050001',1,100,'2024-05-01','2024-05-10','PENDING_REVIEW','',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+-        jdbc.update("INSERT INTO sales_order(order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES('SO2024040001',1,50,'2024-04-01','2024-04-10','PENDING_REVIEW','',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+-        mvc.perform(get("/api/dashboard/sales-trend").param("range", "2m").header("Authorization", "Bearer " + token()))
++        YearMonth currentMonth = YearMonth.now(clock.withZone(SHANGHAI));
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "6m").header("Authorization", "Bearer " + token()))
+             .andExpect(status().isOk())
+-            .andExpect(jsonPath("$.data.length()").value(2))
+-            .andExpect(jsonPath("$.data[0].month").value("2024-05"))
+-            .andExpect(jsonPath("$.data[1].month").value("2024-06"));
++            .andExpect(jsonPath("$.data.length()").value(6))
++            .andExpect(jsonPath("$.data[0].month").value(currentMonth.minusMonths(5).toString()))
++            .andExpect(jsonPath("$.data[5].month").value(currentMonth.toString()));
+     }
+ 
+     @Test void salesExportUsesTheCurrentFilters() throws Exception {
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+index cfeb4d9..38fdfeb 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+@@ -4,6 +4,7 @@ import org.flywaydb.core.Flyway;
+ import org.flywaydb.core.api.MigrationVersion;
+ import org.flywaydb.core.api.output.MigrateResult;
+ import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+ import org.springframework.core.io.ClassPathResource;
+ import org.springframework.core.io.FileSystemResource;
+ import org.springframework.jdbc.datasource.init.ScriptUtils;
+@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotNull;
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ 
++@EnabledIfSystemProperty(named = "test", matches = ".*FlywayMigrationMySqlTest.*")
+ class FlywayMigrationMySqlTest {
+     private static final String MYSQL_IMAGE = "mysql:8.4";
+     private static final String MIGRATION_LOCATION = "classpath:db/migration";
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-web/e2e/real-adapter.spec.ts" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-web/e2e/real-adapter.spec.ts"
+index 000afc5..b7eb78b 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/erp-web/e2e/real-adapter.spec.ts"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/erp-web/e2e/real-adapter.spec.ts"
+@@ -221,7 +221,7 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
+   await page.locator('.filters .el-select').filter({ hasText: '销售人员' }).click()
+   await page.getByRole('option', { name: '张管理员' }).click()
+   await page.getByRole('button', { name: '查询' }).click()
+-  await expect(page.locator('.report-kpis')).toContainText('13,600.00')
++  await expect(page.locator('.report-kpis')).toContainText('13,600')
+   await expect(page.locator('.report-kpis > div')).toHaveCount(4)
+   await expect(page.locator('.report-table .el-table__body tr')).toHaveCount(1)
+ 
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/snapshot-manifest.txt" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/snapshot-manifest.txt"
+index 37bf45d..e0d1c18 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-15/snapshot-manifest.txt"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-15-safe/snapshot-manifest.txt"
+@@ -1,14 +1,16 @@
+ 3A1E9ADE7A064C18E233BA823E86C55C826FC0EB0554EB505980A8DA32D17630  .env.example
+ 4980FBC424886558175C1E1556B65CDCF748A3B63D6520DC36AB4CC6693A3798  .gitignore
+ 80E2DEE45402C6F46D9629595AC3B1BC3ACE92A27DA0141139DE1721EA6A31E8  docker-compose.yml
+-7F031624284E2B43882D6B2DAD0A84F22C59EC2D11443E185BE453BCD83EB637  docs\audits\2026-08-14-plan-compliance-audit.md
++758CEFBD50CC8E69E2611260C624BC98F74EB18CC8CEF8CD5842EAD838DF41D4  docs\audits\2026-08-14-plan-compliance-audit.md
+ 1E8FA2056D99B90FB12D9783EE317D4DE4A03C79900069E4A4BE2BFB0D2B2596  docs\audits\2026-08-14-remediation-baseline.md
+-B8286D5722D192F9BCE61D51244E4407DB13CFB9DCECF71D8E61BE8253F1F731  docs\audits\2026-08-14-remediation-checkpoints.md
++1789B1442CE51D9E79F333FC846A6F9CDE975788A560B4D03DA6BD31538FF939  docs\audits\2026-08-14-remediation-checkpoints.md
+ 3DA51400525C9E0C3B7FEF9B677A494519973490246214EEB60113BABB8DBA22  docs\audits\2026-08-14-remediation-file-manifest.txt
++CCBFEB15BC64D1AB150078D49C258F27F87F2604DC0ACB686759BF0C39E3B517  docs\audits\2026-08-14-remediation-final-file-manifest.txt
++32CE77157FF678DEF38AC3F45EE4ACE71605C53DF419CDBF3BDF930BFDC39113  docs\audits\2026-08-14-remediation-verification.md
+ 87D7B5B3AD6BA2FC4B5AB2FFCA47A89B52BD76F3F89DF5EC5B14DF0D0A844BB8  docs\audits\visual-baseline-manifest.json
+ 86110F1807A640F122F4C9FD9E156F0F5A8D6BB80192009672269F15061D9386  docs\decisions\2026-08-14-report-and-visual-authority.md
+-8973FC7595AE5DE1BDABC8B6A17EA48C121BB144E09161368675C49811359E81  docs\superpowers\plans\2026-08-14-erp-comprehensive-remediation-v2.md
+-94D4BBA615F7210A06FC5FCD86B1EA19EE561FBA442D169139EC08DA653D6F6E  docs\superpowers\plans\2026-08-14-erp-plan-gap-closure.md
++6BC61858346D239803803C75315EE7D744214BA5C705EA4A8B1618A848FCEEE4  docs\superpowers\plans\2026-08-14-erp-comprehensive-remediation-v2.md
++7D63921E9AF2B64E49BF54AE6B6FDE1EAB15F946F09262049B4A54706386590B  docs\superpowers\plans\2026-08-14-erp-plan-gap-closure.md
+ B6D12DA0FE4B814AFD85F522D3E3D10A390E886BA71FAF82B1234E5E9ACA2BDC  erp-server\.dockerignore
+ 7EB76F281D3E9B3C3F3F5988924E725DA942B390340DDC68D6ABA05D60B285E2  erp-server\Dockerfile
+ 956F60166B310E9339C1BE3FFED227E2367C9A39023B26BD1DC7E1950536C770  erp-server\pom.xml
+@@ -152,10 +154,10 @@ F0570FBF56B4202C20888D3221F4913D381A4F4DF99F54B86470D743E2CCB0A4  erp-server\src
+ A109DC99CF50FFF9F63CA8FEF4EB4B5EE3FB98C295C8DEA32EDD176B49C1AEA0  erp-server\src\test\java\com\example\erp\contract\DashboardReportContractIntegrationTest.java
+ 867F903E56D3288978C3DDDAACD2B45CE55B2C8CFBBBF7AD24D697B554C2DEF0  erp-server\src\test\java\com\example\erp\contract\ResponseExposureIntegrationTest.java
+ 1DB0E5713C5A7F565A32077E3CAAE7E7BE7F6B37AD0C02A2D0A38DD9AF6A7CAD  erp-server\src\test\java\com\example\erp\dashboard\DashboardMetricsIntegrationTest.java
+-7320F2FC876EECE37C72C4E76F8E51E5C69C7C3D3ACBC5ACF146CD3C2A8E7EF8  erp-server\src\test\java\com\example\erp\ErpApiIntegrationTest.java
++0AF2D3CB1DF79CE51D6BEF501FE2D52BD0D0233BFC1B93E20D41D4834D1CEDF7  erp-server\src\test\java\com\example\erp\ErpApiIntegrationTest.java
+ D1CB3208E07351A9B6FA59ABC975E6C56D5FB7911C945FAF48F7DC7FD2741CEB  erp-server\src\test\java\com\example\erp\InitialPasswordIntegrationTest.java
+ 7F7637BC541AB4AE68217CC0DCD3D93C5752B39E4B9FC34ED699D9C0F6548496  erp-server\src\test\java\com\example\erp\lookup\LookupControllerIntegrationTest.java
+-388F3F8C9DAEDEB3663A7443255FEEAA1C9BD76B788482E0F89DCCB735AE8158  erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
++D64EC6AF4ED4A72A5D9E4A7C29DA4444673BC68D029542D26E75ADC017949914  erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
+ 7D57DCC9E57926029774EB7D541ECEF76CFBD3DDA414109C07A6FC333D5E881D  erp-server\src\test\java\com\example\erp\reports\SalesReportIntegrationTest.java
+ FBCE597479A747AE78BA799B5501FA232090EEA8D9380653753BDBA78949F74E  erp-server\src\test\resources\application.yml
+ 93769642F606D929E9C3B8EBE6F087147CD47C4BA35FFAD61A76C83DBF76F935  erp-server\src\test\resources\data-test.sql
+@@ -206,7 +208,7 @@ C667B01CA036CCAFE0EFEF0B75FCB0A5F0537CCBD8CC27B4DCDDA0E813E2FF76  erp-web\e2e\ba
+ 7739F3BD8EB05EEB478E07C544CD24F6255E4F71B95E7221FF986512F623967A  erp-web\e2e\compose-smoke.spec.ts
+ 824398F541AAB3E746029C2BAC78D0E1F7D3F67CF1BF2A66B33F88AD10E39AC8  erp-web\e2e\erp.spec.ts
+ 213ACEF1A25504C9D7B0108E3AEBABD7521F642EEC20D6472DA2AE65C04BEFDC  erp-web\e2e\fixtures\real-api.ts
+-592EC6C9007E64C54E04A7AE3AB6AA64607BB9063E92B934A47E27C21868DBF0  erp-web\e2e\real-adapter.spec.ts
++77B35A3BE860711C1CFE4938492104338613132091EC6D2EF76670AC453BEA49  erp-web\e2e\real-adapter.spec.ts
+ 5C9AA1C0D5F6D9423EDEEE2D247A474E9EDA583FF57B9AFAC9FD533294362374  erp-web\e2e\visual-matrix.spec.ts
+ 7A52B7439C54E858886C7259AC7E7C574B04B8C640C1D7BE1DFDD32FCD083C44  erp-web\index.html
+ FF0D069CFD7EAF98DEBFE5C143F4773435D2BAC2EA5B961B4281C3AF19543510  erp-web\nginx.conf
+@@ -275,7 +277,7 @@ D2E691DCED92FFD162072C5BA54C68CC3F4C5AC669813C9B7A2318226DA2494C  erp-web\tests\
+ 770B4140BBB581E2DFD9EA9946FFC9C75A1D86BA7D2DB5F77C83E37CBDF9D808  erp-web\tsconfig.json
+ A6A57A3D39764114458094F8263139B1C7FF20CCD6B0FB6F9AB91C936E4F2395  erp-web\tsconfig.node.json
+ A50416239DDD2AF8D450DC05D84D3408F61893654BCA85D8C164B6446B704E97  erp-web\vite.config.ts
+-CE6B43A805C2D2CA847B7C3B556681B4820ADA3AE7761824FF4977796D2121F5  README.md
++71CAEEEB830C636D3A6B1BFC3404FC0CF0B94A43FFCDFB89B93FA6AA915EB15E  README.md
+ A71CBEF192F53F307AE647B45705510AEB8E1F196D08ED40A20E7C3C49D11C50  sql\data.sql
+ 1AEC8F5F113979361189191B06AAB46789F1E7EAFDC60A38E759B057573F41F9  sql\permission.sql
+ 35C95E8037AB5EFF4D3673D5BEBAD3D66939D1DAF71667E061D0A120E14ABAE4  sql\schema.sql
+

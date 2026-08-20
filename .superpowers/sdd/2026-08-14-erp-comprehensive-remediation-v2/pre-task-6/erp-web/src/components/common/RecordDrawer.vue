@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue'
+import { Delete, Plus } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
+import { useLookupOptions } from '@/composables/useLookupOptions'
+import type { BusinessRecord, FieldConfig, LookupKey, OptionItem } from '@/types/common'
+
+type OrderItem = { itemId: number; productName: string; quantity: number; unitPrice: number | undefined; discount: number }
+
+const props = defineProps<{
+  modelValue: boolean
+  title: string
+  mode: 'create' | 'edit' | 'view'
+  fields: FieldConfig[]
+  record?: BusinessRecord | null
+  saving?: boolean
+  orderItems?: boolean
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  submit: [value: Record<string, unknown>]
+}>()
+const formRef = ref<FormInstance>()
+const form = reactive<Record<string, unknown>>({})
+const items = ref<OrderItem[]>([])
+const { stateFor, load, retry, reset } = useLookupOptions()
+const itemAmount = (item: OrderItem) => item.quantity * Number(item.unitPrice ?? 0) * item.discount / 100
+const orderTotal = computed(() => items.value.reduce((sum, item) => sum + itemAmount(item), 0))
+const readonly = computed(() => props.mode === 'view')
+const productOptions = computed(() => stateFor('products').options)
+const rules = computed<FormRules>(() => Object.fromEntries(props.fields.filter((field) => field.required).map((field) => [field.key, [{ required: true, message: `请填写${field.label}`, trigger: field.type === 'select' ? 'change' : 'blur' }]])))
+const drawerTitle = computed(() => `${props.mode === 'create' ? '新增' : props.mode === 'edit' ? '编辑' : '查看'}${props.title}`)
+
+const hasValue = (value: unknown) => value !== '' && value !== null && value !== undefined
+const optionFor = (options: OptionItem[], value: unknown) => options.find((option) => option.value === value)
+const displayValue = (field: FieldConfig) => {
+  if (!field.lookup) return hasValue(form[field.key]) ? String(form[field.key]) : '-'
+  const display = field.displayKey ? form[field.displayKey] : undefined
+  if (hasValue(display)) return String(display)
+  const option = optionFor(stateFor(field.lookup).options, form[field.key]) ?? optionFor(field.options ?? [], form[field.key])
+  if (option) return option.label
+  if (!hasValue(form[field.key])) return '-'
+  return stateFor(field.lookup).loading ? '名称加载中...' : '名称加载失败'
+}
+const localReferenceOption = (field: FieldConfig, options: OptionItem[]) => {
+  const value = form[field.key]
+  if (!field.lookup || !hasValue(value) || optionFor(options, value)) return []
+  const label = field.displayKey ? form[field.displayKey] : undefined
+  return hasValue(label) ? [{ value: value as string | number, label: String(label), disabled: true }] : []
+}
+const fieldOptions = (field: FieldConfig) => {
+  const options = field.lookup ? stateFor(field.lookup).options : field.options ?? []
+  return [...options, ...localReferenceOption(field, options)]
+}
+const itemOptions = (item: OrderItem) => {
+  if (!hasValue(item.itemId) || optionFor(productOptions.value, item.itemId)) return productOptions.value
+  return item.productName ? [...productOptions.value, { value: item.itemId, label: item.productName, disabled: true }] : productOptions.value
+}
+const hydrate = () => {
+  Object.keys(form).forEach((key) => delete form[key])
+  Object.assign(form, props.record ?? {})
+  if (!props.orderItems) return
+  const existing = props.record?.items as OrderItem[] | undefined
+  items.value = existing?.length ? existing.map((item) => ({
+    itemId: Number(item.itemId), productName: String(item.productName), quantity: Number(item.quantity), unitPrice: hasValue(item.unitPrice) ? Number(item.unitPrice) : undefined, discount: Number(item.discount),
+  })) : props.record?.productName ? [{
+    itemId: Number(props.record.itemId ?? 0), productName: String(props.record.productName), quantity: Number(props.record.quantity ?? 1), unitPrice: Number(props.record.unitPrice ?? 0), discount: Number(props.record.discount ?? 100),
+  }] : [{ itemId: 0, productName: '', quantity: 1, unitPrice: undefined, discount: 100 }]
+}
+const loadDrawerLookups = () => {
+  const keys = new Set<LookupKey>(props.fields.flatMap((field) => field.lookup ? [field.lookup] : []))
+  if (props.orderItems) keys.add('products')
+  return Promise.all([...keys].map((key) => load(key)))
+}
+const retryLookup = (key: LookupKey) => { void retry(key) }
+const submit = async () => {
+  const missingLookup = props.fields.find((field) => field.required && field.lookup && (!hasValue(form[field.key]) || Boolean(stateFor(field.lookup).error)))
+  if (missingLookup) return ElMessage.warning(`请先选择${missingLookup.label}`)
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  if (props.orderItems && (!items.value.length || items.value.some((item) => item.itemId <= 0 || item.quantity <= 0 || !Number.isFinite(item.unitPrice) || Number(item.unitPrice) <= 0 || item.discount <= 0))) return ElMessage.warning('请填写有效的商品明细')
+  emit('submit', { ...form, ...(props.orderItems ? { items: items.value.map(({ itemId, quantity, unitPrice, discount }) => ({ itemId, quantity, unitPrice, discount })) } : {}) })
+}
+const chooseProduct = (item: OrderItem, id: string | number) => {
+  const product = optionFor(productOptions.value, id)
+  if (!product) return
+  item.itemId = Number(product.value)
+  item.productName = product.label
+}
+const addItem = () => items.value.push({ itemId: 0, productName: '', quantity: 1, unitPrice: undefined, discount: 100 })
+
+watch(() => props.modelValue, (open) => {
+  if (!open) {
+    reset()
+    items.value = []
+    return
+  }
+  reset()
+  hydrate()
+  void loadDrawerLookups()
+}, { immediate: true })
+watch(() => [props.record, props.mode] as const, () => { if (props.modelValue) hydrate() })
+</script>
+
+<template>
+  <el-drawer :model-value="modelValue" :title="drawerTitle" size="min(520px, 92vw)" @update:model-value="emit('update:modelValue', $event)">
+    <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="drawer-form">
+      <el-row :gutter="16">
+        <el-col v-for="field in fields" :key="field.key" :span="field.span ?? 12">
+          <el-form-item :label="field.label" :prop="field.key">
+            <template v-if="readonly"><div class="read-value">{{ displayValue(field) }}</div></template>
+            <el-select v-else-if="field.type === 'select'" v-model="form[field.key]" :loading="field.lookup ? stateFor(field.lookup).loading : false" :disabled="field.lookup ? stateFor(field.lookup).loading : false" :placeholder="field.placeholder ?? `请选择${field.label}`" no-data-text="暂无可选项" style="width: 100%">
+              <el-option v-for="option in fieldOptions(field)" :key="option.value" :label="option.label" :value="option.value" :disabled="option.disabled" />
+            </el-select>
+            <el-date-picker v-else-if="field.type === 'date'" v-model="form[field.key]" type="date" value-format="YYYY-MM-DD" :placeholder="`请选择${field.label}`" style="width: 100%" />
+            <el-input-number v-else-if="field.type === 'number'" v-model="form[field.key] as number" :min="field.min ?? 0" controls-position="right" style="width: 100%" />
+            <el-input v-else-if="field.type === 'textarea'" v-model="form[field.key] as string" type="textarea" :rows="3" :placeholder="field.placeholder ?? `请输入${field.label}`" />
+            <el-input v-else v-model="form[field.key] as string" :placeholder="field.placeholder ?? `请输入${field.label}`" />
+            <div v-if="field.lookup && stateFor(field.lookup).error" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryLookup(field.lookup)">重试</el-button></div>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <section v-if="orderItems" class="order-items">
+        <header><strong>商品明细</strong><el-button v-if="!readonly" type="primary" link :icon="Plus" @click="addItem">添加商品</el-button></header>
+        <div class="item-head"><span>商品</span><span>数量</span><span>单价</span><span>折扣%</span><span>金额</span><i /></div>
+        <div v-for="(item, index) in items" :key="index" class="item-row">
+          <div class="item-cell product-cell" data-label="商品"><el-select v-model="item.itemId" :loading="stateFor('products').loading" :disabled="readonly || stateFor('products').loading" no-data-text="暂无可选商品" placeholder="选择商品" @change="chooseProduct(item, $event)"><el-option v-for="product in itemOptions(item)" :key="product.value" :label="product.label" :value="product.value" :disabled="product.disabled" /></el-select><div v-if="stateFor('products').error" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryLookup('products')">重试</el-button></div></div>
+          <div class="item-cell" data-label="数量"><el-input-number v-model="item.quantity" :disabled="readonly" :min="1" controls-position="right" /></div>
+          <div class="item-cell" data-label="单价"><el-input-number v-model="item.unitPrice" :disabled="readonly" :min="0.01" :precision="2" controls-position="right" /></div>
+          <div class="item-cell" data-label="折扣%"><el-input-number v-model="item.discount" :disabled="readonly" :min="1" :max="100" controls-position="right" /></div>
+          <span class="item-amount" data-label="金额">{{ itemAmount(item).toFixed(2) }}</span><el-button v-if="!readonly" text type="danger" :icon="Delete" title="删除商品" :disabled="items.length === 1" @click="items.splice(index, 1)" />
+        </div>
+        <div class="order-total">订单合计 <strong>¥{{ orderTotal.toFixed(2) }}</strong></div>
+      </section>
+    </el-form>
+    <template #footer>
+      <el-button @click="emit('update:modelValue', false)">{{ readonly ? '关闭' : '取消' }}</el-button>
+      <el-button v-if="!readonly" type="primary" :loading="saving" @click="submit">保存</el-button>
+    </template>
+  </el-drawer>
+</template>
+<style scoped>
+.drawer-form { padding-bottom: 20px; }
+.read-value { width: 100%; min-height: 34px; padding: 6px 10px; color: #344054; background: #f8fafc; border: 1px solid #eef1f5; border-radius: 5px; }
+.lookup-error { display: flex; align-items: center; gap: 4px; margin-top: 5px; color: #f56c6c; font-size: 12px; }
+.lookup-error :deep(.el-button) { height: auto; padding: 0; }
+.order-items { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--erp-border); } .order-items header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; } .item-row, .item-head { display: grid; grid-template-columns: 1.7fr .8fr 1fr .8fr .85fr 32px; gap: 8px; align-items: center; margin-bottom: 10px; } .item-cell { min-width: 0; } .item-cell::before, .item-amount::before { display: none; } .item-amount { text-align: right; font-size: 12px; } .item-cell :deep(.el-select), .item-cell :deep(.el-input-number) { width: 100%; } .item-head { margin-bottom: 8px; color: var(--erp-muted); font-size: 11px; } .item-head span:nth-child(n+2) { text-align: center; } .order-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; margin-top: 16px; color: var(--erp-secondary); } .order-total strong { color: var(--erp-primary); font-size: 20px; }
+@media (max-width: 640px) { .item-head { display: none; } .item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; border: 1px solid var(--erp-border); border-radius: 6px; } .product-cell { grid-column: 1 / -1; } .item-cell::before, .item-amount::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--erp-muted); font-size: 11px; } .item-amount { text-align: left; } .item-row > .el-button { align-self: end; justify-self: end; } .order-total { justify-content: space-between; } }
+</style>

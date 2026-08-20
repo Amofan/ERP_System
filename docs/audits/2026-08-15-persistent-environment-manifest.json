@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-08-15T23:14:01.5173725+08:00",
+  "status": "FULL_ENVIRONMENT_VERIFIED",
+  "workspace": {
+    "path": "E:\\erp-houtai-management-system",
+    "gitCheckout": false,
+    "sourceIdentityMethod": "file timestamps, SHA-256 hashes and Docker image IDs"
+  },
+  "gates": {
+    "A": { "approved": true, "executed": true, "result": "FlywayMigrationMySqlTest 3/3 passed" },
+    "B": { "approved": true, "executed": true, "result": "persistent target identity and schema/history read-only checks completed" },
+    "C": { "approved": true, "executed": true, "result": "AtomicUpdateMySqlRegressionTest 3/3 passed with rollback verification" },
+    "D": { "approved": true, "executed": true, "result": "backup created and LEGACY_V1 migrated to verified V2" },
+    "E": { "approved": true, "executed": true, "result": "source-current Compose health and browser smoke passed" },
+    "F": { "approved": false, "executed": false, "result": "deployment and remote state unchanged" }
+  },
+  "tests": [
+    { "command": "mvn -Dtest=FlywayMigrationMySqlTest test", "exit": 0, "tests": 3, "failures": 0, "errors": 0, "skipped": 0 },
+    { "command": "mvn -Dtest=AtomicUpdateMySqlRegressionTest test", "exit": 0, "tests": 3, "failures": 0, "errors": 0, "skipped": 0 },
+    { "command": "mvn -Dtest=RedisConfigTest test", "exit": 0, "tests": 2, "failures": 0, "errors": 0, "skipped": 0 },
+    { "command": "mvn test", "exit": 0, "tests": 118, "failures": 0, "errors": 0, "skipped": 6 },
+    { "command": "npm run test:e2e:compose", "exit": 0, "tests": 1, "failures": 0, "errors": 0, "skipped": 0 }
+  ],
+  "migration": {
+    "initialState": "LEGACY_V1",
+    "salesOrderItemRows": 7,
+    "history": [
+      { "installedRank": 1, "version": "1", "type": "BASELINE", "success": true },
+      { "installedRank": 2, "version": "2", "type": "SQL", "success": true }
+    ],
+    "columns": [
+      { "name": "created_at", "nullable": false, "dataType": "datetime" },
+      { "name": "updated_at", "nullable": false, "dataType": "datetime" }
+    ],
+    "nullTimestampRows": 0,
+    "defaultFlywayEnabled": false
+  },
+  "backup": {
+    "path": "C:\\Users\\87090\\AppData\\Local\\Codex\\backups\\erp\\2026-08-15-erp-pre-v2-20260815-223806.sql",
+    "size": 32366,
+    "sha256": "839AB4E3064AEC1D72C9CF2C98C8FCACD880231F5FF69C2D7290D270FEC55B98",
+    "restoreVerified": false
+  },
+  "compose": {
+    "verifiedBeforeTeardown": {
+      "mysql": "healthy",
+      "redis": "healthy/PONG",
+      "backend": "healthy/HTTP 200",
+      "frontend": "browser verified",
+      "backendImage": "sha256:a1972b190cd904ff81157e531e69162069a94bfa5cf980e49a73072b0d779e11",
+      "frontendImage": "sha256:6d61558a9dfd339e6ab7d227fb0ac4ecce5d3b86de62fac92d9f367a16c743b3"
+    },
+    "finalState": {
+      "mysql": "stopped",
+      "redis": "stopped",
+      "backend": "stopped",
+      "frontend": "stopped",
+      "volumesPreserved": true
+    }
+  },
+  "sourceFiles": [
+    { "path": "docker-compose.yml", "modified": "2026-08-15T10:56:00+08:00", "sha256": "80E2DEE45402C6F46D9629595AC3B1BC3ACE92A27DA0141139DE1721EA6A31E8" },
+    { "path": "erp-server/src/main/resources/db/migration/V2__sales_order_item_timestamps.sql", "modified": "2026-08-15T10:56:00+08:00", "sha256": "2A3EF21D4F1F61F9C621AF43A715150F0FCD5078B4DF6697D5E3DD46B1435596" },
+    { "path": "erp-server/src/main/java/com/example/erp/config/RedisConfig.java", "modified": "2026-08-15T23:08:36+08:00", "sha256": "CB2833AD0A051A8A2A55B39389B3E169EC4156C6DB61A68601D97BC4BB1126BE" },
+    { "path": "erp-server/src/test/java/com/example/erp/config/RedisConfigTest.java", "modified": "2026-08-15T23:04:59+08:00", "sha256": "CE203D70AA3BC7DF8710EAD344071389B91273F7AA0A39878DAA9E9572CB5E88" },
+    { "path": "erp-web/e2e/compose-smoke.spec.ts", "modified": "2026-08-15T17:38:01+08:00", "sha256": "7739F3BD8EB05EEB478E07C544CD24F6255E4F71B95E7221FF986512F623967A" }
+  ],
+  "safetyChecks": {
+    "jsonValid": true,
+    "uncheckedPlanSteps": 0,
+    "placeholderMatches": 0,
+    "trailingWhitespaceFindings": 0,
+    "temporaryFlywayOverridePresent": false,
+    "mysqlTestEnvironmentVariablesSet": false,
+    "gitDiffCheck": "not available because the workspace root is not a Git checkout"
+  },
+  "unverified": [
+    "backup restore into an isolated MySQL instance",
+    "deployment or remote state changes",
+    "Chapter 31 automatic sales/receivable, purchase/inventory and production/inventory product rules"
+  ]
+}

@@ -1,0 +1,8 @@
+erp-web/node_modules/
+erp-web/dist/
+erp-web/artifacts/
+erp-web/test-results/
+erp-server/target/
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,192 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { Download, Plus, Search, Refresh } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import type { BusinessPageConfig, BusinessRecord, FieldConfig, RowAction } from '@/types/common'
+import { apiAdapter } from '@/api/adapter'
+import { downloadBlob, downloadCsv, formatMoney, formatNumber } from '@/utils/format'
+import { useAuthStore } from '@/stores/auth'
+import StatusTag from './StatusTag.vue'
+import EmptyState from './EmptyState.vue'
+import RecordDrawer from './RecordDrawer.vue'
+
+const props = defineProps<{ config: BusinessPageConfig; summary?: { label: string; value: number; tone?: string; format?: string }[] }>()
+const auth = useAuthStore()
+const query = reactive<Record<string, unknown>>({ page: 1, pageSize: 10 })
+const rows = ref<BusinessRecord[]>([])
+const total = ref(0)
+const loading = ref(false)
+const error = ref('')
+const drawerOpen = ref(false)
+const drawerMode = ref<'create' | 'edit' | 'view'>('create')
+const currentRecord = ref<BusinessRecord | null>(null)
+const saving = ref(false)
+const isMobile = ref(false)
+const actionDialog = reactive({ open: false, title: '', action: '', row: null as BusinessRecord | null, value: 1, field: 'quantity', label: '数量' })
+
+const defaultActions = computed<RowAction[]>(() => [
+  { key: 'view', label: '查看', type: 'primary' },
+  ...(props.config.canEdit === false || (props.config.updatePermission && !auth.hasPermission(props.config.updatePermission)) ? [] : [{ key: 'edit', label: '编辑', type: 'primary' as const }]),
+  ...(props.config.canDelete === false || (props.config.deletePermission && !auth.hasPermission(props.config.deletePermission)) ? [] : [{ key: 'delete', label: '删除', type: 'danger' as const }]),
+])
+const visibleActions = (row: BusinessRecord) => (props.config.rowActions ?? []).filter((action) => (!action.visible || action.visible(row)) && (!action.permission || auth.hasPermission(action.permission)))
+const mobileActions = (row: BusinessRecord) => [...defaultActions.value.filter((action) => action.key !== 'view'), ...visibleActions(row)]
+const canCreate = computed(() => props.config.canCreate !== false && (!props.config.createPermission || auth.hasPermission(props.config.createPermission)))
+const canExport = computed(() => props.config.canExport !== false && (!props.config.exportPermission || auth.hasPermission(props.config.exportPermission)))
+
+const load = async () => {
+  loading.value = true; error.value = ''
+  try {
+    const result = await apiAdapter.list(props.config.module, query as never)
+    rows.value = result.records; total.value = result.total
+  } catch (e) { error.value = e instanceof Error ? e.message : '数据加载失败' }
+  finally { loading.value = false }
+}
+const reset = () => {
+  Object.keys(query).forEach((key) => { if (!['page', 'pageSize'].includes(key)) delete query[key] })
+  query.page = 1; load()
+}
+const exportRows = async () => {
+  if (apiAdapter.isMock) return downloadCsv(props.config.title, rows.value)
+  try {
+    const blob = await apiAdapter.export(props.config.module, query as never)
+    if (!blob) return
+    downloadBlob(`${props.config.title}.xlsx`, blob)
+  } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '导出失败') }
+}
+const openDrawer = async (mode: 'create' | 'edit' | 'view', row: BusinessRecord | null = null) => {
+  drawerMode.value = mode
+  currentRecord.value = row
+  drawerOpen.value = true
+  if (row && mode !== 'create') {
+    try { currentRecord.value = await apiAdapter.get(props.config.module, row.id) }
+    catch (exception) { drawerOpen.value = false; ElMessage.error(exception instanceof Error ? exception.message : '详情加载失败') }
+  }
+}
+const save = async (payload: Record<string, unknown>) => {
+  saving.value = true
+  try {
+    if (drawerMode.value === 'create') await apiAdapter.create(props.config.module, payload)
+    else if (currentRecord.value) await apiAdapter.update(props.config.module, currentRecord.value.id, payload)
+    ElMessage.success(drawerMode.value === 'create' ? '新增成功' : '保存成功')
+    drawerOpen.value = false; await load()
+  } catch (e) { ElMessage.error(e instanceof Error ? e.message : '保存失败') }
+  finally { saving.value = false }
+}
+const remove = async (row: BusinessRecord) => {
+  await ElMessageBox.confirm('确定删除该记录吗？删除后无法恢复。', '操作确认', { type: 'warning', confirmButtonText: '确定删除', cancelButtonText: '取消' })
+  await apiAdapter.remove(props.config.module, row.id); ElMessage.success('删除成功'); await load()
+}
+const basicAction = async (row: BusinessRecord, action: RowAction) => {
+  const title = `确定${action.label}该记录吗？`
+  await ElMessageBox.confirm(title, '操作确认', { type: 'warning' })
+  await apiAdapter.action(props.config.module, row.id, action.key); ElMessage.success(`${action.label}成功`); await load()
+}
+const handleAction = async (row: BusinessRecord, action: RowAction) => {
+  try {
+    if (action.key === 'view') return openDrawer('view', row)
+    if (action.key === 'edit') return openDrawer('edit', row)
+    if (action.key === 'delete') return await remove(row)
+    if (['stock-in', 'stock-out', 'receive'].includes(action.key) && ['inventory', 'receivables'].includes(props.config.module)) {
+      Object.assign(actionDialog, { open: true, title: action.label, action: action.key, row, value: 1, field: props.config.module === 'receivables' ? 'amount' : 'quantity', label: props.config.module === 'receivables' ? '收款金额' : '数量' })
+      return
+    }
+    await basicAction(row, action)
+  } catch (e) { if (e !== 'cancel' && e !== 'close') ElMessage.error(e instanceof Error ? e.message : '操作失败') }
+}
+const submitAction = async () => {
+  if (!actionDialog.row || actionDialog.value <= 0) return ElMessage.warning(`请输入有效${actionDialog.label}`)
+  try {
+    await apiAdapter.action(props.config.module, actionDialog.row.id, actionDialog.action, { [actionDialog.field]: actionDialog.value })
+    ElMessage.success(`${actionDialog.title}成功`); actionDialog.open = false; await load()
+  } catch (e) { ElMessage.error(e instanceof Error ? e.message : '操作失败') }
+}
+const renderValue = (row: BusinessRecord, key: string, format?: string) => {
+  const value = row[key]
+  if (format === 'money') return formatMoney(value)
+  if (format === 'number') return formatNumber(value)
+  return String(value ?? '-')
+}
+const searchFieldWidth = (field: FieldConfig) => field.type === 'dateRange' ? '240px' : '150px'
+const syncViewport = () => { isMobile.value = window.matchMedia('(max-width: 900px)').matches }
+onMounted(() => { syncViewport(); window.addEventListener('resize', syncViewport); load() })
+onBeforeUnmount(() => window.removeEventListener('resize', syncViewport))
+</script>
+
+<template>
+  <section class="business-page">
+    <h1 class="sr-only">{{ config.title }}</h1>
+    <div v-if="summary?.length" class="summary-grid">
+      <div v-for="item in summary" :key="item.label" class="summary-item"><span>{{ item.label }}</span><strong :style="{ color: item.tone }">{{ item.format === 'money' ? formatMoney(item.value) : formatNumber(item.value) }}</strong></div>
+    </div>
+    <div class="search-toolbar">
+      <el-form :model="query" inline label-position="left" @submit.prevent="query.page = 1; load()">
+        <el-form-item v-for="field in config.searchFields" :key="field.key" :label="field.label + '：'">
+          <el-select v-if="field.type === 'select'" v-model="query[field.key]" clearable :placeholder="field.placeholder ?? '全部'" :style="{ width: searchFieldWidth(field) }">
+            <el-option v-for="option in field.options" :key="option.value" :label="option.label" :value="option.value" />
+          </el-select>
+          <el-date-picker v-else-if="field.type === 'dateRange'" v-model="query[field.key]" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" :style="{ width: searchFieldWidth(field) }" />
+          <el-input v-else v-model="query[field.key] as string" clearable :placeholder="field.placeholder ?? `请输入${field.label}`" :style="{ width: searchFieldWidth(field) }" />
+        </el-form-item>
+        <el-form-item class="toolbar-buttons">
+          <el-button type="primary" :icon="Search" @click="query.page = 1; load()">查询</el-button>
+          <el-button :icon="Refresh" @click="reset">重置</el-button>
+          <el-button v-if="canCreate" type="primary" plain :icon="Plus" @click="openDrawer('create')">新增</el-button>
+          <el-button v-if="canExport" :icon="Download" @click="exportRows">导出</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+    <div class="table-region">
+      <el-alert v-if="error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+      <el-table v-else v-loading="loading" :data="rows" height="min(550px, calc(100vh - 248px))" table-layout="fixed" stripe>
+        <el-table-column v-for="column in config.columns" :key="column.key" :label="column.label" :prop="column.key" :width="column.width" :min-width="column.minWidth" :align="column.align ?? 'left'" show-overflow-tooltip>
+          <template #default="{ row }"><StatusTag v-if="column.format === 'status'" :status="row[column.key]" /><span v-else>{{ renderValue(row, column.key, column.format) }}</span></template>
+        </el-table-column>
+        <el-table-column label="操作" :width="isMobile ? 118 : 210" align="right" fixed="right">
+          <template #default="{ row }">
+            <template v-if="isMobile">
+              <el-link type="primary" underline="never" class="action-link" @click="handleAction(row, defaultActions[0])">查看</el-link>
+              <el-dropdown v-if="mobileActions(row).length" trigger="click" @command="(key: string) => handleAction(row, mobileActions(row).find((item) => item.key === key)!)">
+                <el-link type="primary" underline="never">更多</el-link>
+                <template #dropdown><el-dropdown-menu><el-dropdown-item v-for="action in mobileActions(row)" :key="action.key" :command="action.key">{{ action.label }}</el-dropdown-item></el-dropdown-menu></template>
+              </el-dropdown>
+            </template>
+            <template v-else>
+              <el-link v-for="action in defaultActions" :key="action.key" :type="action.type" underline="never" class="action-link" @click="handleAction(row, action)">{{ action.label }}</el-link>
+              <el-dropdown v-if="visibleActions(row).length" trigger="click" @command="(key: string) => handleAction(row, visibleActions(row).find((item) => item.key === key)!)">
+                <el-link type="primary" underline="never">更多</el-link>
+                <template #dropdown><el-dropdown-menu><el-dropdown-item v-for="action in visibleActions(row)" :key="action.key" :command="action.key">{{ action.label }}</el-dropdown-item></el-dropdown-menu></template>
+              </el-dropdown>
+            </template>
+          </template>
+        </el-table-column>
+        <template #empty><EmptyState /></template>
+      </el-table>
+      <div class="pagination-bar"><span>共 {{ total }} 条</span><el-pagination v-model:current-page="query.page as number" v-model:page-size="query.pageSize as number" :layout="isMobile ? 'prev, pager, next' : 'prev, pager, next, jumper'" :total="total" @current-change="load" /></div>
+    </div>
+    <RecordDrawer v-model="drawerOpen" :title="config.title" :mode="drawerMode" :fields="config.formFields" :record="currentRecord" :saving="saving" :order-items="config.module === 'sales'" @submit="save" />
+    <el-dialog v-model="actionDialog.open" :title="actionDialog.title" width="420px">
+      <el-form label-position="top"><el-form-item :label="actionDialog.label"><el-input-number v-model="actionDialog.value" :min="1" :precision="actionDialog.field === 'amount' ? 2 : 0" style="width: 100%" /></el-form-item></el-form>
+      <template #footer><el-button @click="actionDialog.open = false">取消</el-button><el-button type="primary" @click="submitAction">确认</el-button></template>
+    </el-dialog>
+  </section>
+</template>
+
+<style scoped>
+.business-page { min-height: calc(100vh - 104px); background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--erp-border); }
+.summary-item { min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; border-right: 1px solid var(--erp-border); }
+.summary-item:last-child { border-right: 0; } .summary-item span { color: var(--erp-secondary); font-size: 13px; } .summary-item strong { color: #101828; font-size: 24px; font-weight: 600; }
+.search-toolbar { padding: 18px 18px 4px; border-bottom: 1px solid #eef1f5; }
+.search-toolbar :deep(.el-form-item) { margin-right: 18px; margin-bottom: 14px; }
+.search-toolbar :deep(.el-form-item__label) { color: #475467; font-size: 13px; }
+.toolbar-buttons { margin-left: 0; }
+.table-region { padding: 14px 18px 0; }
+.action-link { margin-right: 10px; font-size: 12px; }
+.pagination-bar { height: 58px; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--erp-secondary); font-size: 12px; }
+@media (max-width: 900px) {
+  .business-page { min-height: calc(100vh - 80px); overflow: visible; } .search-toolbar { padding: 14px 12px 2px; } .search-toolbar :deep(.el-form) { display: grid; grid-template-columns: 1fr; } .search-toolbar :deep(.el-form-item) { margin-right: 0; } .search-toolbar :deep(.el-form-item__content > *) { width: 100% !important; } .toolbar-buttons :deep(.el-form-item__content) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .toolbar-buttons :deep(.el-button) { margin: 0; } .table-region { padding: 10px 8px 0; overflow-x: auto; } .summary-grid { grid-template-columns: 1fr 1fr; } .summary-item { min-height: 84px; padding: 0 14px; border-bottom: 1px solid var(--erp-border); } .summary-item strong { font-size: 19px; }
+  .pagination-bar { height: auto; min-height: 58px; justify-content: space-between; gap: 4px; } .pagination-bar > span { white-space: nowrap; }
+}
+</style>

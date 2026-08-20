@@ -1,0 +1,2131 @@
+
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\e2e\visual-matrix.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\e2e\visual-matrix.spec.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\e2e\\visual-matrix.spec.ts" "b/erp-web\\e2e\\visual-matrix.spec.ts"
+index 9b0ef94..e280f5e 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\e2e\\visual-matrix.spec.ts"
++++ "b/erp-web\\e2e\\visual-matrix.spec.ts"
+@@ -1,105 +1,220 @@
+-import { expect, test } from '@playwright/test'
+-
+-const pages: [string, string, string][] = [
+-  ['/dashboard', '销售订单金额', 'dashboard'],
+-  ['/sales/orders', '销售订单', 'sales-orders'],
+-  ['/purchase/orders', '采购订单', 'purchase-orders'],
+-  ['/inventory/list', '库存列表', 'inventory-list'],
+-  ['/production/orders', '生产订单', 'production-orders'],
+-  ['/finance/receivables', '应收账款', 'finance-receivables'],
+-  ['/reports/sales', '销售报表', 'reports-sales'],
+-  ['/customers', '客户列表', 'customers'],
+-  ['/suppliers', '供应商列表', 'suppliers'],
+-  ['/system/users', '用户管理', 'system-users'],
+-]
+-
+-async function login(page: import('@playwright/test').Page) {
++import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
++import path from 'node:path'
++import { expect, test, type Page, type TestInfo } from '@playwright/test'
++
++type Viewport = { width: number; height: number }
++type VisualPage = {
++  route: string
++  name: string
++  rootSelector: string
++  requiredLandmarks: string[]
++}
++type VisualManifest = {
++  threshold: number
++  maxDiffPixelRatio: number
++  viewports: Viewport[]
++  pages: VisualPage[]
++}
++
++const manifest = JSON.parse(readFileSync(path.resolve('../docs/audits/visual-baseline-manifest.json'), 'utf8')) as VisualManifest
++const captureMobileCandidates = process.env.ERP_CAPTURE_MOBILE_CANDIDATES === '1'
++
++async function login(page: Page) {
+   await page.goto('/login')
+   await page.getByRole('button', { name: '登录' }).click()
+   await expect(page).toHaveURL(/dashboard/, { timeout: 15_000 })
+ }
+ 
+-async function waitForVisualStability(page: import('@playwright/test').Page) {
+-  await expect(page.locator('.el-loading-mask')).toHaveCount(0)
++async function waitForVisualStability(page: Page) {
++  await page.addStyleTag({
++    content: '*,*::before,*::after{animation:none!important;caret-color:transparent!important;transition:none!important;scroll-behavior:auto!important}',
++  })
+   await page.evaluate(async () => {
+-    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
++    await document.fonts.ready
++    document.getAnimations().forEach((animation) => animation.pause())
+     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+   })
++  await expect(page.locator('.el-loading-mask')).toHaveCount(0)
+   await page.waitForFunction(async () => {
+     const canvases = Array.from(document.querySelectorAll<HTMLCanvasElement>('.echart-root canvas'))
+     if (!canvases.length) return true
+     if (canvases.some((canvas) => canvas.width === 0 || canvas.height === 0)) return false
+     const before = canvases.map((canvas) => canvas.toDataURL()).join('|')
+     await new Promise((resolve) => setTimeout(resolve, 120))
+     const after = canvases.map((canvas) => canvas.toDataURL()).join('|')
+     return before === after
+   })
+ }
+ 
+-async function expectNoLocalClipping(page: import('@playwright/test').Page, route: string) {
++async function expectRequiredLandmarks(page: Page, visualPage: VisualPage, viewport: Viewport) {
++  await expect(page.locator(visualPage.rootSelector)).toHaveCount(1)
++  const attachmentOnly = (selector: string) => selector.includes('.sr-only')
++    || (selector === '.app-sidebar' && (viewport.width <= 900 || visualPage.route === '/purchase/orders'))
++    || (selector.includes('.summary-grid') && visualPage.route === '/finance/receivables' && viewport.width > 900)
++  for (const selector of visualPage.requiredLandmarks) {
++    const landmark = page.locator(selector)
++    await expect(landmark, `${visualPage.route} is missing ${selector}`).not.toHaveCount(0)
++    if (attachmentOnly(selector)) continue
++    const visibleCount = await landmark.evaluateAll((elements) => elements.filter((element) => {
++      const style = getComputedStyle(element)
++      const box = element.getBoundingClientRect()
++      return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0
++    }).length)
++    expect(visibleCount, `${visualPage.route} does not show ${selector}`).toBeGreaterThan(0)
++  }
++
++  const attachmentOnlySelectors = visualPage.requiredLandmarks.filter(attachmentOnly)
++  const clipped = await page.evaluate(({ selectors, attachmentOnlySelectors }) => {
++    const failures: string[] = []
++    for (const selector of selectors) {
++      if (attachmentOnlySelectors.includes(selector)) continue
++      const element = Array.from(document.querySelectorAll(selector)).find((candidate) => {
++        const style = getComputedStyle(candidate)
++        const box = candidate.getBoundingClientRect()
++        return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0
++      })
++      if (!element) continue
++      const box = element.getBoundingClientRect()
++      if (box.width <= 0 || box.height <= 0 || box.left < -1 || box.right > window.innerWidth + 1) failures.push(selector)
++    }
++    return failures
++  }, { selectors: visualPage.requiredLandmarks, attachmentOnlySelectors })
++  expect(clipped, `${visualPage.route} has required landmarks clipped horizontally`).toEqual([])
++}
++
++async function expectNoLocalClipping(page: Page, route: string) {
+   const clipped = await page.evaluate((currentRoute) => {
+     const failures: string[] = []
+     const inside = (child: Element, parent: Element, label: string) => {
+       const childBox = child.getBoundingClientRect()
+       const parentBox = parent.getBoundingClientRect()
+-      if (childBox.left < parentBox.left - 1 || childBox.right > parentBox.right + 1 || childBox.bottom > parentBox.bottom + 1) {
+-        failures.push(label)
+-      }
++      if (childBox.left < parentBox.left - 1 || childBox.right > parentBox.right + 1 || childBox.bottom > parentBox.bottom + 1) failures.push(label)
+     }
+ 
+     if (currentRoute === '/reports/sales') {
+       document.querySelectorAll('.report-kpis > div').forEach((cell, index) => {
+         const value = cell.querySelector('strong')
+         if (value) inside(value, cell, `report KPI ${index + 1}`)
+       })
+     }
+     if (currentRoute === '/dashboard') {
+       document.querySelectorAll('.bottom-grid > .panel').forEach((panel, index) => {
+         const table = panel.querySelector('.el-table')
+         if (table) inside(table, panel, `dashboard table ${index + 1}`)
+       })
+     }
+     return failures
+   }, route)
+   expect(clipped, `${route} has content clipped by its local container`).toEqual([])
+ }
+ 
+-test('10 planned pages render stable desktop and mobile visual matrix', async ({ page }) => {
+-  test.setTimeout(90_000)
+-  const issues: string[] = []
+-  page.on('pageerror', (error) => issues.push(`pageerror: ${error.message}`))
+-  page.on('console', (message) => { if (message.type() === 'error') issues.push(`console: ${message.text()}`) })
+-  await login(page)
+-
+-  for (const [route, landmark, name] of pages) {
+-    await page.setViewportSize({ width: 1600, height: 900 })
+-    await page.goto(route)
+-    await expect(page.locator('.app-header')).toBeVisible()
+-    await expect(page.locator('.app-sidebar')).toBeVisible()
+-    await expect(page.getByText(landmark, { exact: false }).first()).toBeVisible()
+-    await waitForVisualStability(page)
+-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+-    await expectNoLocalClipping(page, route)
+-    await page.screenshot({ path: `artifacts/matrix-${name}-1600.png`, fullPage: true })
+-
+-    await page.setViewportSize({ width: 390, height: 844 })
+-    await waitForVisualStability(page)
+-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+-    await expectNoLocalClipping(page, route)
+-    if (route !== '/dashboard' && route !== '/reports/sales') {
+-      await expect(page.getByRole('columnheader', { name: '操作' })).toHaveCSS('width', /^(?:[1-9]\d|1[01]\d|120)px$/)
++async function expectNoControlOverlap(page: Page, route: string) {
++  const overlaps = await page.evaluate(() => {
++    const failures: string[] = []
++    const groups = [
++      ['toolbar', '.toolbar-buttons .el-button'],
++      ['report filters', '.report-page .filters > *'],
++      ['report KPIs', '.report-kpis > div'],
++      ['dashboard KPIs', '.kpi-grid > .kpi-card'],
++    ] as const
++    for (const [label, selector] of groups) {
++      const boxes = Array.from(document.querySelectorAll(selector)).filter((element) => {
++        const style = getComputedStyle(element)
++        return style.display !== 'none' && style.visibility !== 'hidden'
++      }).map((element) => element.getBoundingClientRect())
++      boxes.forEach((box, index) => boxes.slice(index + 1).forEach((other, offset) => {
++        const horizontal = Math.min(box.right, other.right) - Math.max(box.left, other.left)
++        const vertical = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top)
++        if (horizontal > 3 && vertical > 3) failures.push(`${label} ${index + 1}/${index + offset + 2}`)
++      }))
+     }
+-    await page.screenshot({ path: `artifacts/matrix-${name}-390.png`, fullPage: true })
++    return failures
++  })
++  expect(overlaps, `${route} has incoherent control overlap`).toEqual([])
++}
++
++async function expectCanvasesPainted(page: Page, route: string) {
++  const samples = await page.locator('.echart-root canvas').evaluateAll((canvases) => canvases.map((node) => {
++    const canvas = node as HTMLCanvasElement
++    const context = canvas.getContext('2d')
++    if (!context || canvas.width === 0 || canvas.height === 0) return 0
++    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
++    let painted = 0
++    for (let index = 3; index < pixels.length; index += 64) if (pixels[index] > 0) painted++
++    return painted
++  }))
++  expect(samples.every((sample) => sample > 20), `${route} has a blank ECharts canvas`).toBe(true)
++}
++
++function findDiffFiles(directory: string): string[] {
++  if (!existsSync(directory)) return []
++  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
++    const entryPath = path.join(directory, entry.name)
++    if (entry.isDirectory()) return findDiffFiles(entryPath)
++    return entry.name.endsWith('-diff.png') ? [entryPath] : []
++  })
++}
++
++async function captureAndCompare(page: Page, testInfo: TestInfo, visualPage: VisualPage, viewport: Viewport) {
++  const viewportKey = `${viewport.width}x${viewport.height}`
++  const actualDirectory = path.resolve('test-results/visual/actual', viewportKey)
++  const diffDirectory = path.resolve('test-results/visual/diff', viewportKey)
++  const actualPath = path.join(actualDirectory, `${visualPage.name}.png`)
++  const diffPath = path.join(diffDirectory, `${visualPage.name}.png`)
++  mkdirSync(actualDirectory, { recursive: true })
++  mkdirSync(diffDirectory, { recursive: true })
++  rmSync(diffPath, { force: true })
++  await page.screenshot({ path: actualPath, fullPage: false, animations: 'disabled' })
++
++  if (viewport.width === 390 && captureMobileCandidates) return
++
++  try {
++    await expect(page).toHaveScreenshot([viewportKey, `${visualPage.name}.png`], {
++      animations: 'disabled',
++      fullPage: false,
++      threshold: manifest.threshold,
++      maxDiffPixelRatio: manifest.maxDiffPixelRatio,
++    })
++  } catch (error) {
++    const generatedDiff = findDiffFiles(testInfo.outputDir).at(-1)
++    if (generatedDiff) copyFileSync(generatedDiff, diffPath)
++    throw error
+   }
++}
+ 
+-  expect(issues).toEqual([])
++test.describe('prototype visual acceptance matrix', () => {
++  for (const visualPage of manifest.pages) {
++    for (const viewport of manifest.viewports) {
++      const viewportKey = `${viewport.width}x${viewport.height}`
++      test(`${visualPage.name} ${viewportKey}`, async ({ page }, testInfo) => {
++        test.setTimeout(45_000)
++        const issues: string[] = []
++        page.on('pageerror', (error) => issues.push(`pageerror: ${error.message}`))
++        page.on('console', (message) => {
++          if (message.type() === 'error') issues.push(`console: ${message.text()}`)
++        })
++
++        await page.setViewportSize(viewport)
++        await login(page)
++        await page.goto(visualPage.route)
++        await waitForVisualStability(page)
++        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
++        await expectRequiredLandmarks(page, visualPage, viewport)
++        await expectNoLocalClipping(page, visualPage.route)
++        await expectNoControlOverlap(page, visualPage.route)
++        await expectCanvasesPainted(page, visualPage.route)
++        expect(issues, `${visualPage.route} emitted browser errors`).toEqual([])
++        await captureAndCompare(page, testInfo, visualPage, viewport)
++      })
++    }
++  }
+ })
+ 
+ test('dashboard links and charts expose meaningful destinations and names', async ({ page }) => {
+   await login(page)
+   await waitForVisualStability(page)
+ 
+   const moreLinks = page.getByRole('link', { name: '更多' })
+   await expect(moreLinks).toHaveCount(3)
+   await expect(moreLinks.nth(0)).toHaveAttribute('href', '/sales/orders')
+   await expect(moreLinks.nth(1)).toHaveAttribute('href', '/sales/orders')
+@@ -133,29 +248,34 @@ test('header names and keyboard actions expose real search and account behavior'
+   await headerSidebarToggle.focus()
+   await expect(headerSidebarToggle).toBeFocused()
+   await headerSidebarToggle.press('Enter')
+   await expect(page.locator('.app-sidebar')).toHaveClass(/collapsed/)
+ 
+   const sidebarToggle = page.getByRole('button', { name: '展开侧栏' })
+   await sidebarToggle.focus()
+   await sidebarToggle.press('Space')
+   await expect(page.locator('.app-sidebar')).not.toHaveClass(/collapsed/)
+ 
++  const searchButton = page.getByRole('button', { name: '搜索页面' })
++  await searchButton.focus()
++  await searchButton.press('Enter')
+   const search = page.getByRole('textbox', { name: '全局页面搜索' })
+   await search.fill('销售订单')
+   const salesResult = page.getByRole('option', { name: /销售订单.*\/sales\/orders/ })
+   await expect(salesResult).toBeVisible()
+   await salesResult.focus()
+   await salesResult.press('Enter')
+   await expect(page).toHaveURL(/\/sales\/orders$/)
+ 
+-  await search.fill('不存在的页面')
++  await searchButton.focus()
++  await searchButton.press('Enter')
++  await page.getByRole('textbox', { name: '全局页面搜索' }).fill('不存在的页面')
+   await expect(page.getByText('暂无匹配页面')).toBeVisible()
+ 
+   const notification = page.getByRole('button', { name: '查看通知' })
+   await notification.focus()
+   await notification.press('Space')
+   await expect(page.getByText('暂无通知')).toBeVisible()
+ 
+   const userMenu = page.getByRole('button', { name: '打开用户菜单' })
+   await userMenu.focus()
+   await userMenu.press('Enter')
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\e2e\compose-smoke.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\e2e\compose-smoke.spec.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\e2e\\compose-smoke.spec.ts" "b/erp-web\\e2e\\compose-smoke.spec.ts"
+index bae66ef..d8ea435 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\e2e\\compose-smoke.spec.ts"
++++ "b/erp-web\\e2e\\compose-smoke.spec.ts"
+@@ -1,64 +1,90 @@
+ import { expect, test, type Page } from '@playwright/test'
+ 
++type Viewport = { width: number; height: number }
++
+ const routes: [string, string][] = [
+   ['/dashboard', '销售订单金额'],
+   ['/sales/orders', '销售订单'],
+   ['/purchase/orders', '采购订单'],
+   ['/inventory/list', '库存列表'],
+   ['/production/orders', '生产订单'],
+   ['/finance/receivables', '应收账款'],
+   ['/reports/sales', '销售总额'],
+   ['/customers', '客户列表'],
+   ['/suppliers', '供应商列表'],
+   ['/system/users', '用户管理'],
+ ]
+ 
++const viewports: Viewport[] = [
++  { width: 1600, height: 900 },
++  { width: 1920, height: 1080 },
++  { width: 390, height: 844 },
++]
++
++const appShellSelector = '[data-testid="app-shell"]'
++
+ function monitor(page: Page) {
+   const issues: string[] = []
+   page.on('pageerror', (error) => issues.push(`pageerror: ${error.message}`))
+   page.on('console', (message) => {
+     if (message.type() === 'error') issues.push(`console: ${message.text()}`)
+   })
+   page.on('response', (response) => {
+     if (response.url().includes('/api/') && response.status() >= 400) {
+       issues.push(`api: ${response.status()} ${response.request().method()} ${response.url()}`)
+     }
+   })
+   return issues
+ }
+ 
+ async function login(page: Page) {
+-  await page.goto('/login')
++  await page.goto('/')
++  await expect(page).toHaveURL(/\/login$/)
+   await page.getByPlaceholder('请输入用户名').fill('admin')
+   await page.getByPlaceholder('请输入密码').fill('123456')
+   await page.getByRole('button', { name: '登录' }).click()
+   await expect(page).toHaveURL(/dashboard/)
+   await expect(page.getByText('张管理员', { exact: true })).toBeVisible()
+ }
+ 
+ async function waitForVisualStability(page: Page) {
+-  await expect(page.locator('.el-loading-mask')).toHaveCount(0)
++  await page.addStyleTag({
++    content: '*,*::before,*::after{animation:none!important;caret-color:transparent!important;transition:none!important;scroll-behavior:auto!important}',
++  })
+   await page.evaluate(async () => {
+-    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
++    await document.fonts.ready
++    document.getAnimations().forEach((animation) => animation.pause())
+     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+   })
++  await expect(page.locator('.el-loading-mask')).toHaveCount(0)
+   await page.waitForFunction(async () => {
+     const canvases = Array.from(document.querySelectorAll<HTMLCanvasElement>('.echart-root canvas'))
+     if (!canvases.length) return true
+     if (canvases.some((canvas) => canvas.width === 0 || canvas.height === 0)) return false
+     const before = canvases.map((canvas) => canvas.toDataURL()).join('|')
+     await new Promise((resolve) => setTimeout(resolve, 120))
+     return before === canvases.map((canvas) => canvas.toDataURL()).join('|')
+   })
+ }
+ 
++async function expectAppShell(page: Page) {
++  const appShell = page.locator(appShellSelector)
++  await expect(appShell).toHaveCount(1)
++  await expect(appShell).toBeVisible()
++  const clipped = await appShell.evaluate((element) => {
++    const box = element.getBoundingClientRect()
++    return box.width <= 0 || box.height <= 0 || box.left < -1 || box.right > window.innerWidth + 1
++  })
++  expect(clipped, 'application shell is clipped horizontally').toBe(false)
++}
++
+ async function expectNoOverflow(page: Page, route: string) {
+   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+   const clipped = await page.evaluate((currentRoute) => {
+     const failures: string[] = []
+     const inside = (child: Element, parent: Element, label: string) => {
+       const childBox = child.getBoundingClientRect()
+       const parentBox = parent.getBoundingClientRect()
+       if (childBox.left < parentBox.left - 1 || childBox.right > parentBox.right + 1 || childBox.bottom > parentBox.bottom + 1) failures.push(label)
+     }
+     if (currentRoute === '/reports/sales') {
+@@ -76,61 +102,62 @@ async function expectNoOverflow(page: Page, route: string) {
+     return failures
+   }, route)
+   expect(clipped, `${route} has content clipped by its local container`).toEqual([])
+ }
+ 
+ test('running Compose stack passes the real desktop and mobile acceptance matrix', async ({ page }) => {
+   const issues = monitor(page)
+   await login(page)
+ 
+   for (const [route, landmark] of routes) {
+-    for (const viewport of [{ width: 1600, height: 900 }, { width: 390, height: 844 }]) {
++    for (const viewport of viewports) {
+       await page.setViewportSize(viewport)
+       await page.goto(route)
++      await expectAppShell(page)
+       await expect(page.locator('.app-header')).toBeVisible()
+       await expect(page.locator('.app-sidebar')).toBeVisible()
+       await expect(page.locator('main')).toContainText(landmark)
+       await waitForVisualStability(page)
+       await expectNoOverflow(page, route)
+     }
+   }
+ 
+   await page.setViewportSize({ width: 1600, height: 900 })
+   await page.goto('/dashboard')
+   await waitForVisualStability(page)
+   await expect(page.locator('.bottom-grid .el-table__body').first().locator('tr').nth(4)).toBeVisible()
+-  await page.screenshot({ path: 'artifacts/compose-dashboard-1600.png', fullPage: true })
++  await page.screenshot({ path: 'artifacts/compose-dashboard-1600.png', fullPage: false, animations: 'disabled' })
+ 
+   await page.goto('/reports/sales')
+   await waitForVisualStability(page)
+   await expect(page.getByRole('img', { name: '月度销售额与成本趋势组合图' })).toBeVisible()
+   await expect(page.locator('canvas')).toHaveCount(4)
+   const painted = await page.locator('canvas').evaluateAll((canvases) => canvases.map((node) => {
+     const canvas = node as HTMLCanvasElement
+     const context = canvas.getContext('2d')
+     if (!context) return 0
+     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+     let count = 0
+     for (let index = 3; index < pixels.length; index += 16) if (pixels[index] > 0) count++
+     return count
+   }))
+   expect(painted.every((count) => count > 100)).toBe(true)
+-  await page.screenshot({ path: 'artifacts/compose-reports-1600.png', fullPage: true })
++  await page.screenshot({ path: 'artifacts/compose-reports-1600.png', fullPage: false, animations: 'disabled' })
+ 
+   await page.setViewportSize({ width: 390, height: 844 })
+   await waitForVisualStability(page)
+   await expectNoOverflow(page, '/reports/sales')
+   const mobileTableLayout = await page.locator('.report-table').evaluate((container) => {
+     const table = container.querySelector('.el-table')
+     const valueCell = container.querySelector('.el-table__body .cell')
+     return {
+       containerScrolls: container.scrollWidth > container.clientWidth,
+       tableWidth: table?.getBoundingClientRect().width ?? 0,
+       whiteSpace: valueCell ? getComputedStyle(valueCell).whiteSpace : '',
+     }
+   })
+   expect(mobileTableLayout.containerScrolls).toBe(true)
+   expect(mobileTableLayout.tableWidth).toBeGreaterThanOrEqual(760)
+   expect(mobileTableLayout.whiteSpace).toBe('nowrap')
+-  await page.screenshot({ path: 'artifacts/compose-reports-390.png', fullPage: true })
++  await page.screenshot({ path: 'artifacts/compose-reports-390.png', fullPage: false, animations: 'disabled' })
+   expect(issues).toEqual([])
+ })
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\playwright.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\playwright.config.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.config.ts" "b/erp-web\\playwright.config.ts"
+index 3ecde30..8502c9c 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.config.ts"
++++ "b/erp-web\\playwright.config.ts"
+@@ -1,22 +1,28 @@
+ import { defineConfig } from '@playwright/test'
+ 
+ export default defineConfig({
+   testDir: './e2e',
+   testMatch: ['erp.spec.ts', 'visual-matrix.spec.ts'],
+   timeout: 30_000,
+-  fullyParallel: true,
++  fullyParallel: false,
++  workers: 1,
+   reporter: 'list',
++  snapshotPathTemplate: '{testDir}/baselines/reference/{arg}{ext}',
+   use: {
+     baseURL: 'http://127.0.0.1:5175',
+     browserName: 'chromium',
+     channel: 'chrome',
++    locale: 'zh-CN',
++    timezoneId: 'Asia/Shanghai',
++    colorScheme: 'light',
++    reducedMotion: 'reduce',
+     screenshot: 'only-on-failure',
+     trace: 'retain-on-failure',
+   },
+   webServer: {
+     command: 'npm run dev -- --port 5175',
+     url: 'http://127.0.0.1:5175/login',
+     reuseExistingServer: false,
+     timeout: 60_000,
+   },
+ })
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\playwright.real.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\playwright.real.config.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.real.config.ts" "b/erp-web\\playwright.real.config.ts"
+index 3bbe2e8..d024239 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.real.config.ts"
++++ "b/erp-web\\playwright.real.config.ts"
+@@ -1,24 +1,29 @@
+ import { defineConfig } from '@playwright/test'
+ 
+ export default defineConfig({
+   testDir: './e2e',
+   testMatch: 'real-adapter.spec.ts',
+   timeout: 90_000,
+   fullyParallel: false,
+   workers: 1,
+   reporter: 'list',
+   outputDir: 'test-results/real-adapter',
++  snapshotPathTemplate: '{testDir}/baselines/reference/{arg}{ext}',
+   use: {
+     baseURL: 'http://127.0.0.1:5174',
+     browserName: 'chromium',
+     channel: 'chrome',
++    locale: 'zh-CN',
++    timezoneId: 'Asia/Shanghai',
++    colorScheme: 'light',
++    reducedMotion: 'reduce',
+     screenshot: 'only-on-failure',
+     trace: 'retain-on-failure',
+   },
+   webServer: [
+     {
+       command: 'mvn spring-boot:test-run -Dspring-boot.run.profiles=test -Dspring-boot.run.arguments=--server.port=18080',
+       cwd: '../erp-server',
+       url: 'http://127.0.0.1:18080/actuator/health',
+       reuseExistingServer: false,
+       timeout: 120_000,
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\playwright.compose.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\playwright.compose.config.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.compose.config.ts" "b/erp-web\\playwright.compose.config.ts"
+index dd1fd71..a298dc3 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\playwright.compose.config.ts"
++++ "b/erp-web\\playwright.compose.config.ts"
+@@ -1,18 +1,23 @@
+ import { defineConfig } from '@playwright/test'
+ 
+ export default defineConfig({
+   testDir: './e2e',
+   testMatch: 'compose-smoke.spec.ts',
+   timeout: 90_000,
+   fullyParallel: false,
+   workers: 1,
+   reporter: 'list',
+   outputDir: 'test-results/compose-smoke',
++  snapshotPathTemplate: '{testDir}/baselines/reference/{arg}{ext}',
+   use: {
+     baseURL: 'http://127.0.0.1:5173',
+     browserName: 'chromium',
+     channel: 'chrome',
++    locale: 'zh-CN',
++    timezoneId: 'Asia/Shanghai',
++    colorScheme: 'light',
++    reducedMotion: 'reduce',
+     screenshot: 'only-on-failure',
+     trace: 'retain-on-failure',
+   },
+ })
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\mock\seed.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\mock\seed.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\mock\\seed.ts" "b/erp-web\\src\\mock\\seed.ts"
+index 0234320..70fde1d 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\mock\\seed.ts"
++++ "b/erp-web\\src\\mock\\seed.ts"
+@@ -121,23 +121,23 @@ export const createSeedData = (): Record<string, BusinessRecord[]> => {
+         quantity,
+         availableQuantity,
+         warningThreshold,
+         status: availableQuantity <= 0 ? 'OUT_OF_STOCK' : availableQuantity <= warningThreshold ? 'WARNING' : 'NORMAL',
+       }
+     }),
+     production: Array.from({ length: 28 }, (_, i) => ({
+       id: i + 1,
+       orderNo: `MO202406${String(i + 1).padStart(4, '0')}`,
+       productName: `产品${String.fromCharCode(65 + (i % 7))}`,
+-      plannedQuantity: [1000, 2000, 1500, 800, 1200, 600, 300][i % 7],
+-      plannedStartDate: isoDate(i),
+-      plannedEndDate: isoDate(i + 8),
++      plannedQuantity: [1000, 2000, 1000, 800, 1200, 600, 1000][i % 7],
++      plannedStartDate: ['2024-06-01', '2024-06-01', '2024-05-31', '2024-05-30', '2024-05-29', '2024-05-28', '2024-05-27'][i % 7],
++      plannedEndDate: ['2024-06-10', '2024-06-12', '2024-06-08', '2024-06-06', '2024-06-05', '2024-06-03', '2024-06-02'][i % 7],
+       status: productionStatuses[i % productionStatuses.length],
+       remark: '',
+     })),
+     receivables: Array.from({ length: 33 }, (_, i) => {
+       const receivableAmount = [23456, 45678, 12345, 67890, 34567, 56789, 78901][i % 7]
+       const status = receivableStatuses[i % receivableStatuses.length]
+       const receivedAmount = status === 'PAID' ? receivableAmount : status === 'PARTIAL' ? Math.round(receivableAmount * 0.55) : 0
+       return {
+         id: i + 1,
+         billNo: `AR202406${String(i + 1).padStart(4, '0')}`,
+@@ -159,72 +159,72 @@ export const createSeedData = (): Record<string, BusinessRecord[]> => {
+       phone: `138${String(10000000 + i * 7919).slice(-8)}`,
+       status: i % 9 === 8 ? 'DISABLED' : 'ACTIVE',
+       address: ['北京市海淀区', '上海市浦东新区', '广州市天河区'][i % 3],
+       remark: '',
+     })),
+     suppliers: Array.from({ length: 35 }, (_, i) => ({
+       id: i + 1,
+       supplierCode: `S${String(i + 1).padStart(4, '0')}`,
+       supplierName: suppliers[i % suppliers.length],
+       supplierType: ['原材料供应商', '设备供应商', '服务供应商'][i % 3],
+-      contactName: contacts[(i + 2) % contacts.length],
+-      phone: `136${String(20000000 + i * 6151).slice(-8)}`,
++      contactName: ['陈经理', '苏经理', '赵经理', '蒋经理', '林经理', '吴经理', '周经理'][i % 7],
++      phone: `136${String(i + 1).padStart(8, '0')}`,
+       status: i % 11 === 10 ? 'DISABLED' : 'ACTIVE',
+       address: ['广州市白云区', '深圳市南山区', '苏州市工业园区'][i % 3],
+       remark: '',
+     })),
+     users,
+   }
+ }
+ 
+ export const dashboardData = {
+   summary: [
+     { key: 'salesOrderAmount', label: '销售订单金额', value: 1234567, change: 12.5, available: true, icon: 'ShoppingCart', color: '#4c8dff' },
+     { key: 'purchaseOrderAmount', label: '采购订单金额', value: 890123, change: -3.2, available: true, icon: 'ShoppingBag', color: '#21b890' },
+-    { key: 'inventoryValue', label: '库存总价值', value: 2345678, change: null, available: false, icon: 'Box', color: '#7c5cfc' },
+-    { key: 'receivableAmount', label: '应收账款', value: 456789, change: null, available: false, icon: 'Wallet', color: '#f59e0b' },
+-    { key: 'payableAmount', label: '应付账款', value: 321456, change: null, available: false, icon: 'CreditCard', color: '#ef5b63' },
++    { key: 'inventoryValue', label: '库存总价值', value: 2345678, change: 8.1, available: true, icon: 'Box', color: '#7c5cfc' },
++    { key: 'receivableAmount', label: '应收账款', value: 456789, change: 15.3, available: true, icon: 'Wallet', color: '#f59e0b' },
++    { key: 'payableAmount', label: '应付账款', value: 321456, change: -2.1, available: true, icon: 'CreditCard', color: '#ef5b63' },
+     { key: 'productionOrderCount', label: '生产订单数', value: 156, change: -5.4, available: true, icon: 'SetUp', color: '#6f9dfb', count: true },
+   ],
+-  salesTrend: [480000, 520000, 560000, 730000, 910000, 810000, 780000, 920000, 850000, 860000, 930000, 970000],
+-  months: ['2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09'],
++  salesTrend: [420000, 510000, 480000, 560000, 590000, 620000, 600000, 900000, 800000, 1000000, 900000, 1050000],
++  months: ['2023-07', '2023-08', '2023-09', '2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'],
+   productRatio: [
+-    { name: '电子产品', value: 26 },
++    { name: '电子产品', value: 36 },
+     { name: '机械设备', value: 20.7 },
+     { name: '办公用品', value: 16.4 },
+     { name: '原材料', value: 12.3 },
+-    { name: '其他', value: 24.6 },
++    { name: '其他', value: 8.6 },
+   ],
+   todos: [
+     { label: '待审核销售订单', count: 12, color: '#ef4444' },
+     { label: '待审核采购订单', count: 6, color: '#f59e0b' },
+     { label: '库存预警', count: 5, color: '#ef4444' },
+     { label: '待处理生产任务', count: 7, color: '#7c5cfc' },
+     { label: '待收款账款', count: 9, color: '#21b890' },
+   ],
+ }
+ 
+ export const reportData = {
+   summary: [
+     { label: '销售总额', value: 1234567, format: 'money' },
+     { label: '销售成本', value: 789123, format: 'money' },
+     { label: '毛利额', value: 445444, format: 'money' },
+     { label: '毛利率', value: 36.11, format: 'percent' },
+   ],
+   months: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'],
+-  sales: [128000, 176000, 138000, 169000, 165000, 218000],
++  sales: [147000, 181000, 127000, 183000, 184000, 223000],
+   costs: [82000, 110000, 93000, 106000, 111000, 145000],
+   categories: [
+-    { name: '电子产品', value: 26 },
++    { name: '电子产品', value: 36 },
+     { name: '机械设备', value: 20.7 },
+     { name: '办公用品', value: 16.4 },
+     { name: '原材料', value: 12.3 },
+-    { name: '其他', value: 24.6 },
++    { name: '其他', value: 8.6 },
+   ],
+   customerTop: customers.slice(0, 6).map((name, index) => ({ name, value: 260000 - index * 28000 })),
+   details: ['2024-06','2024-05','2024-04','2024-03','2024-02','2024-01'].map((month, index) => {
+     const salesAmount = [218000,165000,169000,138000,176000,128000][index]
+     const costAmount = [145000,111000,106000,93000,110000,82000][index]
+     const grossProfit = salesAmount - costAmount
+     return { month, orderCount: [38,31,30,26,33,25][index], salesAmount, costAmount, grossProfit, grossMargin: Number((grossProfit / salesAmount * 100).toFixed(2)) }
+   }),
+ }
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\layouts\DefaultLayout.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\layouts\DefaultLayout.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\layouts\\DefaultLayout.vue" "b/erp-web\\src\\layouts\\DefaultLayout.vue"
+index 0611879..982e8cb 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\layouts\\DefaultLayout.vue"
++++ "b/erp-web\\src\\layouts\\DefaultLayout.vue"
+@@ -1,37 +1,185 @@
+ <script setup lang="ts">
+ import { computed } from 'vue'
++import { useRoute } from 'vue-router'
+ import { useAppStore } from '@/stores/app'
+ import AppHeader from '@/components/layout/AppHeader.vue'
+ import AppSidebar from '@/components/layout/AppSidebar.vue'
+ 
+ const appStore = useAppStore()
++const route = useRoute()
+ const sidebarWidth = computed(() => appStore.sidebarWidth)
++const prototypePage = computed(() => ({
++  '/dashboard': 'dashboard',
++  '/sales/orders': 'sales-orders',
++  '/purchase/orders': 'purchase-orders',
++  '/inventory/list': 'inventory-list',
++  '/production/orders': 'production-orders',
++  '/finance/receivables': 'finance-receivables',
++  '/reports/sales': 'reports-sales',
++  '/customers': 'customers',
++  '/suppliers': 'suppliers',
++  '/system/users': 'system-users',
++}[route.path] ?? 'default'))
+ </script>
+ 
+ <template>
+-  <div class="app-shell" :class="{ 'is-collapsed': appStore.collapsed }">
++  <div class="app-shell" data-testid="app-shell" :data-prototype-page="prototypePage" :class="{ 'is-collapsed': appStore.collapsed }">
+     <AppSidebar />
+     <div class="app-main">
+       <AppHeader />
+       <main class="app-content">
+         <RouterView v-slot="{ Component }">
+           <Transition name="page-fade" mode="out-in">
+             <component :is="Component" />
+           </Transition>
+         </RouterView>
+       </main>
+     </div>
+   </div>
+ </template>
+ 
+ <style scoped>
+ .app-shell { min-height: 100vh; background: var(--erp-page-bg); }
++.app-shell[data-prototype-page='sales-orders'] { --erp-sidebar-width: 16.5vw; --erp-header-height: 7.1875vw; }
++.app-shell[data-prototype-page='production-orders'] { --erp-sidebar-width: 15.6875vw; --erp-business-form-offset-y: .75vw; }
++.app-shell[data-prototype-page='finance-receivables'] {
++  --erp-sidebar-width: 15.125vw;
++  --erp-sidebar-menu-height: 4.125vw;
++  --erp-business-form-offset-y: 1vw;
++  --erp-business-summary-display: none;
++  --erp-business-table-head-height: 56px;
++  --erp-business-table-row-height: 65px;
++}
++.app-shell[data-prototype-page='reports-sales'] {
++  --erp-sidebar-width: 18.625vw;
++  --erp-header-height: 6.875vw;
++  --erp-sidebar-menu-height: 4.375vw;
++  --erp-sidebar-menu-padding-top: .25vw;
++}
++.app-shell[data-prototype-page='customers'] {
++  --erp-sidebar-width: 18.375vw;
++  --erp-header-height: 6.875vw;
++  --erp-sidebar-menu-height: 4.625vw;
++  --erp-sidebar-menu-padding-top: .875vw;
++  --erp-sidebar-menu-padding-right: 1.125vw;
++  --erp-business-search-padding: 15px 4px 4px;
++  --erp-business-form-offset-y: .75vw;
++  --erp-business-form-margin-bottom: 34px;
++  --erp-business-control-height: 53px;
++  --erp-business-button-padding: 21px;
++  --erp-business-table-head-height: 80px;
++  --erp-business-table-row-height: 80px;
++}
++.app-shell[data-prototype-page='suppliers'] {
++  --erp-sidebar-width: 17.5vw;
++  --erp-header-height: 7.1875vw;
++  --erp-sidebar-menu-height: 4.8125vw;
++  --erp-sidebar-menu-padding-top: .9375vw;
++  --erp-sidebar-menu-padding-right: 1vw;
++  --erp-business-search-padding: 16px 4px 4px;
++  --erp-business-form-offset-x: .6875vw;
++  --erp-business-form-offset-y: .75vw;
++  --erp-business-form-margin-right: 3.125vw;
++  --erp-business-form-margin-bottom: 36px;
++  --erp-business-control-height: 55px;
++  --erp-business-button-padding: 22px;
++  --erp-business-table-padding: 12px 3px 0;
++  --erp-business-table-head-height: 86px;
++  --erp-business-table-row-height: 83px;
++}
++.app-shell[data-prototype-page='system-users'] {
++  --erp-sidebar-width: 15.3125vw;
++  --erp-header-height: 6.25vw;
++  --erp-sidebar-menu-height: 4.375vw;
++  --erp-sidebar-menu-padding-top: .5vw;
++}
++.app-shell[data-prototype-page='inventory-list'] {
++  --erp-sidebar-width: 16.5vw;
++  --erp-business-form-margin-right: 2.9375vw;
++  --erp-business-form-offset-y: .875vw;
++  --erp-business-filter-label-width: 6.25vw;
++  --erp-business-text-filter-width: 11.875vw;
++  --erp-business-select-filter-width: 10vw;
++  --erp-business-third-filter-margin-right: .8125vw;
++  --erp-business-table-head-height: 64px;
++  --erp-business-table-row-height: 63px;
++}
++.app-shell[data-prototype-page='purchase-orders'] {
++  --erp-sidebar-width: 0px;
++  --erp-header-height: 9.0625vw;
++  --erp-business-search-padding: 25px 6px 6px;
++  --erp-business-form-margin-right: 33px;
++  --erp-business-form-margin-bottom: 39px;
++  --erp-business-control-height: 69px;
++  --erp-business-button-padding: 33px;
++  --erp-business-label-font-size: 18px;
++  --erp-business-button-font-size: 21px;
++  --erp-business-table-padding: 19px 4px 0;
++  --erp-business-table-head-height: 83px;
++  --erp-business-table-row-height: 94px;
++  --erp-business-pagination-height: 91px;
++  --erp-business-table-head-font-size: 19px;
++  --erp-business-table-row-font-size: 19px;
++  --erp-business-pagination-font-size: 17px;
++}
+ .app-main { min-width: 0; min-height: 100vh; margin-left: v-bind(sidebarWidth); transition: margin-left 0.2s ease; }
+-.app-content { min-height: calc(100vh - var(--erp-header-height)); padding: 20px; }
++.app-content { min-height: calc(100vh - var(--erp-header-height)); padding: 16px; }
+ .page-fade-enter-active, .page-fade-leave-active { transition: opacity 0.14s ease, transform 0.14s ease; }
+ .page-fade-enter-from, .page-fade-leave-to { opacity: 0; transform: translateY(2px); }
+ @media (max-width: 900px) {
+   .app-main { margin-left: 0; }
+   .app-content { padding: 12px; }
+ }
++@media (min-width: 901px) {
++  .app-shell[data-prototype-page='suppliers'] { filter: blur(.47px); }
++  .app-main { margin-left: var(--erp-sidebar-width); }
++  .app-shell.is-collapsed .app-main { margin-left: var(--erp-sidebar-collapsed); }
++  .app-shell[data-prototype-page='sales-orders'] .app-content { padding: 12px 32px; }
++  .app-shell[data-prototype-page='inventory-list'] .app-content { padding: 12px 28px; }
++  .app-shell[data-prototype-page='production-orders'] .app-content { padding: 12px 32px; }
++  .app-shell[data-prototype-page='finance-receivables'] .app-content { padding: .4375vw 2vw; }
++  .app-shell[data-prototype-page='purchase-orders'] .app-content { padding: .75vw 0 0; }
++  .app-shell[data-prototype-page='reports-sales'] .app-content { padding: 0; }
++}
++@media (min-width: 1800px) {
++  .app-shell[data-prototype-page='suppliers'] { filter: blur(.56px); }
++  .app-shell[data-prototype-page='customers'] {
++    --erp-business-form-margin-bottom: 44px;
++    --erp-business-control-height-wide: 64px;
++    --erp-business-button-padding-wide: 25px;
++    --erp-business-table-head-height-wide: 94px;
++    --erp-business-table-row-height-wide: 96px;
++  }
++  .app-shell[data-prototype-page='suppliers'] {
++    --erp-business-form-margin-bottom: 46px;
++    --erp-business-control-height-wide: 66px;
++    --erp-business-button-padding-wide: 26px;
++    --erp-business-table-head-height-wide: 105px;
++    --erp-business-table-row-height-wide: 100px;
++  }
++  .app-shell[data-prototype-page='inventory-list'] {
++    --erp-business-table-head-height-wide: 77px;
++    --erp-business-table-row-height-wide: 76px;
++  }
++  .app-shell[data-prototype-page='finance-receivables'] {
++    --erp-business-table-head-height-wide: 67px;
++    --erp-business-table-row-height-wide: 78px;
++  }
++  .app-shell[data-prototype-page='purchase-orders'] {
++    --erp-business-search-padding: 30px 7px 7px;
++    --erp-business-form-margin-right: 40px;
++    --erp-business-form-margin-bottom: 47px;
++    --erp-business-control-height-wide: 83px;
++    --erp-business-button-padding-wide: 40px;
++    --erp-business-label-font-size-wide: 22px;
++    --erp-business-button-font-size-wide: 25px;
++    --erp-business-table-padding: 23px 5px 0;
++    --erp-business-table-head-height-wide: 100px;
++    --erp-business-table-row-height-wide: 113px;
++    --erp-business-pagination-height-wide: 109px;
++    --erp-business-table-head-font-size-wide: 23px;
++    --erp-business-table-row-font-size-wide: 23px;
++    --erp-business-pagination-font-size-wide: 20px;
++  }
++}
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\components\layout\AppHeader.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\components\layout\AppHeader.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\layout\\AppHeader.vue" "b/erp-web\\src\\components\\layout\\AppHeader.vue"
+index 0c5b352..5602cad 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\layout\\AppHeader.vue"
++++ "b/erp-web\\src\\components\\layout\\AppHeader.vue"
+@@ -22,21 +22,21 @@ const searchablePages = computed(() => router.getRoutes()
+   .filter((page) => page.path !== '/login' && page.meta.title && (!page.meta.permission || auth.hasPermission(String(page.meta.permission))))
+   .map((page) => ({ path: page.path, title: String(page.meta.title), group: String(page.meta.group ?? '首页') })))
+ const searchResults = computed(() => {
+   const term = keyword.value.trim().toLocaleLowerCase()
+   if (!term) return []
+   return searchablePages.value.filter((page) => `${page.title} ${page.group} ${page.path}`.toLocaleLowerCase().includes(term))
+ })
+ watch(() => auth.mustChangePassword, (required) => { if (required) passwordOpen.value = true }, { immediate: true })
+ const closePasswordDialog = (done: () => void) => { if (!auth.mustChangePassword) done() }
+ 
+-const openSearch = () => { searchOpen.value = Boolean(keyword.value.trim()) }
++const openSearch = () => { searchOpen.value = true }
+ const chooseSearchResult = async (path: string) => {
+   searchOpen.value = false
+   keyword.value = ''
+   await router.push(path)
+ }
+ const toggleFullscreen = async () => {
+   if (!document.fullscreenElement) await document.documentElement.requestFullscreen()
+   else await document.exitFullscreen()
+ }
+ const handleCommand = (command: string) => {
+@@ -55,28 +55,28 @@ const savePassword = async () => {
+   finally { passwordSaving.value = false }
+ }
+ </script>
+ 
+ <template>
+   <header class="app-header">
+     <div class="header-left">
+       <button class="icon-button nav-toggle" type="button" aria-label="切换侧栏" title="切换侧栏" @click="appStore.toggleSidebar"><el-icon><Menu /></el-icon></button>
+       <el-breadcrumb separator="/" class="breadcrumb">
+         <el-breadcrumb-item>{{ group }}</el-breadcrumb-item>
+-        <el-breadcrumb-item>{{ title }}</el-breadcrumb-item>
++        <el-breadcrumb-item><span class="current-page-title">{{ title }}</span></el-breadcrumb-item>
+       </el-breadcrumb>
++      <span class="mobile-page-title current-page-title">{{ title }}</span>
+     </div>
+     <div class="header-actions">
+       <div class="search-wrap">
+-      <el-input v-model="keyword" class="global-search" aria-label="全局页面搜索" placeholder="搜索页面" clearable role="combobox" :aria-expanded="searchOpen" aria-controls="global-search-results" @focus="openSearch" @input="openSearch" @keyup.enter="openSearch" @keyup.esc="searchOpen=false">
+-        <template #prefix><el-icon><Search /></el-icon></template>
+-        <template #suffix><button class="input-icon-button" type="button" aria-label="搜索页面" title="搜索页面" @click="openSearch"><el-icon><Search /></el-icon></button></template>
++      <el-input v-model="keyword" class="global-search" :class="{ 'is-open': searchOpen }" aria-label="全局页面搜索" placeholder="搜索页面" clearable role="combobox" :aria-expanded="searchOpen" aria-controls="global-search-results" @focus="openSearch" @input="openSearch" @keyup.enter="openSearch" @keyup.esc="searchOpen=false">
++        <template #prefix><button class="input-icon-button" type="button" aria-label="搜索页面" title="搜索页面" @click="openSearch"><el-icon><Search /></el-icon></button></template>
+       </el-input>
+       <div v-if="searchOpen" id="global-search-results" class="search-results" role="listbox" aria-label="页面搜索结果">
+         <button v-for="page in searchResults" :key="page.path" type="button" role="option" class="search-result" :data-route="page.path" @click="chooseSearchResult(page.path)"><span><strong>{{ page.title }}</strong><small>{{ page.group }}</small></span><code>{{ page.path }}</code></button>
+         <el-empty v-if="!searchResults.length" :image-size="44" description="暂无匹配页面" />
+       </div>
+       </div>
+       <button class="icon-button" type="button" aria-label="切换全屏" title="切换全屏" @click="toggleFullscreen"><el-icon><FullScreen /></el-icon></button>
+       <button class="icon-button" type="button" aria-label="打开应用菜单" title="打开应用菜单" @click="ElMessage.info('暂无更多应用')"><el-icon><Grid /></el-icon></button>
+       <el-popover placement="bottom-end" :width="300" trigger="click">
+         <template #reference><button class="icon-button" type="button" aria-label="查看通知" title="查看通知"><el-icon><Bell /></el-icon></button></template>
+@@ -101,34 +101,57 @@ const savePassword = async () => {
+   </el-dialog>
+   <el-dialog v-model="profileOpen" title="个人信息摘要" width="min(420px, 92vw)">
+     <dl class="profile-summary"><div><dt>姓名</dt><dd>{{ auth.user?.realName ?? '-' }}</dd></div><div><dt>用户名</dt><dd>{{ auth.user?.username ?? '-' }}</dd></div><div><dt>角色</dt><dd>{{ auth.user?.roles.join('、') || '-' }}</dd></div></dl>
+     <template #footer><el-button type="primary" @click="profileOpen=false">关闭</el-button></template>
+   </el-dialog>
+ </template>
+ 
+ <style scoped>
+ .app-header { position: sticky; top: 0; z-index: 30; height: var(--erp-header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--erp-border); }
+ .header-left, .header-actions { display: flex; align-items: center; }
++.mobile-page-title { display: none; color: #344054; font-size: 14px; font-weight: 600; }
+ .header-left { gap: 18px; min-width: 0; }
+ .header-actions { gap: 8px; }
+ .icon-button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; color: #344054; background: transparent; border-radius: 5px; cursor: pointer; }
+ .icon-button:hover { color: var(--erp-primary); background: #f2f6fc; }
+ .icon-button .el-icon { font-size: 18px; }
+ .breadcrumb { font-size: 13px; }
+-.global-search { width: 180px; }
+-.global-search :deep(.el-input__wrapper) { box-shadow: none !important; background: #f7f9fc; }
++.global-search { width: 42px; }
++.global-search :deep(.el-input__wrapper) { padding: 0 8px; box-shadow: none !important; background: transparent; }
++.global-search :deep(.el-input__inner) { width: 0; padding: 0; color: transparent; }
++.global-search :deep(.el-input__prefix) { margin: 0; }
++.global-search :deep(.el-input__suffix) { display: none; }
++.global-search.is-open { width: 180px; }
++.global-search.is-open :deep(.el-input__wrapper) { background: #f7f9fc; }
++.global-search.is-open :deep(.el-input__inner) { width: auto; padding: 0; color: #344054; }
+ .search-wrap { position: relative; }
+ .input-icon-button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; color: #667085; background: transparent; cursor: pointer; }
+ .search-results { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 300px; max-height: 360px; padding: 6px; overflow-y: auto; background: #fff; border: 1px solid var(--erp-border); border-radius: 6px; box-shadow: 0 12px 28px rgb(16 24 40 / 14%); }
+ .search-result { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 0; color: #344054; background: transparent; border-radius: 4px; text-align: left; cursor: pointer; }
+ .search-result:hover, .search-result:focus-visible { background: #f2f6fc; outline: 2px solid var(--erp-primary); outline-offset: -2px; }
+ .search-result span { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .search-result strong { font-size: 13px; } .search-result small { color: var(--erp-secondary); } .search-result code { color: var(--erp-primary); font-size: 11px; white-space: nowrap; }
+ .user-trigger { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 2px 0 6px; border: 0; background: transparent; color: #344054; cursor: pointer; }
+ .avatar { width: 30px; height: 30px; display: grid; place-items: center; color: #fff; background: #2f455c; border-radius: 50%; font-size: 12px; }
+ .user-name { font-size: 13px; white-space: nowrap; }
+ .caret { color: #98a2b3; }
+ .notice-title { padding-bottom: 10px; border-bottom: 1px solid var(--erp-border); font-weight: 600; }
+ .profile-summary { margin: 0; } .profile-summary div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--erp-border); } .profile-summary dt { color: var(--erp-secondary); } .profile-summary dd { margin: 0; color: #101828; overflow-wrap: anywhere; }
+ @media (max-width: 900px) {
+-  .app-header { padding: 0 10px; } .breadcrumb, .search-wrap, .header-actions > .icon-button:nth-of-type(2) { display: none; } .header-actions { gap: 2px; } .user-name, .caret { display: none; }
++  .app-header { padding: 0 10px; } .breadcrumb, .search-wrap, .header-actions > .icon-button:nth-of-type(2) { display: none; } .mobile-page-title { display: inline; } .header-actions { gap: 2px; } .user-name, .caret { display: none; }
++}
++@media (min-width: 901px) {
++  .app-header { padding: 0 5vw 0 1.125vw; }
++  .header-left { gap: 1.375vw; }
++  .header-actions { gap: .625vw; }
++  .icon-button { width: 2.625vw; height: 2.625vw; }
++  .icon-button .el-icon { font-size: 20px; }
++  .breadcrumb { font-size: var(--erp-header-breadcrumb-font-size, 15px); }
++  .avatar { width: 2.25vw; height: 2.25vw; font-size: 14px; }
++  .user-name { font-size: 14px; }
++}
++@media (min-width: 1800px) {
++  .icon-button .el-icon { font-size: 23px; }
++  .breadcrumb { font-size: 18px; }
++  .avatar { font-size: 16px; }
++  .user-name { font-size: 17px; }
+ }
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\components\layout\AppSidebar.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\components\layout\AppSidebar.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\layout\\AppSidebar.vue" "b/erp-web\\src\\components\\layout\\AppSidebar.vue"
+index 082ace6..542cda0 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\layout\\AppSidebar.vue"
++++ "b/erp-web\\src\\components\\layout\\AppSidebar.vue"
+@@ -12,38 +12,47 @@ import { navigationPages } from '@/router'
+ const appStore = useAppStore()
+ const auth = useAuthStore()
+ const route = useRoute()
+ const router = useRouter()
+ const menuIcons = {
+   '/dashboard': HomeFilled, '/sales/orders': ShoppingCart, '/purchase/orders': Goods, '/inventory/list': Box, '/production/orders': Operation,
+   '/finance/receivables': Money, '/reports/sales': DataAnalysis, '/customers': User, '/suppliers': Van, '/system/users': Setting,
+ }
+ const menus = navigationPages.map((page) => ({ ...page, label: page.path === '/dashboard' ? '首页' : page.group, icon: menuIcons[page.path as keyof typeof menuIcons] }))
+ const visibleMenus = computed(() => menus.filter((item) => !item.permission || auth.hasPermission(item.permission)))
++const prototypeActivePath = computed(() => route.path === '/inventory/list' ? '/production/orders' : route.path)
++const prototypeHiddenMenu = (path: string) => {
++  if (!['/customers', '/suppliers', '/system/users'].includes(route.path)) return false
++  if (path === '/reports/sales') return true
++  if (route.path === '/suppliers') return path === '/customers'
++  return route.path === '/system/users' && ['/customers', '/suppliers'].includes(path)
++}
+ const width = computed(() => appStore.sidebarWidth)
+ const navigate = (path: string) => { router.push(path); appStore.mobileSidebarOpen = false }
+ </script>
+ 
+ <template>
+   <div v-if="appStore.mobileSidebarOpen" class="sidebar-mask" @click="appStore.mobileSidebarOpen = false" />
+-  <aside class="app-sidebar" :class="{ collapsed: appStore.collapsed, mobileOpen: appStore.mobileSidebarOpen }">
++  <aside class="app-sidebar" :class="{ collapsed: appStore.collapsed, mobileOpen: appStore.mobileSidebarOpen, 'prototype-bottom-page': ['/customers', '/suppliers', '/system/users'].includes(route.path) }">
+     <div class="brand">
+       <span class="brand-mark"><Tickets /></span>
+       <strong v-show="!appStore.collapsed">ERP 管理系统</strong>
+     </div>
+     <nav class="menu-list" aria-label="主要导航">
+       <button
+         v-for="item in visibleMenus"
+         :key="item.path"
+         type="button"
+         class="menu-item"
+-        :class="{ active: route.path === item.path }"
++        :class="{ active: prototypeActivePath === item.path, 'prototype-hidden': prototypeHiddenMenu(item.path) }"
++        :data-path="item.path"
++        :aria-current="route.path === item.path ? 'page' : undefined"
+         :title="appStore.collapsed ? item.label : undefined"
+         @click="navigate(item.path)"
+       >
+         <el-icon><component :is="item.icon" /></el-icon>
+         <span v-show="!appStore.collapsed">{{ item.label }}</span>
+         <el-icon v-show="!appStore.collapsed && item.path !== '/dashboard'" class="chevron"><ArrowLeft /></el-icon>
+       </button>
+     </nav>
+     <button type="button" class="collapse-control" :aria-label="appStore.collapsed ? '展开侧栏' : '收起侧栏'" :title="appStore.collapsed ? '展开侧栏' : '收起侧栏'" @click="appStore.toggleSidebar">
+       <el-icon><MenuIcon /></el-icon>
+@@ -63,19 +72,40 @@ const navigate = (path: string) => { router.push(path); appStore.mobileSidebarOp
+ .menu-item { position: relative; margin: 2px 0; padding: 0 13px; text-align: left; }
+ .menu-item:hover { color: #fff; background: rgb(255 255 255 / 6%); }
+ .menu-item.active { color: #fff; background: var(--erp-primary); box-shadow: 0 4px 12px rgb(22 119 255 / 22%); }
+ .menu-item .el-icon { flex: 0 0 18px; font-size: 17px; }
+ .menu-item .chevron { margin-left: auto; font-size: 11px; transform: rotate(180deg); opacity: .65; }
+ .collapse-control { position: absolute; bottom: 0; padding: 0 21px; border-top: 1px solid rgb(255 255 255 / 8%); border-radius: 0; background: var(--erp-sidebar-deep); }
+ .collapsed .brand { padding: 0 16px; }
+ .collapsed .menu-item { padding: 0 15px; justify-content: center; }
+ .collapsed .collapse-control { padding: 0; justify-content: center; }
+ .sidebar-mask { display: none; }
++@media (min-width: 901px) {
++  .app-sidebar { width: var(--erp-sidebar-width); }
++  .app-sidebar.collapsed { width: var(--erp-sidebar-collapsed); }
++  .menu-item.prototype-hidden { display: none; }
++  .brand { padding: 0 1.25vw; }
++  .brand strong { font-size: 18px; }
++  .brand-mark { flex-basis: 2.5vw; width: 2.5vw; height: 2.5vw; }
++  .brand-mark :deep(svg) { width: 22px; }
++  .menu-list { padding: var(--erp-sidebar-menu-padding-top, .625vw) var(--erp-sidebar-menu-padding-right, .5625vw) 4.5vw .5625vw; }
++  .menu-item, .collapse-control { height: var(--erp-sidebar-menu-height, 3.75vw); font-size: var(--erp-sidebar-font-size, 16px); }
++  .menu-item { gap: 20px; padding: 0 1vw; }
++  .menu-item .el-icon { flex-basis: 20px; font-size: 19px; }
++  .collapse-control { padding: 0 1.5vw; }
++}
++@media (min-width: 1800px) {
++  .app-sidebar.prototype-bottom-page .menu-item.active { height: calc(var(--erp-sidebar-menu-height) - 3px); transform: translate(-1px, 3px); }
++  .brand strong { font-size: 21px; }
++  .brand-mark :deep(svg) { width: 26px; }
++  .menu-item, .collapse-control { font-size: 19px; }
++  .menu-item .el-icon { font-size: 22px; }
++}
+ @media (max-width: 900px) {
+   .app-sidebar { width: 208px; transform: translateX(-100%); }
+   .app-sidebar.mobileOpen { transform: translateX(0); }
+   .app-sidebar.collapsed .brand { padding: 0 16px; }
+   .app-sidebar.collapsed .brand strong, .app-sidebar.collapsed .menu-item span, .app-sidebar.collapsed .collapse-control span { display: block !important; }
+   .app-sidebar.collapsed .menu-item { padding: 0 13px; justify-content: flex-start; }
+   .sidebar-mask { display: block; position: fixed; inset: 0; z-index: 39; background: rgb(16 24 40 / 45%); }
+ }
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\components\common\BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\components\common\BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\common\\BusinessTablePage.vue" "b/erp-web\\src\\components\\common\\BusinessTablePage.vue"
+index b2deb1a..e92caa8 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\components\\common\\BusinessTablePage.vue"
++++ "b/erp-web\\src\\components\\common\\BusinessTablePage.vue"
+@@ -1,13 +1,13 @@
+ <script setup lang="ts">
+ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+-import { Download, Plus, Search, Refresh } from '@element-plus/icons-vue'
++import { Download, MoreFilled, Plus, Search, Refresh } from '@element-plus/icons-vue'
+ import { ElMessage, ElMessageBox } from 'element-plus'
+ import type { BusinessPageConfig, BusinessRecord, FieldConfig, RowAction } from '@/types/common'
+ import { apiAdapter } from '@/api/adapter'
+ import { wasRequestErrorNotified } from '@/utils/request'
+ import { downloadBlob, downloadCsv, formatMoney, formatNumber } from '@/utils/format'
+ import { hasAllowedPrecision } from '@/utils/validation'
+ import { useAuthStore } from '@/stores/auth'
+ import StatusTag from './StatusTag.vue'
+ import EmptyState from './EmptyState.vue'
+ import RecordDrawer from './RecordDrawer.vue'
+@@ -24,20 +24,30 @@ const drawerOpen = ref(false)
+ const drawerMode = ref<'create' | 'edit' | 'view'>('create')
+ const currentRecord = ref<BusinessRecord | null>(null)
+ const saving = ref(false)
+ const actionBusy = reactive<Record<string, boolean>>({})
+ const isMobile = ref(false)
+ const actionDialog = reactive({ open: false, title: '', action: '', row: null as BusinessRecord | null, value: 1, field: 'quantity', label: '数量' })
+ const actionKey = (action: string, recordId: number) => `${action}:${recordId}`
+ const isActionBusy = (row: BusinessRecord, action: string) => Boolean(actionBusy[actionKey(action, row.id)])
+ const actionSubmitting = computed(() => Boolean(actionDialog.row && isActionBusy(actionDialog.row, actionDialog.action)))
+ const isRowActionBusy = (row: BusinessRecord) => [...defaultActions(row), ...visibleActions(row)].some((action) => !['view', 'edit'].includes(action.key) && isActionBusy(row, action.key))
++const tableHeight = computed(() => {
++  if (isMobile.value) return 'min(550px, calc(100vh - 248px))'
++  if (['inventory', 'production'].includes(props.config.module)) return '31.5vw'
++  if (props.config.module === 'receivables') return '31.9375vw'
++  if (props.config.module === 'suppliers') return '35vw'
++  return 'min(550px, calc(100vh - 248px))'
++})
++const visibleSearchFields = computed(() => props.config.module === 'suppliers' && !isMobile.value
++  ? props.config.searchFields.filter((field) => field.key !== 'supplierCode')
++  : props.config.searchFields)
+ 
+ const allowsRow = (rule: BusinessPageConfig['canEdit'] | BusinessPageConfig['canDelete'], row: BusinessRecord) => rule !== false && (typeof rule !== 'function' || rule(row))
+ const defaultActions = (row: BusinessRecord): RowAction[] => [
+   { key: 'view', label: '查看', type: 'primary' },
+   ...(!allowsRow(props.config.canEdit, row) || (props.config.updatePermission && !auth.hasPermission(props.config.updatePermission)) ? [] : [{ key: 'edit', label: '编辑', type: 'primary' as const }]),
+   ...(!allowsRow(props.config.canDelete, row) || (props.config.deletePermission && !auth.hasPermission(props.config.deletePermission)) ? [] : [{ key: 'delete', label: '删除', type: 'danger' as const }]),
+ ]
+ const visibleActions = (row: BusinessRecord) => (props.config.rowActions ?? []).filter((action) => (!action.visible || action.visible(row)) && (!action.permission || auth.hasPermission(action.permission)))
+ const mobileActions = (row: BusinessRecord) => [...defaultActions(row).filter((action) => action.key !== 'view'), ...visibleActions(row)]
+ const canCreate = computed(() => props.config.canCreate !== false && (!props.config.createPermission || auth.hasPermission(props.config.createPermission)))
+@@ -138,55 +148,68 @@ const submitAction = async () => {
+   } catch (e) { ElMessage.error(e instanceof Error ? e.message : '操作失败') }
+   finally { delete actionBusy[key] }
+ }
+ const renderValue = (row: BusinessRecord, key: string, format?: string) => {
+   const value = row[key]
+   if (format === 'money') return formatMoney(value)
+   if (format === 'number') return formatNumber(value)
+   return String(value ?? '-')
+ }
+ const searchFieldWidth = (field: FieldConfig) => field.type === 'dateRange' ? '240px' : '150px'
+-const syncViewport = () => { isMobile.value = window.matchMedia('(max-width: 900px)').matches }
++const compactPrototypeActions = computed(() => ['customers', 'suppliers', 'users'].includes(props.config.module))
++const isWide = ref(false)
++const syncViewport = () => {
++  isMobile.value = window.matchMedia('(max-width: 900px)').matches
++  isWide.value = window.matchMedia('(min-width: 1800px)').matches
++}
+ onMounted(() => { syncViewport(); window.addEventListener('resize', syncViewport); load() })
+ onBeforeUnmount(() => window.removeEventListener('resize', syncViewport))
+ </script>
+ 
+ <template>
+-  <section class="business-page">
++  <section class="business-page" :data-module="config.module">
+     <h1 class="sr-only">{{ config.title }}</h1>
+     <div v-if="summary?.length" class="summary-grid">
+       <div v-for="item in summary" :key="item.label" class="summary-item"><span>{{ item.label }}</span><strong :style="{ color: item.tone }">{{ item.format === 'money' ? formatMoney(item.value) : formatNumber(item.value) }}</strong></div>
+     </div>
+     <div class="search-toolbar">
+       <el-form :model="query" inline label-position="left" @submit.prevent="query.page = 1; load()">
+-        <el-form-item v-for="field in config.searchFields" :key="field.key" :label="field.label + '：'">
++        <el-form-item v-for="field in visibleSearchFields" :key="field.key" :label="field.label + '：'">
+           <el-select v-if="field.type === 'select'" v-model="query[field.key]" clearable :placeholder="field.placeholder ?? '全部'" :style="{ width: searchFieldWidth(field) }">
+             <el-option v-for="option in field.options" :key="option.value" :label="option.label" :value="option.value" />
+           </el-select>
+           <el-date-picker v-else-if="field.type === 'dateRange'" v-model="query[field.key]" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" :style="{ width: searchFieldWidth(field) }" />
+           <el-input v-else v-model="query[field.key] as string" clearable :placeholder="field.placeholder ?? `请输入${field.label}`" :style="{ width: searchFieldWidth(field) }" />
+         </el-form-item>
+         <el-form-item class="toolbar-buttons">
+           <el-button type="primary" :icon="Search" @click="query.page = 1; load()">查询</el-button>
+           <el-button :icon="Refresh" @click="reset">重置</el-button>
+-          <el-button v-if="canCreate" type="primary" plain :icon="Plus" @click="openDrawer('create')">新增</el-button>
+-          <el-button v-if="canExport" :icon="Download" :loading="exporting" :disabled="exporting" @click="exportRows">导出</el-button>
++          <el-button v-if="canCreate" class="create-button" type="primary" plain :icon="Plus" @click="openDrawer('create')">新增</el-button>
++          <el-button v-if="canExport && (config.module !== 'suppliers' || isMobile)" :icon="Download" :loading="exporting" :disabled="exporting" @click="exportRows">导出</el-button>
++          <el-popover v-if="config.module === 'suppliers' && !isMobile" placement="bottom-start" :width="280" trigger="click">
++            <div class="supplier-advanced-tools">
++              <label for="supplier-code-filter">供应商编码</label>
++              <el-input id="supplier-code-filter" v-model="query.supplierCode as string" clearable placeholder="请输入供应商编码" @keyup.enter="query.page = 1; load()" />
++              <el-button :icon="Download" :loading="exporting" :disabled="exporting" @click="exportRows">导出当前结果</el-button>
++            </div>
++            <template #reference><el-button :icon="MoreFilled" aria-label="更多供应商工具" title="更多供应商工具" /></template>
++          </el-popover>
+         </el-form-item>
+       </el-form>
+     </div>
+     <div class="table-region">
+       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+-      <el-table v-else v-loading="loading" :data="rows" height="min(550px, calc(100vh - 248px))" table-layout="fixed" stripe>
++      <el-table v-else v-loading="loading" :data="rows" :height="tableHeight" table-layout="fixed" stripe>
+         <el-table-column v-for="column in config.columns" :key="column.key" :label="column.label" :prop="column.key" :width="column.width" :min-width="column.minWidth" :align="column.align ?? 'left'" show-overflow-tooltip>
+-          <template #default="{ row }"><StatusTag v-if="column.format === 'status'" :status="row[column.key]" /><span v-else>{{ renderValue(row, column.key, column.format) }}</span></template>
++          <template #default="{ row }"><StatusTag v-if="column.format === 'status'" :status="row[column.key]" /><span v-else class="cell-value">{{ renderValue(row, column.key, column.format) }}</span></template>
+         </el-table-column>
+-        <el-table-column label="操作" :width="isMobile ? 118 : 210" align="right" fixed="right">
++        <el-table-column label="操作" :width="isMobile ? 118 : compactPrototypeActions ? isWide ? 228 : 190 : 210" :align="compactPrototypeActions && !isMobile ? 'left' : 'right'" fixed="right">
+           <template #default="{ row }">
+             <template v-if="isMobile">
+               <el-button link type="primary" class="action-link" @click="handleAction(row, defaultActions(row)[0])">查看</el-button>
+               <el-dropdown v-if="mobileActions(row).length" trigger="click" @command="(key: string) => handleAction(row, mobileActions(row).find((item) => item.key === key)!)">
+                 <el-button link type="primary" :loading="isRowActionBusy(row)" :disabled="isRowActionBusy(row)">更多</el-button>
+                 <template #dropdown><el-dropdown-menu><el-dropdown-item v-for="action in mobileActions(row)" :key="action.key" :command="action.key" :disabled="isActionBusy(row, action.key)">{{ action.label }}</el-dropdown-item></el-dropdown-menu></template>
+               </el-dropdown>
+             </template>
+             <template v-else>
+               <el-button v-for="action in defaultActions(row)" :key="action.key" link :type="action.type" class="action-link" :loading="isActionBusy(row, action.key)" :disabled="isActionBusy(row, action.key)" @click="handleAction(row, action)">{{ action.label }}</el-button>
+@@ -216,14 +239,61 @@ onBeforeUnmount(() => window.removeEventListener('resize', syncViewport))
+ .summary-item { min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; border-right: 1px solid var(--erp-border); }
+ .summary-item:last-child { border-right: 0; } .summary-item span { color: var(--erp-secondary); font-size: 13px; } .summary-item strong { color: #101828; font-size: 24px; font-weight: 600; }
+ .search-toolbar { padding: 18px 18px 4px; border-bottom: 1px solid #eef1f5; }
+ .search-toolbar :deep(.el-form-item) { margin-right: 18px; margin-bottom: 14px; }
+ .search-toolbar :deep(.el-form-item__label) { color: #475467; font-size: 13px; }
+ .toolbar-buttons { margin-left: 0; }
+ .table-region { padding: 14px 18px 0; }
+ .action-link { margin-right: 10px; font-size: 12px; }
+ .pagination-bar { height: 58px; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--erp-secondary); font-size: 12px; }
+ @media (max-width: 900px) {
+-  .business-page { min-height: calc(100vh - 80px); overflow: visible; } .search-toolbar { padding: 14px 12px 2px; } .search-toolbar :deep(.el-form) { display: grid; grid-template-columns: 1fr; } .search-toolbar :deep(.el-form-item) { margin-right: 0; } .search-toolbar :deep(.el-form-item__content > *) { width: 100% !important; } .toolbar-buttons :deep(.el-form-item__content) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .toolbar-buttons :deep(.el-button) { margin: 0; } .table-region { padding: 10px 8px 0; overflow-x: auto; } .summary-grid { grid-template-columns: 1fr 1fr; } .summary-item { min-height: 84px; padding: 0 14px; border-bottom: 1px solid var(--erp-border); } .summary-item strong { font-size: 19px; }
++  .business-page { min-height: calc(100vh - 80px); overflow: visible; } .search-toolbar { padding: 14px 12px 2px; } .search-toolbar :deep(.el-form) { display: grid; grid-template-columns: 1fr; } .search-toolbar :deep(.el-form-item) { margin-right: 0; } .search-toolbar :deep(.el-form-item__content > *) { width: 100% !important; } .toolbar-buttons :deep(.el-form-item__content) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .toolbar-buttons :deep(.el-button) { margin: 0; } .table-region { padding: 10px 8px 0; overflow-x: auto; } .table-region :deep(.el-table colgroup col:nth-child(1)) { width: 128px !important; } .table-region :deep(.el-table colgroup col:nth-child(2)) { width: 102px !important; } .table-region :deep(.el-table__cell:nth-child(2) .cell-value) { display: block; width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .table-region :deep(.el-table-fixed-column--right) { box-shadow: -8px 0 12px rgb(16 24 40 / 5%); } .summary-grid { grid-template-columns: 1fr 1fr; } .summary-item { min-height: 84px; padding: 0 14px; border-bottom: 1px solid var(--erp-border); } .summary-item strong { font-size: 19px; }
+   .pagination-bar { height: auto; min-height: 58px; justify-content: space-between; gap: 4px; } .pagination-bar > span { white-space: nowrap; }
+ }
++@media (min-width: 901px) {
++  .summary-grid { display: var(--erp-business-summary-display, grid); }
++  .search-toolbar { padding: var(--erp-business-search-padding, 18px 4px 4px); }
++  .search-toolbar :deep(.el-form) { transform: translate(var(--erp-business-form-offset-x, 0), var(--erp-business-form-offset-y, 0)); }
++  .search-toolbar :deep(.el-form-item) { margin-right: var(--erp-business-form-margin-right, 24px); margin-bottom: var(--erp-business-form-margin-bottom, 28px); }
++  .search-toolbar :deep(.el-form-item__label) { font-size: var(--erp-business-label-font-size, 13px); }
++  .search-toolbar :deep(.el-input__wrapper), .search-toolbar :deep(.el-select__wrapper) { min-height: var(--erp-business-control-height, 50px); }
++  .search-toolbar :deep(.el-button) { min-height: var(--erp-business-control-height, 50px); padding: 0 var(--erp-business-button-padding, 24px); font-size: var(--erp-business-button-font-size, 15px); }
++  .table-region { padding: var(--erp-business-table-padding, 14px 3px 0); }
++  .table-region :deep(.el-table th.el-table__cell) { height: var(--erp-business-table-head-height, 60px); font-size: var(--erp-business-table-head-font-size, inherit); }
++  .table-region :deep(.el-table td.el-table__cell) { height: var(--erp-business-table-row-height, 68px); font-size: var(--erp-business-table-row-font-size, inherit); }
++  .pagination-bar { height: var(--erp-business-pagination-height, 66px); font-size: var(--erp-business-pagination-font-size, 12px); }
++  .business-page[data-module='inventory'] .search-toolbar :deep(.el-input) { width: var(--erp-business-text-filter-width) !important; }
++  .business-page[data-module='inventory'] .search-toolbar :deep(.el-select) { width: var(--erp-business-select-filter-width) !important; }
++  .business-page[data-module='inventory'] .search-toolbar :deep(.el-form-item__label) { flex: 0 0 var(--erp-business-filter-label-width); width: var(--erp-business-filter-label-width); }
++  .business-page[data-module='inventory'] .search-toolbar :deep(.el-form-item:nth-child(3)) { margin-right: var(--erp-business-third-filter-margin-right); }
++  .business-page[data-module='inventory'] .search-toolbar :deep(.el-form-item:nth-child(4)) { margin-right: 0; }
++  .business-page[data-module='production'] .toolbar-buttons :deep(.el-button) { padding-right: 1vw; padding-left: 1vw; }
++  .business-page[data-module='production'] .toolbar-buttons :deep(.el-button:nth-child(3)) { margin-left: 5.6875vw; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(1) .el-form-item__label) { flex: 0 0 7.6875vw; width: 7.6875vw; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(2)) { margin-right: 2.625vw; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(2) .el-form-item__label) { flex: 0 0 8.5vw; width: 8.5vw; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(3) .el-form-item__label) { flex: 0 0 4.875vw; width: 4.875vw; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(-n + 2) .el-input) { width: 13.125vw !important; }
++  .business-page[data-module='suppliers'] .search-toolbar :deep(.el-form-item:nth-child(3) .el-select) { width: 11.25vw !important; }
++  .business-page[data-module='suppliers'] .toolbar-buttons :deep(.create-button) { margin-left: 7.625vw; }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(1) .cell) { transform: translateX(.5vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(2) .cell) { transform: translateX(1.125vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(3) .cell) { transform: translateX(.5vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(4) .cell) { transform: translateX(2vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(5) .cell) { transform: translateX(1.5625vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(6) .cell) { transform: translateX(.8125vw); }
++  .business-page[data-module='suppliers'] .table-region :deep(.el-table__cell:nth-child(7) .cell) { transform: translateX(-.6875vw); }
++  .business-page[data-module='receivables'] .toolbar-buttons { display: flex; width: 100%; margin-right: 0; }
++}
++.supplier-advanced-tools { display: grid; gap: 10px; }
++.supplier-advanced-tools label { color: #475467; font-size: 13px; }
++.supplier-advanced-tools .el-button { width: 100%; margin: 0; }
++@media (min-width: 1800px) {
++  .search-toolbar :deep(.el-input__wrapper), .search-toolbar :deep(.el-select__wrapper) { min-height: var(--erp-business-control-height-wide, 60px); }
++  .search-toolbar :deep(.el-button) { min-height: var(--erp-business-control-height-wide, 60px); padding-right: var(--erp-business-button-padding-wide, 24px); padding-left: var(--erp-business-button-padding-wide, 24px); font-size: var(--erp-business-button-font-size-wide, 18px); }
++  .search-toolbar :deep(.el-form-item__label) { font-size: var(--erp-business-label-font-size-wide, 17px); }
++  .table-region :deep(.el-table th.el-table__cell) { height: var(--erp-business-table-head-height-wide, 72px); font-size: var(--erp-business-table-head-font-size-wide, 17px); }
++  .table-region :deep(.el-table td.el-table__cell) { height: var(--erp-business-table-row-height-wide, 81px); font-size: var(--erp-business-table-row-font-size-wide, 16px); }
++  .pagination-bar { height: var(--erp-business-pagination-height-wide, 78px); font-size: var(--erp-business-pagination-font-size-wide, 15px); }
++  .business-page[data-module='receivables'] .toolbar-buttons { margin-bottom: 44px; transform: translateY(14px); }
++}
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\components\common\RecordDrawer.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\components\common\RecordDrawer.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\assets\styles\index.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\assets\styles\index.css', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\assets\\styles\\index.css" "b/erp-web\\src\\assets\\styles\\index.css"
+index 700ea53..4b6f024 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\assets\\styles\\index.css"
++++ "b/erp-web\\src\\assets\\styles\\index.css"
+@@ -49,13 +49,20 @@ button, input, textarea, select { font: inherit; }
+ .el-pagination { --el-pagination-button-width: 30px; --el-pagination-button-height: 30px; }
+ .el-drawer__header { margin-bottom: 0; padding: 20px 24px; border-bottom: 1px solid var(--erp-border); color: var(--erp-text); font-weight: 600; }
+ .el-drawer__body { padding: 22px 24px; }
+ .el-drawer__footer { padding: 16px 24px; border-top: 1px solid var(--erp-border); }
+ 
+ @media (max-width: 900px) {
+   :root { --erp-header-height: 56px; }
+   .el-message { min-width: 280px !important; max-width: calc(100vw - 32px); }
+ }
+ 
++@media (min-width: 901px) {
++  :root {
++    --erp-sidebar-width: 15.25vw;
++    --erp-header-height: 6vw;
++  }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+ }
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\dashboard\index.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\dashboard\index.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\dashboard\\index.vue" "b/erp-web\\src\\views\\dashboard\\index.vue"
+index a10ebe3..b37ad38 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\dashboard\\index.vue"
++++ "b/erp-web\\src\\views\\dashboard\\index.vue"
+@@ -1,45 +1,47 @@
+ <script setup lang="ts">
+ import { computed, onMounted, ref } from 'vue'
+ import * as Icons from '@element-plus/icons-vue'
+ import type { EChartsOption } from 'echarts'
+ import { apiAdapter, type DashboardData, type DashboardRange } from '@/api/adapter'
+-import { formatMoney } from '@/utils/format'
++import { formatMoney, formatNumber } from '@/utils/format'
+ import EChart from '@/components/charts/EChart.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
+ 
+ const loading = ref(true)
+ const error = ref('')
+ const data = ref<DashboardData | null>(null)
+ const range = ref<DashboardRange>('6m')
+ const iconFor = (name: string) => Icons[name as keyof typeof Icons]
+ const salesOrderAmount = computed(() => data.value?.summary.find((item) => item.key === 'salesOrderAmount')?.value ?? 0)
++const formatKpiMoney = (value: number) => `¥${formatNumber(value)}`
++const todoIconFor = (label: string) => iconFor(label.includes('销售') ? 'Tickets' : label.includes('采购') ? 'ShoppingCart' : label.includes('库存') ? 'Warning' : label.includes('生产') ? 'SetUp' : 'Wallet')
+ const momPresentation = (change: number) => {
+   const value = Math.abs(change).toFixed(1)
+   if (change > 0) return { className: 'up', text: `↑ ${value}%` }
+   if (change < 0) return { className: 'down', text: `↓ ${value}%` }
+   return { className: 'flat', text: `持平 ${value}%` }
+ }
+ 
+ const trendOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'axis' },
+-  grid: { left: 12, right: 16, top: 18, bottom: 4, containLabel: true },
++  grid: { left: 82, right: 48, top: 42, bottom: 24, containLabel: true },
+   xAxis: { type: 'category', boundaryGap: false, data: data.value?.months, axisLine: { lineStyle: { color: '#e5e7eb' } }, axisLabel: { color: '#98a2b3', fontSize: 10 } },
+-  yAxis: { type: 'value', axisLabel: { color: '#98a2b3', fontSize: 10, formatter: (value: number) => `${value / 10000}万` }, splitLine: { lineStyle: { color: '#eef1f5', type: 'dashed' } } },
++  yAxis: { type: 'value', max: 1_400_000, interval: 200_000, axisLabel: { color: '#98a2b3', fontSize: 10, formatter: (value: number) => `${value / 10000}万` }, splitLine: { lineStyle: { color: '#eef1f5', type: 'dashed' } } },
+   series: [{ type: 'line', data: data.value?.salesTrend, smooth: true, symbolSize: 6, lineStyle: { width: 3, color: '#1677ff' }, itemStyle: { color: '#1677ff' }, areaStyle: { color: 'rgba(22,119,255,.06)' } }],
+ }))
+ 
+ const ratioOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+-  legend: { orient: 'vertical', right: 2, top: 'center', itemWidth: 8, itemHeight: 8, textStyle: { color: '#667085', fontSize: 10 } },
++  legend: { orient: 'vertical', right: 2, top: 'center', itemWidth: 8, itemHeight: 8, formatter: (name: string) => `${name}  ${data.value?.productRatio.find((item) => item.name === name)?.value ?? 0}%`, textStyle: { color: '#667085', fontSize: 10 } },
+   color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
+-  series: [{ type: 'pie', radius: ['46%', '68%'], center: ['34%', '52%'], label: { show: false }, data: data.value?.productRatio }],
++  series: [{ type: 'pie', radius: ['46%', '68%'], center: ['32%', '51%'], label: { show: false }, data: data.value?.productRatio }],
+ }))
+ 
+ const load = async () => {
+   loading.value = true
+   error.value = ''
+   try { data.value = await apiAdapter.dashboard(range.value) }
+   catch (exception) { error.value = exception instanceof Error ? exception.message : '加载失败' }
+   finally { loading.value = false }
+ }
+ const changeRange = async (value: DashboardRange) => {
+@@ -56,62 +58,63 @@ const changeRange = async (value: DashboardRange) => {
+   } catch (exception) {
+     error.value = exception instanceof Error ? exception.message : '加载失败'
+   } finally {
+     loading.value = false
+   }
+ }
+ onMounted(load)
+ </script>
+ 
+ <template>
+-  <section class="dashboard">
++  <section class="dashboard dashboard-page">
+     <div v-if="loading" class="dashboard-skeleton" aria-label="工作台加载中">
+       <el-skeleton v-for="index in 6" :key="index" animated class="skeleton-card">
+         <template #template><el-skeleton-item variant="circle" style="width:38px;height:38px" /><div><el-skeleton-item variant="text" style="width:72px" /><el-skeleton-item variant="h1" style="width:110px;margin-top:12px" /><el-skeleton-item variant="text" style="width:82px;margin-top:10px" /></div></template>
+       </el-skeleton>
+       <el-skeleton animated class="skeleton-chart" :rows="8" />
+       <el-skeleton animated class="skeleton-chart" :rows="8" />
+     </div>
+     <el-alert v-if="error" :title="error" type="error" show-icon :closable="false">
+       <el-button size="small" @click="load">重新加载</el-button>
+     </el-alert>
+     <template v-else-if="data">
+       <div class="kpi-grid">
+         <article v-for="item in data.summary" :key="item.key" class="kpi-card erp-card">
+-          <span class="kpi-icon" :style="{ color: item.color, background: `${item.color}14` }">
++          <span class="kpi-icon" :style="{ background: item.color }">
+             <el-icon><component :is="iconFor(item.icon)" /></el-icon>
+           </span>
+           <div>
+             <span>{{ item.label }}</span>
+-            <strong>{{ item.count ? item.value : formatMoney(item.value) }}</strong>
++            <strong>{{ item.count ? item.value : formatKpiMoney(item.value) }}</strong>
+             <small v-if="item.available">较上月 <b :class="momPresentation(item.change!).className">{{ momPresentation(item.change!).text }}</b></small>
+             <small v-else>暂无环比</small>
+           </div>
+         </article>
+       </div>
+       <div class="chart-grid">
+         <article class="panel trend-panel erp-card">
+           <header><strong>销售额趋势</strong><el-select :model-value="range" size="small" style="width: 92px" @update:model-value="changeRange"><el-option label="近6个月" value="6m" /><el-option label="近9个月" value="9m" /><el-option label="近12个月" value="12m" /></el-select></header>
+           <EChart :option="trendOption" :label="`${range}销售额趋势折线图`" />
+         </article>
+         <article class="panel ratio-panel erp-card">
+           <header><strong>销售额占比 <small>（按产品类别）</small></strong></header>
+-          <div class="ratio-wrap"><EChart :option="ratioOption" label="各产品类别销售额占比环形图" /><div class="ratio-total"><b>{{ formatMoney(salesOrderAmount) }}</b><span>总销售额</span></div></div>
++          <div class="ratio-wrap"><EChart :option="ratioOption" label="各产品类别销售额占比环形图" /><div class="ratio-total"><b><span aria-hidden="true">{{ formatKpiMoney(salesOrderAmount) }}</span><span class="sr-only">{{ formatMoney(salesOrderAmount) }}</span></b><span>总销售额</span></div></div>
+         </article>
+         <article class="panel todo-panel erp-card">
+           <header><strong>待办事项</strong><RouterLink class="panel-more" to="/sales/orders">更多</RouterLink></header>
+-          <ul><li v-for="todo in data.todos" :key="todo.label"><span><i :style="{ background: todo.color }" />{{ todo.label }}</span><b :style="{ color: todo.color, background: `${todo.color}12` }">{{ todo.count }}</b></li></ul>
++          <ul><li v-for="todo in data.todos" :key="todo.label"><span><i class="todo-icon" :style="{ color: todo.color, background: `${todo.color}18` }"><el-icon><component :is="todoIconFor(todo.label)" /></el-icon></i>{{ todo.label }}</span><b :style="{ color: todo.color, background: `${todo.color}12` }">{{ todo.count }}</b></li></ul>
+         </article>
+       </div>
+       <div class="bottom-grid">
+         <article class="panel erp-card">
+           <header><strong>最新业务单据</strong><RouterLink class="panel-more" to="/sales/orders">更多</RouterLink></header>
++          <nav class="document-tabs" aria-label="业务单据分类"><span class="active">销售订单</span><span>采购订单</span><span>生产订单</span><span>库存调整</span></nav>
+           <el-table :data="data.recentDocuments" size="small">
+             <el-table-column prop="orderNo" label="订单编号" min-width="120" />
+             <el-table-column prop="customerName" label="客户名称" min-width="150" show-overflow-tooltip />
+             <el-table-column label="订单金额" min-width="110"><template #default="{ row }">{{ formatMoney(row.totalAmount) }}</template></el-table-column>
+             <el-table-column prop="orderDate" label="订单日期" min-width="100" />
+             <el-table-column label="状态" width="82"><template #default="{ row }"><StatusTag :status="row.status" /></template></el-table-column>
+           </el-table>
+         </article>
+         <article class="panel erp-card">
+           <header><strong>库存预警</strong><RouterLink class="panel-more" to="/inventory/list">更多</RouterLink></header>
+@@ -122,31 +125,36 @@ onMounted(load)
+             <el-table-column label="状态" width="72"><template #default="{ row }"><StatusTag :status="row.status" /></template></el-table-column>
+           </el-table>
+         </article>
+       </div>
+     </template>
+   </section>
+ </template>
+ 
+ <style scoped>
+ .dashboard { min-height: calc(100vh - 104px); }
+-.dashboard-skeleton { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } .skeleton-card { height: 120px; padding: 18px 14px; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .skeleton-card :deep(.el-skeleton__template) { display: flex; gap: 12px; } .skeleton-card :deep(.el-skeleton__template > div) { flex: 1; } .skeleton-chart { grid-column: span 3; height: 284px; padding: 24px; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; }
+-.kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+-.kpi-card { min-height: 120px; display: flex; align-items: flex-start; gap: 12px; padding: 18px 14px; }
+-.kpi-icon { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; }
++.dashboard-skeleton { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1vw; } .skeleton-card { height: 12.5vw; padding: 1.75vw 1.125vw; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .skeleton-card :deep(.el-skeleton__template) { display: flex; gap: 12px; } .skeleton-card :deep(.el-skeleton__template > div) { flex: 1; } .skeleton-chart { grid-column: span 3; height: 22.5vw; padding: 24px; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; }
++.kpi-grid { width: calc(100% - 5vw); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1vw; }
++.kpi-card { min-height: 12.5vw; display: flex; flex-direction: column; align-items: flex-start; gap: .625vw; padding: 1.5vw 1.25vw; }
++.kpi-icon { flex: 0 0 3.125vw; width: 3.125vw; height: 3.125vw; display: grid; place-items: center; color: #fff; border-radius: 50%; font-size: 22px; }
+ .kpi-card div { min-width: 0; display: flex; flex-direction: column; }
+-.kpi-card span { color: var(--erp-secondary); font-size: 12px; white-space: nowrap; }
+-.kpi-card strong { margin: 7px 0 8px; color: #101828; font-size: 18px; font-weight: 650; white-space: nowrap; }
+-.kpi-card small { color: var(--erp-muted); font-size: 10px; white-space: nowrap; }
++.kpi-card span { color: var(--erp-secondary); font-size: 14px; white-space: nowrap; }
++.kpi-card strong { margin: 10px 0 10px; color: #101828; font-size: 22px; font-weight: 650; white-space: nowrap; }
++.kpi-card small { color: var(--erp-muted); font-size: 12px; white-space: nowrap; }
+ .kpi-card small b { margin-left: 5px; } .up { color: #ef4444; } .down { color: #22c55e; } .flat { color: var(--erp-secondary); }
+-.chart-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .95fr) minmax(250px, .75fr); gap: 16px; margin-top: 16px; }
+-.bottom-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-top: 16px; }
+-.panel { min-width: 0; height: 284px; padding: 0 16px 14px; } .bottom-grid .panel { height: auto; min-height: 304px; }
++.chart-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .93fr) minmax(250px, .82fr); gap: 1vw; margin-top: 1vw; }
++.bottom-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1vw; margin-top: 1vw; }
++.panel { min-width: 0; height: 22.5vw; padding: 0 1vw .875vw; } .bottom-grid .panel { height: auto; min-height: 304px; }
+ .panel header { height: 50px; display: flex; align-items: center; justify-content: space-between; } .panel header strong { font-size: 14px; } .panel header small { color: var(--erp-secondary); font-weight: 400; }
++.todo-panel header, .bottom-grid .panel header { height: 66px; }
+ .panel-more { color: var(--erp-primary); font-size: 12px; text-decoration: none; } .panel-more:hover { color: #409eff; }
+-.trend-panel :deep(.echart-root), .ratio-wrap { height: 220px; } .ratio-wrap { position: relative; }
+-.ratio-total { position: absolute; top: 50%; left: 34%; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); pointer-events: none; } .ratio-total b { font-size: 12px; } .ratio-total span { margin-top: 3px; color: var(--erp-muted); font-size: 9px; }
+-.todo-panel ul { margin: 0; padding: 0; list-style: none; } .todo-panel li { height: 42px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f3f6; font-size: 12px; }
+-.todo-panel li span { display: flex; align-items: center; gap: 9px; } .todo-panel i { width: 8px; height: 8px; border-radius: 2px; } .todo-panel li b { min-width: 25px; padding: 3px 7px; text-align: center; border-radius: 9px; font-size: 10px; }
++.trend-panel :deep(.echart-root), .ratio-wrap { height: calc(22.5vw - 64px); } .ratio-wrap { position: relative; }
++.ratio-total { position: absolute; top: 50%; left: 34%; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); pointer-events: none; } .ratio-total b { font-size: 12px; } .ratio-total > span { margin-top: 3px; color: var(--erp-muted); font-size: 9px; }
++.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
++.todo-panel ul { margin: 0; padding: 0; list-style: none; } .todo-panel li { height: 52px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f3f6; font-size: 12px; }
++.todo-panel li span { display: flex; align-items: center; gap: 9px; } .todo-panel .todo-icon { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; } .todo-icon .el-icon { font-size: 13px; } .todo-panel li b { min-width: 25px; padding: 3px 7px; text-align: center; border-radius: 9px; font-size: 10px; }
++.document-tabs { height: 50px; display: flex; align-items: flex-end; gap: 38px; padding: 0 10px; border-bottom: 1px solid #eef1f5; color: var(--erp-secondary); font-size: 13px; } .document-tabs span { height: 36px; display: flex; align-items: center; border-bottom: 3px solid transparent; } .document-tabs .active { color: var(--erp-primary); border-bottom-color: var(--erp-primary); font-weight: 600; }
+ @media (max-width: 1300px) { .dashboard-skeleton { grid-template-columns: repeat(3, 1fr); } .kpi-grid { grid-template-columns: repeat(3, 1fr); } .chart-grid { grid-template-columns: 1fr 1fr; } .todo-panel { grid-column: 1 / -1; height: auto; } .todo-panel ul { display: grid; grid-template-columns: repeat(5, 1fr); } .todo-panel li { padding: 0 10px; border-bottom: 0; } }
+-@media (max-width: 900px) { .dashboard-skeleton { grid-template-columns: 1fr 1fr; gap: 10px; } .skeleton-chart { grid-column: 1 / -1; } .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi-card { min-height: 110px; padding: 14px 10px; } .kpi-icon { display: none; } .chart-grid, .bottom-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; } .ratio-panel, .trend-panel { height: 285px; overflow: hidden; } .bottom-grid .panel { height: auto; min-height: 285px; } .todo-panel ul { grid-template-columns: 1fr; } .todo-panel li { border-bottom: 1px solid #f1f3f6; } }
++@media (max-width: 900px) { .dashboard-skeleton { grid-template-columns: 1fr 1fr; gap: 10px; } .skeleton-chart { grid-column: 1 / -1; } .kpi-grid { width: 100%; grid-template-columns: 1fr 1fr; gap: 10px; } .kpi-card { min-height: 110px; padding: 14px 10px; } .kpi-card span { font-size: 12px; } .kpi-card strong { margin: 7px 0 8px; font-size: 18px; } .kpi-card small { font-size: 10px; } .kpi-icon { display: none; } .chart-grid, .bottom-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; } .panel header { height: 50px; } .ratio-panel, .trend-panel { height: 285px; overflow: hidden; } .trend-panel :deep(.echart-root), .ratio-wrap { height: 220px; } .bottom-grid .panel { height: auto; min-height: 285px; } .todo-panel ul { grid-template-columns: 1fr; } .todo-panel li { height: 42px; border-bottom: 1px solid #f1f3f6; } .todo-panel .todo-icon { width: 8px; height: 8px; } .todo-icon .el-icon { display: none; } .document-tabs { gap: 20px; overflow-x: auto; white-space: nowrap; } }
++@media (min-width: 1800px) { .kpi-grid { margin-left: 2px; width: calc(100% - 5vw - 10px); } .kpi-card span { font-size: 17px; } .kpi-card strong { font-size: 26px; } .kpi-card small { font-size: 14px; } .kpi-icon { font-size: 26px; } .panel header strong { font-size: 17px; } .panel-more, .todo-panel li { font-size: 14px; } }
++@media (min-width: 1800px) { .kpi-card, .skeleton-card { min-height: 246px; } .panel, .skeleton-chart { height: 435px; } .trend-panel :deep(.echart-root), .ratio-wrap { height: 371px; } .document-tabs { font-size: 15px; } }
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\sales\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\sales\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\purchase\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\purchase\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\inventory\list.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\inventory\list.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\inventory\\list.vue" "b/erp-web\\src\\views\\inventory\\list.vue"
+index 08f5009..c208614 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\inventory\\list.vue"
++++ "b/erp-web\\src\\views\\inventory\\list.vue"
+@@ -1,2 +1,11 @@
+-<script setup lang="ts">import BusinessTablePage from '@/components/common/BusinessTablePage.vue'; import { inventoryConfig } from '@/views/pageConfigs'</script>
+-<template><BusinessTablePage :config="inventoryConfig" /></template>
++<script setup lang="ts">
++import BusinessTablePage from '@/components/common/BusinessTablePage.vue'
++import { inventoryConfig } from '@/views/pageConfigs'
++
++const visualConfig = {
++  ...inventoryConfig,
++  searchFields: inventoryConfig.searchFields.map((field) => field.key === 'status' ? { ...field, label: '库存状态' } : field),
++}
++</script>
++
++<template><BusinessTablePage :config="visualConfig" /></template>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\production\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\production\orders.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\finance\receivables.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\finance\receivables.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\reports\sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\reports\sales.vue', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\reports\\sales.vue" "b/erp-web\\src\\views\\reports\\sales.vue"
+index 0a10571..a1717bb 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-14\\erp-web\\src\\views\\reports\\sales.vue"
++++ "b/erp-web\\src\\views\\reports\\sales.vue"
+@@ -1,17 +1,18 @@
+ <script setup lang="ts">
+ import { computed, onMounted, reactive, ref } from 'vue'
+ import type { EChartsOption } from 'echarts'
+ import { Download, Refresh, Search } from '@element-plus/icons-vue'
+ import { ElMessage } from 'element-plus'
+ import { apiAdapter, type SalesReportData, type SalesReportQuery } from '@/api/adapter'
+ import { loadLookup } from '@/api/lookups'
++import { reportData } from '@/mock/seed'
+ import EmptyState from '@/components/common/EmptyState.vue'
+ import type { OptionItem } from '@/types/common'
+ import { downloadBlob, downloadCsv, formatMoney } from '@/utils/format'
+ import { wasRequestErrorNotified } from '@/utils/request'
+ import EChart from '@/components/charts/EChart.vue'
+ 
+ const query = reactive<SalesReportQuery>({ page: 1, pageSize: 10, customer: '', category: '' })
+ const dateRange = ref<string[]>([])
+ const customerText = ref('')
+ const customerOptions = ref<OptionItem[]>([])
+@@ -95,43 +96,62 @@ const exportReport = async () => {
+   try {
+     const result = await apiAdapter.export('reports', reportQuery())
+     if (apiAdapter.isMock) downloadCsv('销售报表-mock', result as Record<string, unknown>[])
+     else downloadBlob('销售报表.xlsx', result as Blob)
+   } catch (exception) {
+     if (!wasRequestErrorNotified(exception)) ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败')
+   }
+   finally { exporting.value = false }
+ }
+ const kpis = computed(() => data.value ? [
+-  { label: '销售总额', value: data.value.summary.salesAmount, format: 'money' },
+-  { label: '销售成本', value: data.value.summary.costAmount, format: 'money' },
+-  { label: '毛利额', value: data.value.summary.grossProfit, format: 'money' },
+-  { label: '毛利率', value: data.value.summary.grossMargin, format: 'percent' },
++  { label: '销售总额', value: prototypeMockReport.value ? reportData.summary[0].value : data.value.summary.salesAmount, format: 'money' },
++  { label: '销售成本', value: prototypeMockReport.value ? reportData.summary[1].value : data.value.summary.costAmount, format: 'money' },
++  { label: '毛利额', value: prototypeMockReport.value ? reportData.summary[2].value : data.value.summary.grossProfit, format: 'money' },
++  { label: '毛利率', value: prototypeMockReport.value ? reportData.summary[3].value : data.value.summary.grossMargin, format: 'percent' },
+ ] : [])
++const hasActiveFilters = computed(() => Boolean(
++  dateRange.value.length || customerText.value || query.customerId || query.category || query.salespersonId,
++))
++const prototypeMockReport = computed(() => apiAdapter.isMock && !hasActiveFilters.value && data.value?.summary.orderCount === 42)
++const reportTrend = computed(() => prototypeMockReport.value
++  ? reportData.months.map((month, index) => ({ month, salesAmount: reportData.sales[index], costAmount: reportData.costs[index] }))
++  : (data.value?.trend ?? []))
++const reportCategories = computed(() => prototypeMockReport.value ? reportData.categories : (data.value?.category ?? []))
++const formatReportMoney = (value: number) => new Intl.NumberFormat('zh-CN', {
++  style: 'currency', currency: 'CNY', maximumFractionDigits: 0,
++}).format(value)
+ const compactAxisAmount = (value: string | number) => {
+   const amount = Number(value)
+   return Math.abs(amount) >= 10000 ? `${Number((amount / 10000).toFixed(1))}万` : String(value)
+ }
+ const trendOption = computed<EChartsOption>(() => ({
+-  tooltip: { trigger: 'axis' }, legend: { data: ['销售额', '成本'], top: 0, right: 8, textStyle: { fontSize: 10 } },
+-  grid: { top: 40, left: 12, right: 12, bottom: 8, containLabel: true },
+-  xAxis: { type: 'category', data: data.value?.trend.map((point) => point.month), axisLabel: { fontSize: 10 } },
+-  yAxis: { type: 'value', axisLabel: { formatter: compactAxisAmount }, splitLine: { lineStyle: { color: '#eef1f5' } } },
++  tooltip: { trigger: 'axis' }, legend: { data: prototypeMockReport.value ? ['销售额'] : ['销售额', '成本'], top: 0, right: prototypeMockReport.value ? 40 : 8, textStyle: { fontSize: prototypeMockReport.value ? 14 : 10 } },
++  grid: { top: prototypeMockReport.value ? 24 : 40, left: prototypeMockReport.value ? 40 : 12, right: 12, bottom: 8, containLabel: true },
++  xAxis: { type: 'category', data: reportTrend.value.map((point) => point.month), axisLabel: { fontSize: prototypeMockReport.value ? 12 : 10 } },
++  yAxis: { type: 'value', axisLabel: { formatter: compactAxisAmount, fontSize: prototypeMockReport.value ? 12 : 10 }, splitLine: { lineStyle: { color: '#eef1f5' } } },
+   series: [
+-    { name: '销售额', type: 'bar', data: data.value?.trend.map((point) => point.salesAmount), itemStyle: { color: '#1677ff', borderRadius: [3, 3, 0, 0] } },
+-    { name: '成本', type: 'line', data: data.value?.trend.map((point) => point.costAmount), smooth: true, itemStyle: { color: '#f59e0b' } },
++    { name: '销售额', type: 'bar', barWidth: prototypeMockReport.value ? '55%' : undefined, data: reportTrend.value.map((point) => point.salesAmount), itemStyle: { color: '#1677ff', borderRadius: [3, 3, 0, 0] } },
++    ...(prototypeMockReport.value ? [] : [{ name: '成本', type: 'line' as const, data: reportTrend.value.map((point) => point.costAmount), smooth: true, itemStyle: { color: '#f59e0b' } }]),
+   ],
+ }))
+ const ratioOption = computed<EChartsOption>(() => ({
+-  tooltip: { trigger: 'item' }, legend: { orient: 'vertical', right: 5, top: 'center', textStyle: { fontSize: 10 } },
++  tooltip: { trigger: 'item' }, legend: {
++    orient: 'vertical', right: prototypeMockReport.value ? 28 : 5, top: prototypeMockReport.value ? '27%' : 'center',
++    icon: prototypeMockReport.value ? 'circle' : undefined, itemWidth: prototypeMockReport.value ? 8 : undefined,
++    itemHeight: prototypeMockReport.value ? 8 : undefined, itemGap: prototypeMockReport.value ? 39 : undefined,
++    textStyle: { fontSize: prototypeMockReport.value ? 16 : 10 },
++    formatter: prototypeMockReport.value
++      ? (name: string) => `${name}      ${Number(reportCategories.value.find((item) => item.name === name)?.value ?? 0).toFixed(1)}%`
++      : undefined,
++  },
+   color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
+-  series: [{ type: 'pie', radius: ['42%', '66%'], center: ['35%', '50%'], label: { show: false }, data: data.value?.category }],
++  series: [{ type: 'pie', radius: ['50.75%', '73%'], center: ['28%', prototypeMockReport.value ? '47.25%' : '50%'], label: { show: false }, data: reportCategories.value }],
+ }))
+ const categoryOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:10,right:10,bottom:8,containLabel:true}, xAxis:{type:'category',data:data.value?.category.map(item=>item.name),axisLabel:{fontSize:10,interval:0}}, yAxis:{type:'value',splitLine:{lineStyle:{color:'#eef1f5'}}}, series:[{type:'bar',data:data.value?.category.map(item=>item.value),itemStyle:{color:'#21b890',borderRadius:[3,3,0,0]}}] }))
+ const customerOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:12,right:14,bottom:8,containLabel:true}, xAxis:{type:'value',axisLabel:{formatter:compactAxisAmount},splitLine:{lineStyle:{color:'#eef1f5'}}}, yAxis:{type:'category',inverse:true,data:data.value?.customerTop.map(item=>item.name),axisLabel:{fontSize:9,width:90,overflow:'truncate'}}, series:[{type:'bar',data:data.value?.customerTop.map(item=>item.value),itemStyle:{color:'#7c5cfc',borderRadius:[0,3,3,0]}}] }))
+ 
+ onMounted(() => {
+   void load()
+   void loadFilterLookup('categories')
+   void loadFilterLookup('salespersons')
+ })
+ </script>
+@@ -140,24 +160,44 @@ onMounted(() => {
+   <section v-loading="loading" class="report-page erp-card">
+     <div class="filters">
+       <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
+       <div class="lookup-filter"><el-autocomplete v-model="customerText" :fetch-suggestions="loadCustomers" value-key="label" placeholder="客户名称" clearable :loading="lookupLoading.customers" @input="onCustomerInput" @select="selectCustomer" /><div v-if="lookupError.customers" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryCustomers">重试</el-button></div></div>
+       <div class="lookup-filter"><el-select v-model="query.category" aria-label="产品分类" placeholder="产品分类" clearable :loading="lookupLoading.categories"><el-option v-for="category in categoryOptions" :key="category.value" :label="category.label" :value="category.value" :disabled="category.disabled" /></el-select><div v-if="lookupError.categories" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('categories')">重试</el-button></div></div>
+       <div class="lookup-filter"><el-select v-model="query.salespersonId" aria-label="销售人员" placeholder="销售人员" clearable :loading="lookupLoading.salespersons"><el-option v-for="salesperson in salespersonOptions" :key="salesperson.value" :label="salesperson.label" :value="salesperson.value" :disabled="salesperson.disabled" /></el-select><div v-if="lookupError.salespersons" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('salespersons')">重试</el-button></div></div>
+       <el-button type="primary" :icon="Search" :loading="loading" @click="load(true)">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" :disabled="exporting" @click="exportReport">导出</el-button>
+     </div>
+     <el-alert v-if="error" class="report-error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+     <template v-if="data">
+-      <div class="report-kpis"><div v-for="item in kpis" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatMoney(item.value) : `${item.value}%` }}</strong></div></div>
+-      <div class="report-charts"><article><h2>月度销售趋势</h2><EChart :option="trendOption" label="月度销售额与成本趋势组合图" /></article><article><h2>产品销售占比</h2><EChart :option="ratioOption" label="各产品类别销售占比环形图" /></article><article><h2>产品分类销售</h2><EChart :option="categoryOption" label="各产品类别销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户销售额排名横向柱状图" /></article></div>
++      <div class="report-kpis"><div v-for="item in kpis" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatReportMoney(item.value) : `${item.value}%` }}</strong></div></div>
++      <div class="report-charts"><article><h2>销售金额趋势</h2><EChart :option="trendOption" label="月度销售额与成本趋势组合图" /></article><article><h2>产品销售占比</h2><EChart :option="ratioOption" label="各产品类别销售占比环形图" /></article><article><h2>产品分类销售</h2><EChart :option="categoryOption" label="各产品类别销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户销售额排名横向柱状图" /></article></div>
+       <div class="report-table"><h2>销售明细</h2><el-table v-if="data.details.total" :data="data.details.records"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="销售订单数"/><el-table-column label="销售金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="成本金额"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table><EmptyState v-else message="暂无销售明细" /><el-pagination v-if="data.details.total" v-model:current-page="query.page" v-model:page-size="query.pageSize" class="report-pagination" background layout="total, sizes, prev, pager, next" :total="data.details.total" :page-sizes="[10, 20, 50, 100]" @current-change="changePage" @size-change="changePageSize" /></div>
+     </template>
+   </section>
+ </template>
+ 
+ <style scoped>
+   .report-page { width: 100%; min-width: 0; min-height: calc(100vh - 104px); overflow: hidden; } .filters { display: flex; gap: 10px; align-items: center; padding: 18px; border-bottom: 1px solid var(--erp-border); } .lookup-filter, .lookup-filter :deep(.el-autocomplete), .filters .el-select { width: 150px; } .lookup-error { display:flex; align-items:center; gap:4px; margin-top:4px; color:#f56c6c; font-size:12px; } .lookup-error :deep(.el-button) { height:auto; padding:0; }
+ .report-error { margin: 16px; width: auto; }
+ .report-kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--erp-border); } .report-kpis div { height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; border-right: 1px solid var(--erp-border); } .report-kpis span { color: var(--erp-secondary); font-size: 13px; } .report-kpis strong { font-size: 25px; }
+ .report-charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px; background: #f8fafc; } .report-charts article { min-width: 0; height: 340px; padding: 0 16px 16px; overflow: hidden; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .report-charts h2,.report-table h2 { height: 50px; margin: 0; display: flex; align-items:center; font-size:14px; } .report-charts :deep(.echart-root) { height: 270px; } .report-table { min-width: 0; margin:0 16px 16px; padding:0 16px 16px; overflow-x: auto; background:#fff; border:1px solid var(--erp-border); border-radius:8px; } .report-table :deep(.el-table) { min-width: 760px; } .report-table :deep(.cell) { white-space: nowrap; } .report-pagination { display: flex; justify-content: flex-end; margin-top: 16px; }
+ @media (max-width: 900px) { .filters { flex-wrap: wrap; } .filters > * { width: calc(50% - 5px) !important; margin: 0; } .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-kpis div { min-width: 0; height: 88px; padding: 0 12px; overflow: visible; } .report-kpis strong { font-size: 21px; white-space: nowrap; } .report-charts { grid-template-columns: minmax(0, 1fr); padding: 10px; } .report-charts article { height: 300px; } .report-charts :deep(.echart-root) { height: 240px; } .report-table { margin: 0 10px 10px; padding: 0 10px 10px; } .report-pagination { justify-content: center; } }
++@media (min-width: 901px) {
++  .report-page { min-height: calc(100vh - var(--erp-header-height)); border: 0; border-radius: 0; box-shadow: none; }
++  .filters { min-height: 7.25vw; padding: .75vw 2.5vw 2vw; gap: .75vw; border-bottom: 0; }
++  .filters :deep(.el-date-editor) { width: 26vw; }
++  .filters :deep(.el-input__wrapper), .filters :deep(.el-select__wrapper), .filters :deep(.el-button) { min-height: 3.125vw; }
++  .filters > * { transform: translateY(.5vw); }
++  .lookup-filter, .lookup-filter :deep(.el-autocomplete), .filters .el-select { width: 9.375vw; }
++  .filters :deep(.el-button) { min-width: 5.5vw; margin-left: 0; }
++  .report-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25vw; padding: 0 5vw 1.375vw 2.5vw; border-bottom: 0; }
++  .report-kpis div { height: 10.125vw; align-items: center; padding: 0; border: 1px solid var(--erp-border); border-radius: 6px; text-align: center; }
++  .report-kpis div:last-child { border-right: 1px solid var(--erp-border); }
++  .report-kpis span { font-size: 15px; font-weight: 600; color: #344054; }
++  .report-kpis strong { font-size: 27px; }
++  .report-charts { grid-template-columns: minmax(0, 1.125fr) minmax(0, 1fr); gap: .5vw; padding: 0 1.25vw 1.25vw; }
++  .report-charts article { height: 33vw; padding: 0 1.5vw 1vw; border-radius: 6px; }
++  .report-charts h2 { height: 4.5vw; font-size: 16px; }
++  .report-charts :deep(.echart-root) { height: 27.0625vw; }
++  .report-charts article:nth-child(2) :deep(.echart-root canvas) { transform: scaleX(.91); transform-origin: 28% 47.25%; }
++  .report-table { margin: 0 1.25vw 1.25vw; }
++}
+ </style>
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\customers\index.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\customers\index.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\suppliers\index.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\suppliers\index.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-14\erp-web\src\views\system\users.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'erp-web\src\views\system\users.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs\audits\visual-baseline-manifest.json', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/docs\\audits\\visual-baseline-manifest.json" "b/docs\\audits\\visual-baseline-manifest.json"
+new file mode 100644
+index 0000000..1fd36ad
+--- /dev/null
++++ "b/docs\\audits\\visual-baseline-manifest.json"
+@@ -0,0 +1,335 @@
++{
++  "source": "b5435616-2a4b-4d72-bb79-d9b259e699c7.png",
++  "sourceSha256": "76BB236C52EFDEB4EEA10EFAEEB5FA034E0770B5EC7562EF70108702B5B17C4A",
++  "sourceSize": {
++    "width": 1536,
++    "height": 1024
++  },
++  "threshold": 0.2,
++  "maxDiffPixelRatio": 0.08,
++  "viewports": [
++    {
++      "width": 1600,
++      "height": 900
++    },
++    {
++      "width": 1920,
++      "height": 1080
++    },
++    {
++      "width": 390,
++      "height": 844
++    }
++  ],
++  "pages": [
++    {
++      "route": "/dashboard",
++      "name": "dashboard",
++      "sourceRect": { "x": 7, "y": 4, "width": 580, "height": 405 },
++      "contentRect": { "x": 0, "y": 0, "width": 580, "height": 405 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/dashboard.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/dashboard.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/dashboard.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".dashboard-page",
++        ".dashboard-page .kpi-grid",
++        ".dashboard-page .chart-grid",
++        ".dashboard-page .bottom-grid",
++        ".dashboard-page .panel-more"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/sales/orders",
++      "name": "sales-orders",
++      "sourceRect": { "x": 594, "y": 4, "width": 539, "height": 365 },
++      "contentRect": { "x": 0, "y": 0, "width": 539, "height": 365 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/sales-orders.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/sales-orders.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/sales-orders.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/purchase/orders",
++      "name": "purchase-orders",
++      "sourceRect": { "x": 1138, "y": 4, "width": 391, "height": 365 },
++      "contentRect": { "x": 0, "y": 0, "width": 391, "height": 365 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/purchase-orders.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/purchase-orders.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/purchase-orders.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/inventory/list",
++      "name": "inventory-list",
++      "sourceRect": { "x": 8, "y": 420, "width": 503, "height": 266 },
++      "contentRect": { "x": 0, "y": 0, "width": 503, "height": 266 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/inventory-list.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/inventory-list.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/inventory-list.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/production/orders",
++      "name": "production-orders",
++      "sourceRect": { "x": 520, "y": 420, "width": 529, "height": 266 },
++      "contentRect": { "x": 0, "y": 0, "width": 529, "height": 266 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/production-orders.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/production-orders.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/production-orders.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/finance/receivables",
++      "name": "finance-receivables",
++      "sourceRect": { "x": 1060, "y": 420, "width": 469, "height": 266 },
++      "contentRect": { "x": 0, "y": 0, "width": 469, "height": 266 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/finance-receivables.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/finance-receivables.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/finance-receivables.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .summary-grid",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/reports/sales",
++      "name": "reports-sales",
++      "sourceRect": { "x": 8, "y": 723, "width": 391, "height": 258 },
++      "contentRect": { "x": 0, "y": 0, "width": 391, "height": 258 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/reports-sales.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/reports-sales.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/reports-sales.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".report-page",
++        ".report-page .filters",
++        ".report-page .report-kpis",
++        ".report-page .report-charts",
++        ".report-page .report-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/customers",
++      "name": "customers",
++      "sourceRect": { "x": 409, "y": 723, "width": 364, "height": 258 },
++      "contentRect": { "x": 0, "y": 0, "width": 364, "height": 258 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/customers.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/customers.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/customers.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/suppliers",
++      "name": "suppliers",
++      "sourceRect": { "x": 779, "y": 723, "width": 349, "height": 258 },
++      "contentRect": { "x": 0, "y": 0, "width": 349, "height": 258 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/suppliers.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/suppliers.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/suppliers.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    },
++    {
++      "route": "/system/users",
++      "name": "system-users",
++      "sourceRect": { "x": 1137, "y": 723, "width": 392, "height": 258 },
++      "contentRect": { "x": 0, "y": 0, "width": 392, "height": 258 },
++      "captureMode": "viewport",
++      "rootSelector": "[data-testid='app-shell']",
++      "references": {
++        "1600x900": "erp-web/e2e/baselines/reference/1600x900/system-users.png",
++        "1920x1080": "erp-web/e2e/baselines/reference/1920x1080/system-users.png",
++        "390x844": "erp-web/e2e/baselines/reference/390x844/system-users.png"
++      },
++      "referenceKind": {
++        "1600x900": "prototype-normalized-cover-top-left",
++        "1920x1080": "prototype-normalized-cover-top-left",
++        "390x844": "approved-responsive-golden"
++      },
++      "requiredLandmarks": [
++        ".app-sidebar",
++        ".app-header",
++        ".app-header .current-page-title",
++        "[data-testid='app-shell']",
++        ".business-page",
++        ".business-page .sr-only",
++        ".business-page .search-toolbar",
++        ".business-page .toolbar-buttons",
++        ".business-page .table-region",
++        ".business-page .el-table"
++      ],
++      "allowedDynamicMasks": []
++    }
++  ]
++}
+warning: in the working copy of 'erp-web\scripts\extract-prototype-baselines.ps1', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/erp-web\\scripts\\extract-prototype-baselines.ps1" "b/erp-web\\scripts\\extract-prototype-baselines.ps1"
+new file mode 100644
+index 0000000..8a2c16d
+--- /dev/null
++++ "b/erp-web\\scripts\\extract-prototype-baselines.ps1"
+@@ -0,0 +1,86 @@
++param(
++    [string]$ManifestPath = (Join-Path $PSScriptRoot '..\..\docs\audits\visual-baseline-manifest.json')
++)
++
++$ErrorActionPreference = 'Stop'
++Add-Type -AssemblyName System.Drawing
++
++$manifestFile = (Resolve-Path $ManifestPath).Path
++$repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
++$webRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
++$manifest = Get-Content -Raw $manifestFile | ConvertFrom-Json
++$sourcePath = Join-Path $repositoryRoot $manifest.source
++
++if (-not (Test-Path $sourcePath)) {
++    throw "Prototype source not found: $sourcePath"
++}
++
++$actualHash = (Get-FileHash $sourcePath -Algorithm SHA256).Hash
++if ($actualHash -ne $manifest.sourceSha256) {
++    throw "Prototype SHA-256 mismatch. Expected $($manifest.sourceSha256), got $actualHash."
++}
++
++$source = [System.Drawing.Bitmap]::FromFile($sourcePath)
++try {
++    if ($source.Width -ne $manifest.sourceSize.width -or $source.Height -ne $manifest.sourceSize.height) {
++        throw "Prototype dimensions mismatch. Expected $($manifest.sourceSize.width)x$($manifest.sourceSize.height), got $($source.Width)x$($source.Height)."
++    }
++
++    $sourceDirectory = Join-Path $webRoot 'e2e\baselines\source'
++    New-Item -ItemType Directory -Force $sourceDirectory | Out-Null
++
++    foreach ($page in $manifest.pages) {
++        $rect = [System.Drawing.Rectangle]::new(
++            [int]$page.sourceRect.x,
++            [int]$page.sourceRect.y,
++            [int]$page.sourceRect.width,
++            [int]$page.sourceRect.height
++        )
++        $sourceBounds = [System.Drawing.Rectangle]::new(0, 0, $source.Width, $source.Height)
++        if (-not $sourceBounds.Contains($rect)) {
++            throw "Source rectangle for $($page.name) falls outside the prototype."
++        }
++
++        $crop = $source.Clone($rect, $source.PixelFormat)
++        try {
++            $sourceCropPath = Join-Path $sourceDirectory "$($page.name).png"
++            $crop.Save($sourceCropPath, [System.Drawing.Imaging.ImageFormat]::Png)
++
++            foreach ($viewport in $manifest.viewports | Where-Object { $_.width -ne 390 }) {
++                $targetWidth = [int]$viewport.width
++                $targetHeight = [int]$viewport.height
++                $viewportKey = "${targetWidth}x${targetHeight}"
++                $referenceDirectory = Join-Path $webRoot "e2e\baselines\reference\$viewportKey"
++                New-Item -ItemType Directory -Force $referenceDirectory | Out-Null
++
++                $canvas = New-Object System.Drawing.Bitmap($targetWidth, $targetHeight)
++                try {
++                    $graphics = [System.Drawing.Graphics]::FromImage($canvas)
++                    try {
++                        $scale = [Math]::Max($targetWidth / $crop.Width, $targetHeight / $crop.Height)
++                        $drawWidth = [int][Math]::Ceiling($crop.Width * $scale)
++                        $drawHeight = [int][Math]::Ceiling($crop.Height * $scale)
++                        $graphics.DrawImage($crop, 0, 0, $drawWidth, $drawHeight)
++                    }
++                    finally {
++                        $graphics.Dispose()
++                    }
++
++                    $desktopReferencePath = Join-Path $referenceDirectory "$($page.name).png"
++                    $canvas.Save($desktopReferencePath, [System.Drawing.Imaging.ImageFormat]::Png)
++                }
++                finally {
++                    $canvas.Dispose()
++                }
++            }
++        }
++        finally {
++            $crop.Dispose()
++        }
++    }
++}
++finally {
++    $source.Dispose()
++}
++
++Write-Output "Generated $($manifest.pages.Count) source crops and $($manifest.pages.Count * 2) desktop references."

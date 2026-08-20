@@ -1,0 +1,1590 @@
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/config/DashboardTimeConfig.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/config/DashboardTimeConfig.java"
+new file mode 100644
+index 0000000..8d1b51a
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/config/DashboardTimeConfig.java"
+@@ -0,0 +1,15 @@
++package com.example.erp.config;
++
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++import java.time.Clock;
++import java.time.ZoneId;
++
++@Configuration
++public class DashboardTimeConfig {
++    @Bean
++    Clock dashboardClock() {
++        return Clock.system(ZoneId.of("Asia/Shanghai"));
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/DashboardCacheInvalidationAspect.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/DashboardCacheInvalidationAspect.java"
+index 4510e80..901b054 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/DashboardCacheInvalidationAspect.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/DashboardCacheInvalidationAspect.java"
+@@ -31,6 +31,7 @@ public class DashboardCacheInvalidationAspect {
+     }
+ 
+     private void clearCaches() {
++        // Clearing the whole trend cache removes every strict DashboardRange key after a write.
+         DASHBOARD_CACHES.forEach(name -> {
+             var cache = cacheManager.getCache(name);
+             if (cache != null) cache.clear();
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/controller/DashboardController.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/controller/DashboardController.java"
+index e19cc94..afc9729 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/controller/DashboardController.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/controller/DashboardController.java"
+@@ -5,15 +5,24 @@ import com.example.erp.dashboard.service.DashboardService;
+ import com.example.erp.dashboard.vo.DashboardSummaryVO;
+ import com.example.erp.dashboard.vo.DashboardTodoVO;
+ import com.example.erp.dashboard.vo.DashboardTrendPointVO;
++import com.example.erp.dashboard.vo.DashboardRange;
+ import com.example.erp.dashboard.vo.InventoryAlertVO;
+ import com.example.erp.dashboard.vo.ProductSalesRatioVO;
+ import com.example.erp.dashboard.vo.RecentDocumentVO;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.security.access.prepost.PreAuthorize;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
++import org.springframework.web.bind.annotation.ExceptionHandler;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import org.springframework.web.bind.annotation.RequestParam;
+ import org.springframework.web.bind.annotation.RestController;
++import org.springframework.web.bind.WebDataBinder;
++import org.springframework.web.bind.annotation.InitBinder;
++import org.springframework.web.bind.annotation.ResponseStatus;
++
++import java.beans.PropertyEditorSupport;
+ 
+ import java.util.List;
+ 
+@@ -30,10 +39,26 @@ public class DashboardController {
+     }
+ 
+     @GetMapping("/sales-trend")
+-    public Result<List<DashboardTrendPointVO>> trend(@RequestParam(defaultValue = "6m") String range) {
++    public Result<List<DashboardTrendPointVO>> trend(@RequestParam(defaultValue = "6m") DashboardRange range) {
+         return Result.success(service.salesTrend(range));
+     }
+ 
++    @InitBinder
++    void bindDashboardRange(WebDataBinder binder) {
++        binder.registerCustomEditor(DashboardRange.class, new PropertyEditorSupport() {
++            @Override
++            public void setAsText(String text) {
++                setValue(DashboardRange.fromValue(text));
++            }
++        });
++    }
++
++    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
++    @ResponseStatus(HttpStatus.BAD_REQUEST)
++    Result<Void> invalidDashboardRange() {
++        return Result.error(HttpStatus.BAD_REQUEST.value(), "range 只允许 6m、9m 或 12m");
++    }
++
+     @GetMapping("/product-sales-ratio")
+     public Result<List<ProductSalesRatioVO>> ratio() {
+         return Result.success(service.productSalesRatio());
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/DashboardService.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/DashboardService.java"
+index a091c44..d2b1ca2 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/DashboardService.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/DashboardService.java"
+@@ -1,6 +1,7 @@
+ package com.example.erp.dashboard.service;
+ 
+ import com.example.erp.dashboard.vo.DashboardSummaryVO;
++import com.example.erp.dashboard.vo.DashboardRange;
+ import com.example.erp.dashboard.vo.DashboardTodoVO;
+ import com.example.erp.dashboard.vo.DashboardTrendPointVO;
+ import com.example.erp.dashboard.vo.InventoryAlertVO;
+@@ -11,7 +12,7 @@ import java.util.List;
+ 
+ public interface DashboardService {
+     DashboardSummaryVO summary();
+-    List<DashboardTrendPointVO> salesTrend(String range);
++    List<DashboardTrendPointVO> salesTrend(DashboardRange range);
+     List<ProductSalesRatioVO> productSalesRatio();
+     List<DashboardTodoVO> todoList();
+     List<RecentDocumentVO> recentDocuments();
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/impl/DashboardServiceImpl.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/impl/DashboardServiceImpl.java"
+index 7093626..6ca273f 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/impl/DashboardServiceImpl.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/service/impl/DashboardServiceImpl.java"
+@@ -2,6 +2,7 @@ package com.example.erp.dashboard.service.impl;
+ 
+ import com.example.erp.dashboard.service.DashboardService;
+ import com.example.erp.dashboard.vo.DashboardSummaryVO;
++import com.example.erp.dashboard.vo.DashboardRange;
+ import com.example.erp.dashboard.vo.DashboardTodoVO;
+ import com.example.erp.dashboard.vo.DashboardTrendPointVO;
+ import com.example.erp.dashboard.vo.InventoryAlertVO;
+@@ -10,20 +11,41 @@ import com.example.erp.dashboard.vo.RecentDocumentVO;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.cache.annotation.Cacheable;
+ import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.jdbc.core.RowCallbackHandler;
+ import org.springframework.stereotype.Service;
+ 
+ import java.math.BigDecimal;
+-import java.util.ArrayList;
++import java.math.RoundingMode;
++import java.sql.Timestamp;
++import java.time.Clock;
++import java.time.LocalDate;
++import java.time.YearMonth;
++import java.time.ZoneId;
++import java.util.LinkedHashMap;
+ import java.util.List;
++import java.util.Map;
+ 
+ @Service
+ @RequiredArgsConstructor
+ public class DashboardServiceImpl implements DashboardService {
++    private static final ZoneId DASHBOARD_ZONE = ZoneId.of("Asia/Shanghai");
+     private final JdbcTemplate jdbc;
++    private final Clock clock;
+ 
+     @Override
+     @Cacheable("dashboard-summary")
+     public DashboardSummaryVO summary() {
++        LocalDate currentMonthStart = currentMonth().atDay(1);
++        LocalDate currentMonthEnd = currentMonthStart.plusMonths(1);
++        LocalDate previousMonthStart = currentMonthStart.minusMonths(1);
++
++        BigDecimal salesCurrent = decimalBetween("SELECT COALESCE(SUM(total_amount),0) FROM sales_order WHERE order_date >= ? AND order_date < ?", currentMonthStart, currentMonthEnd);
++        BigDecimal salesPrevious = decimalBetween("SELECT COALESCE(SUM(total_amount),0) FROM sales_order WHERE order_date >= ? AND order_date < ?", previousMonthStart, currentMonthStart);
++        BigDecimal purchaseCurrent = decimalBetween("SELECT COALESCE(SUM(total_amount),0) FROM purchase_order WHERE order_date >= ? AND order_date < ?", currentMonthStart, currentMonthEnd);
++        BigDecimal purchasePrevious = decimalBetween("SELECT COALESCE(SUM(total_amount),0) FROM purchase_order WHERE order_date >= ? AND order_date < ?", previousMonthStart, currentMonthStart);
++        long productionCurrent = countBetween("SELECT COUNT(*) FROM production_order WHERE created_at >= ? AND created_at < ?", currentMonthStart, currentMonthEnd);
++        long productionPrevious = countBetween("SELECT COUNT(*) FROM production_order WHERE created_at >= ? AND created_at < ?", previousMonthStart, currentMonthStart);
++
+         return new DashboardSummaryVO(
+             decimal("SELECT COALESCE(SUM(total_amount),0) FROM sales_order"),
+             decimal("SELECT COALESCE(SUM(total_amount),0) FROM purchase_order"),
+@@ -31,29 +53,38 @@ public class DashboardServiceImpl implements DashboardService {
+             decimal("SELECT COALESCE(SUM(outstanding_amount),0) FROM receivable"),
+             decimal("SELECT COALESCE(SUM(total_amount),0) FROM purchase_order WHERE status NOT IN ('COMPLETED','CANCELLED')"),
+             count("SELECT COUNT(*) FROM production_order"),
+-            BigDecimal.valueOf(12.5), true,
+-            BigDecimal.valueOf(-3.2), true,
+-            BigDecimal.valueOf(8.1), true,
+-            BigDecimal.valueOf(15.3), true,
+-            BigDecimal.valueOf(-2.1), true,
+-            BigDecimal.valueOf(-5.4), true
++            percentageChange(salesCurrent, salesPrevious), true,
++            percentageChange(purchaseCurrent, purchasePrevious), true,
++            null, false,
++            null, false,
++            null, false,
++            percentageChange(BigDecimal.valueOf(productionCurrent), BigDecimal.valueOf(productionPrevious)), true
+         );
+     }
+ 
+     @Override
+-    @Cacheable(value = "dashboard-sales-trend", key = "#range")
+-    public List<DashboardTrendPointVO> salesTrend(String range) {
+-        List<DashboardTrendPointVO> rows = jdbc.query(
+-            "SELECT YEAR(order_date) report_year, MONTH(order_date) report_month, "
+-                + "SUM(total_amount) metric_value FROM sales_order "
+-                + "GROUP BY YEAR(order_date),MONTH(order_date) ORDER BY report_year,report_month",
+-            (resultSet, rowNum) -> new DashboardTrendPointVO(
+-                String.format("%04d-%02d", resultSet.getInt("report_year"), resultSet.getInt("report_month")),
++    @Cacheable(value = "dashboard-sales-trend", key = "#range.value")
++    public List<DashboardTrendPointVO> salesTrend(DashboardRange range) {
++        YearMonth endMonth = currentMonth();
++        YearMonth startMonth = endMonth.minusMonths(range.getMonths() - 1L);
++        LocalDate startInclusive = startMonth.atDay(1);
++        LocalDate endExclusive = endMonth.plusMonths(1).atDay(1);
++        Map<YearMonth, BigDecimal> values = new LinkedHashMap<>();
++        jdbc.query(
++            "SELECT YEAR(order_date) report_year, MONTH(order_date) report_month, SUM(total_amount) metric_value "
++                + "FROM sales_order WHERE order_date >= ? AND order_date < ? "
++                + "GROUP BY YEAR(order_date), MONTH(order_date)",
++            (RowCallbackHandler) resultSet -> values.put(
++                YearMonth.of(resultSet.getInt("report_year"), resultSet.getInt("report_month")),
+                 resultSet.getBigDecimal("metric_value")
+-            )
++            ),
++            startInclusive,
++            endExclusive
+         );
+-        int months = parseMonths(range);
+-        return rows.size() <= months ? rows : new ArrayList<>(rows.subList(rows.size() - months, rows.size()));
++        return java.util.stream.IntStream.range(0, range.getMonths())
++            .mapToObj(startMonth::plusMonths)
++            .map(month -> new DashboardTrendPointVO(month.toString(), values.getOrDefault(month, BigDecimal.ZERO)))
++            .toList();
+     }
+ 
+     @Override
+@@ -117,23 +148,33 @@ public class DashboardServiceImpl implements DashboardService {
+         return jdbc.queryForObject(sql, BigDecimal.class);
+     }
+ 
++    private BigDecimal decimalBetween(String sql, LocalDate startInclusive, LocalDate endExclusive) {
++        return jdbc.queryForObject(sql, BigDecimal.class, startInclusive, endExclusive);
++    }
++
+     private long count(String sql) {
+         Long result = jdbc.queryForObject(sql, Long.class);
+         return result == null ? 0 : result;
+     }
+ 
++    private long countBetween(String sql, LocalDate startInclusive, LocalDate endExclusive) {
++        Long result = jdbc.queryForObject(sql, Long.class,
++            Timestamp.valueOf(startInclusive.atStartOfDay()), Timestamp.valueOf(endExclusive.atStartOfDay()));
++        return result == null ? 0 : result;
++    }
++
+     private DashboardTodoVO todo(String label, long count, String color) {
+         return new DashboardTodoVO(label, count, color);
+     }
+ 
+-    private int parseMonths(String range) {
+-        try {
+-            if (range != null && range.matches("[1-9]\\d*m")) {
+-                return Math.min(24, Integer.parseInt(range.substring(0, range.length() - 1)));
+-            }
+-        } catch (NumberFormatException ignored) {
+-            // Fall back to the default range.
++    private YearMonth currentMonth() {
++        return YearMonth.now(clock.withZone(DASHBOARD_ZONE));
++    }
++
++    private BigDecimal percentageChange(BigDecimal current, BigDecimal previous) {
++        if (previous.signum() == 0) {
++            return current.signum() == 0 ? BigDecimal.ZERO.setScale(1) : BigDecimal.valueOf(100).setScale(1);
+         }
+-        return 6;
++        return current.subtract(previous).multiply(BigDecimal.valueOf(100)).divide(previous, 1, RoundingMode.HALF_UP);
+     }
+ }
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/vo/DashboardRange.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/vo/DashboardRange.java"
+new file mode 100644
+index 0000000..46c7e25
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/main/java/com/example/erp/dashboard/vo/DashboardRange.java"
+@@ -0,0 +1,37 @@
++package com.example.erp.dashboard.vo;
++
++import com.fasterxml.jackson.annotation.JsonCreator;
++import com.fasterxml.jackson.annotation.JsonValue;
++
++import java.util.Arrays;
++
++public enum DashboardRange {
++    SIX_MONTHS("6m", 6),
++    NINE_MONTHS("9m", 9),
++    TWELVE_MONTHS("12m", 12);
++
++    private final String value;
++    private final int months;
++
++    DashboardRange(String value, int months) {
++        this.value = value;
++        this.months = months;
++    }
++
++    @JsonValue
++    public String getValue() {
++        return value;
++    }
++
++    public int getMonths() {
++        return months;
++    }
++
++    @JsonCreator
++    public static DashboardRange fromValue(String value) {
++        return Arrays.stream(values())
++            .filter(range -> range.value.equals(value))
++            .findFirst()
++            .orElseThrow(() -> new IllegalArgumentException("range 只允许 6m、9m 或 12m"));
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/contract/DashboardReportContractIntegrationTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/contract/DashboardReportContractIntegrationTest.java"
+new file mode 100644
+index 0000000..7537b9b
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/contract/DashboardReportContractIntegrationTest.java"
+@@ -0,0 +1,154 @@
++package com.example.erp.contract;
++
++import com.example.erp.dashboard.controller.DashboardController;
++import com.example.erp.dashboard.service.DashboardService;
++import com.example.erp.reports.controller.SalesReportController;
++import com.example.erp.reports.service.SalesReportService;
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.MediaType;
++import org.springframework.test.context.jdbc.Sql;
++import org.springframework.test.web.servlet.MockMvc;
++
++import java.lang.reflect.Method;
++import java.util.Arrays;
++import java.util.List;
++import java.util.Map;
++import java.util.stream.Stream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest
++@AutoConfigureMockMvc
++@Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
++class DashboardReportContractIntegrationTest {
++
++    @Autowired MockMvc mvc;
++    @Autowired ObjectMapper objectMapper;
++
++    @Test
++    void dashboardAndReportPublicSignaturesDoNotExposeRawMaps() {
++        List<Class<?>> responseBoundaries = List.of(
++            DashboardController.class,
++            DashboardService.class,
++            SalesReportController.class,
++            SalesReportService.class
++        );
++
++        Stream<Method> publicMethods = responseBoundaries.stream()
++            .flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
++            .filter(method -> java.lang.reflect.Modifier.isPublic(method.getModifiers()));
++
++        assertThat(publicMethods)
++            .allSatisfy(method -> assertThat(method.getGenericReturnType().getTypeName())
++                .as("%s#%s return type", method.getDeclaringClass().getSimpleName(), method.getName())
++                .doesNotContain("Map"));
++    }
++
++    @Test
++    void dashboardEndpointsExposeStableNamedFieldsAndJsonTypes() throws Exception {
++        String authorization = "Bearer " + token();
++
++        mvc.perform(get("/api/dashboard/summary").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.salesOrderAmount").isNumber())
++            .andExpect(jsonPath("$.data.productionOrderCount").isNumber())
++            .andExpect(jsonPath("$.data.salesMoMAvailable").isBoolean())
++            .andExpect(jsonPath("$.data.productionMoMAvailable").isBoolean())
++            .andExpect(jsonPath("$.data.metadata").doesNotExist());
++
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "6m").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data").isArray())
++            .andExpect(jsonPath("$.data[0].month").isString())
++            .andExpect(jsonPath("$.data[0].value").isNumber());
++
++        mvc.perform(get("/api/dashboard/product-sales-ratio").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].name").isString())
++            .andExpect(jsonPath("$.data[0].value").isNumber());
++
++        mvc.perform(get("/api/dashboard/todo-list").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].label").isString())
++            .andExpect(jsonPath("$.data[0].count").isNumber())
++            .andExpect(jsonPath("$.data[0].color").isString());
++
++        mvc.perform(get("/api/dashboard/recent-documents").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].id").isNumber())
++            .andExpect(jsonPath("$.data[0].orderNo").isString())
++            .andExpect(jsonPath("$.data[0].totalAmount").isNumber())
++            .andExpect(jsonPath("$.data[0].orderDate").isString())
++            .andExpect(jsonPath("$.data[0].metadata").doesNotExist());
++
++        mvc.perform(get("/api/dashboard/inventory-alerts").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].id").isNumber())
++            .andExpect(jsonPath("$.data[0].sku").isString())
++            .andExpect(jsonPath("$.data[0].availableQuantity").isNumber())
++            .andExpect(jsonPath("$.data[0].status").isString());
++    }
++
++    @Test
++    void salesReportEndpointsExposeStableNamedFieldsAndJsonTypes() throws Exception {
++        String authorization = "Bearer " + token();
++
++        mvc.perform(get("/api/reports/sales/summary").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.salesAmount").isNumber())
++            .andExpect(jsonPath("$.data.costAmount").isNumber())
++            .andExpect(jsonPath("$.data.grossProfit").isNumber())
++            .andExpect(jsonPath("$.data.grossMargin").isNumber())
++            .andExpect(jsonPath("$.data.orderCount").isNumber())
++            .andExpect(jsonPath("$.data.averageOrderValue").isNumber())
++            .andExpect(jsonPath("$.data.metadata").doesNotExist());
++
++        mvc.perform(get("/api/reports/sales/trend").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].month").isString())
++            .andExpect(jsonPath("$.data[0].orderCount").isNumber())
++            .andExpect(jsonPath("$.data[0].salesAmount").isNumber())
++            .andExpect(jsonPath("$.data[0].costAmount").isNumber());
++
++        mvc.perform(get("/api/reports/sales/category").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].name").isString())
++            .andExpect(jsonPath("$.data[0].value").isNumber());
++
++        mvc.perform(get("/api/reports/sales/customer-top").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].name").isString())
++            .andExpect(jsonPath("$.data[0].value").isNumber());
++
++        mvc.perform(get("/api/reports/sales/details").param("page", "1").param("pageSize", "10")
++                .header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.total").isNumber())
++            .andExpect(jsonPath("$.data.page").value(1))
++            .andExpect(jsonPath("$.data.pageSize").value(10))
++            .andExpect(jsonPath("$.data.records[0].month").isString())
++            .andExpect(jsonPath("$.data.records[0].salesAmount").isNumber())
++            .andExpect(jsonPath("$.data.records[0].grossMargin").isNumber())
++            .andExpect(jsonPath("$.data.records[0].metadata").doesNotExist());
++    }
++
++    private String token() throws Exception {
++        String payload = objectMapper.writeValueAsString(Map.of("username", "admin", "password", "123456"));
++        String response = mvc.perform(post("/api/auth/login")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(payload))
++            .andExpect(status().isOk())
++            .andReturn().getResponse().getContentAsString();
++        JsonNode json = objectMapper.readTree(response);
++        return json.path("data").path("token").asText();
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java"
+new file mode 100644
+index 0000000..c013908
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java"
+@@ -0,0 +1,173 @@
++package com.example.erp.dashboard;
++
++import com.example.erp.dashboard.vo.DashboardTrendPointVO;
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.context.TestConfiguration;
++import org.springframework.cache.CacheManager;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Import;
++import org.springframework.context.annotation.Primary;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.security.test.context.support.WithMockUser;
++import org.springframework.test.context.jdbc.Sql;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.math.BigDecimal;
++import java.sql.Timestamp;
++import java.time.Clock;
++import java.time.Instant;
++import java.time.LocalDate;
++import java.time.LocalDateTime;
++import java.time.YearMonth;
++import java.time.ZoneId;
++import java.util.List;
++import java.util.stream.IntStream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest
++@AutoConfigureMockMvc
++@Transactional
++@WithMockUser(username = "admin")
++@Import(DashboardMetricsIntegrationTest.FixedClockConfig.class)
++@Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
++class DashboardMetricsIntegrationTest {
++    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
++
++    @Autowired MockMvc mvc;
++    @Autowired JdbcTemplate jdbc;
++    @Autowired ObjectMapper objectMapper;
++    @Autowired CacheManager cacheManager;
++
++    @BeforeEach
++    @AfterEach
++    void clearDashboardCaches() {
++        List.of("dashboard-summary", "dashboard-sales-trend", "dashboard-product-ratio").forEach(name -> {
++            var cache = cacheManager.getCache(name);
++            if (cache != null) cache.clear();
++        });
++    }
++
++    @Test
++    void summaryCalculatesSalesPurchaseAndProductionMoMFromFixedNaturalMonths() throws Exception {
++        clearBusinessDocuments();
++        insertSales("SO-PREV", LocalDate.of(2024, 6, 30), new BigDecimal("100.00"));
++        insertSales("SO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("150.00"));
++        insertPurchase("PO-PREV", LocalDate.of(2024, 6, 30), new BigDecimal("200.00"));
++        insertPurchase("PO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("100.00"));
++        insertProduction("MO-CURRENT", LocalDate.of(2024, 6, 1), LocalDateTime.of(2024, 7, 1, 0, 0));
++
++        JsonNode summary = summary();
++
++        assertThat(summary.path("salesOrderAmount").decimalValue()).isEqualByComparingTo("250.00");
++        assertThat(summary.path("purchaseOrderAmount").decimalValue()).isEqualByComparingTo("300.00");
++        assertThat(summary.path("productionOrderCount").longValue()).isEqualTo(1L);
++        assertThat(summary.path("salesMoM").decimalValue()).isEqualByComparingTo("50.0");
++        assertThat(summary.path("purchaseMoM").decimalValue()).isEqualByComparingTo("-50.0");
++        assertThat(summary.path("productionMoM").decimalValue()).isEqualByComparingTo("100.0");
++        assertThat(summary.path("salesMoMAvailable").booleanValue()).isTrue();
++        assertThat(summary.path("purchaseMoMAvailable").booleanValue()).isTrue();
++        assertThat(summary.path("productionMoMAvailable").booleanValue()).isTrue();
++        assertUnavailable(summary, "inventory");
++        assertUnavailable(summary, "receivable");
++        assertUnavailable(summary, "payable");
++    }
++
++    @Test
++    void summaryUsesZeroForBothEmptyMonthsAndOneHundredWhenOnlyCurrentMonthExists() throws Exception {
++        clearBusinessDocuments();
++        insertPurchase("PO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("100.00"));
++
++        JsonNode summary = summary();
++
++        assertThat(summary.path("salesMoM").decimalValue()).isEqualByComparingTo("0.0");
++        assertThat(summary.path("productionMoM").decimalValue()).isEqualByComparingTo("0.0");
++        assertThat(summary.path("purchaseMoM").decimalValue()).isEqualByComparingTo("100.0");
++        assertThat(summary.path("salesMoMAvailable").booleanValue()).isTrue();
++        assertThat(summary.path("purchaseMoMAvailable").booleanValue()).isTrue();
++        assertThat(summary.path("productionMoMAvailable").booleanValue()).isTrue();
++    }
++
++    @Test
++    void salesTrendOnlyAcceptsEnumeratedRangesAndFillsEveryMissingMonth() throws Exception {
++        clearBusinessDocuments();
++        insertSales("SO-JUNE", LocalDate.of(2024, 6, 1), new BigDecimal("100.00"));
++        insertSales("SO-JULY", LocalDate.of(2024, 7, 1), new BigDecimal("150.00"));
++
++        assertContinuousTrend("6m", 6);
++        assertContinuousTrend("9m", 9);
++        assertContinuousTrend("12m", 12);
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "7m"))
++            .andExpect(status().isBadRequest());
++    }
++
++    private JsonNode summary() throws Exception {
++        String body = mvc.perform(get("/api/dashboard/summary"))
++            .andExpect(status().isOk())
++            .andReturn().getResponse().getContentAsString();
++        return objectMapper.readTree(body).path("data");
++    }
++
++    private void assertContinuousTrend(String range, int expectedSize) throws Exception {
++        String body = mvc.perform(get("/api/dashboard/sales-trend").param("range", range))
++            .andExpect(status().isOk())
++            .andReturn().getResponse().getContentAsString();
++        JsonNode data = objectMapper.readTree(body).path("data");
++        assertThat(data).hasSize(expectedSize);
++        List<YearMonth> months = IntStream.range(0, expectedSize)
++            .mapToObj(index -> YearMonth.of(2024, 7).minusMonths(expectedSize - 1L - index))
++            .toList();
++        for (int index = 0; index < expectedSize; index++) {
++            assertThat(data.get(index).path("month").asText()).isEqualTo(months.get(index).toString());
++        }
++        assertThat(data.get(expectedSize - 2).path("value").decimalValue()).isEqualByComparingTo("100.00");
++        assertThat(data.get(expectedSize - 1).path("value").decimalValue()).isEqualByComparingTo("150.00");
++        assertThat(data.get(0).path("value").decimalValue()).isEqualByComparingTo(BigDecimal.ZERO);
++    }
++
++    private void assertUnavailable(JsonNode summary, String metric) {
++        assertThat(summary.path(metric + "MoM").isNull()).isTrue();
++        assertThat(summary.path(metric + "MoMAvailable").booleanValue()).isFalse();
++    }
++
++    private void clearBusinessDocuments() {
++        jdbc.update("DELETE FROM sales_order_item");
++        jdbc.update("DELETE FROM sales_order");
++        jdbc.update("DELETE FROM purchase_order");
++        jdbc.update("DELETE FROM production_order");
++    }
++
++    private void insertSales(String orderNo, LocalDate orderDate, BigDecimal amount) {
++        jdbc.update("INSERT INTO sales_order(order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
++            orderNo, 1L, amount, orderDate, orderDate.plusDays(1), "PENDING_REVIEW", "", 1L, Timestamp.valueOf(orderDate.atStartOfDay()), Timestamp.valueOf(orderDate.atStartOfDay()));
++    }
++
++    private void insertPurchase(String orderNo, LocalDate orderDate, BigDecimal amount) {
++        jdbc.update("INSERT INTO purchase_order(order_no,supplier_id,total_amount,order_date,expected_arrival_date,status,remark,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
++            orderNo, 1L, amount, orderDate, orderDate.plusDays(1), "PENDING_REVIEW", "", 1L, Timestamp.valueOf(orderDate.atStartOfDay()), Timestamp.valueOf(orderDate.atStartOfDay()));
++    }
++
++    private void insertProduction(String orderNo, LocalDate plannedStartDate, LocalDateTime createdAt) {
++        jdbc.update("INSERT INTO production_order(order_no,product_name,planned_quantity,planned_start_date,planned_end_date,status,remark,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
++            orderNo, "Dashboard test product", 1, plannedStartDate, plannedStartDate.plusDays(1), "PENDING", "", 1L, Timestamp.valueOf(createdAt), Timestamp.valueOf(createdAt));
++    }
++
++    @TestConfiguration(proxyBeanMethods = false)
++    static class FixedClockConfig {
++        @Bean
++        @Primary
++        Clock fixedDashboardClock() {
++            return Clock.fixed(Instant.parse("2024-07-15T00:00:00Z"), SHANGHAI);
++        }
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/e2e/real-adapter.spec.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/e2e/real-adapter.spec.ts"
+index 96860fc..ba2ce9b 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/e2e/real-adapter.spec.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/e2e/real-adapter.spec.ts"
+@@ -77,6 +77,26 @@ test('real API renders all planned routes and draws report charts', async ({ pag
+   expect(issues).toEqual([])
+ })
+ 
++test('real dashboard requests the selected trend range without writing business data', async ({ page }) => {
++  const issues = monitor(page)
++  const dashboardRequests: string[] = []
++  page.on('request', (request) => {
++    if (request.method() === 'GET' && request.url().includes('/api/dashboard/')) dashboardRequests.push(request.url())
++  })
++
++  await login(page)
++  await page.goto('/dashboard')
++  await expect(page.getByText('销售额趋势', { exact: true })).toBeVisible()
++  await expect.poll(() => dashboardRequests.some((url) => url.includes('/api/dashboard/sales-trend') && url.includes('range=6m'))).toBe(true)
++
++  dashboardRequests.length = 0
++  await page.locator('.trend-panel .el-select').click()
++  await page.getByRole('option', { name: '近12个月' }).click()
++  await expect.poll(() => dashboardRequests.some((url) => url.includes('/api/dashboard/sales-trend') && url.includes('range=12m'))).toBe(true)
++  expect(dashboardRequests.every((url) => url.includes('/api/dashboard/sales-trend'))).toBe(true)
++  expect(issues).toEqual([])
++})
++
+ test('real sales workflow persists item pricing and reloads drawer details', async ({ page }) => {
+   const issues = monitor(page)
+   await page.setViewportSize({ width: 1600, height: 900 })
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/src/api/adapter.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/api/adapter.ts"
+index acbb621..b5da674 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/src/api/adapter.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/api/adapter.ts"
+@@ -1,10 +1,49 @@
+ import type { BusinessRecord, PageQuery, PageResult } from '@/types/common'
++import type { DashboardSummary, DashboardTodo, DashboardTrendPoint, InventoryAlert, ProductSalesRatio, RecentDocument } from '@/types/dashboard'
+ import { mockService } from '@/mock/service'
+ import request from '@/utils/request'
+ import axios from 'axios'
+ 
+ const isMock = import.meta.env.VITE_USE_MOCK !== 'false'
+ 
++export type DashboardRange = '6m' | '9m' | '12m'
++
++export interface DashboardData {
++  summary: { key: string; label: string; value: number; change: number | null; available: boolean; icon: string; color: string; count?: boolean }[]
++  months: string[]
++  salesTrend: number[]
++  productRatio: ProductSalesRatio[]
++  todos: DashboardTodo[]
++  recentDocuments: RecentDocument[]
++  inventoryAlerts: InventoryAlert[]
++}
++
++type DashboardStaticData = Omit<DashboardData, 'months' | 'salesTrend'>
++
++let realDashboardStatic: DashboardStaticData | null = null
++
++const dashboardDefinitions = [
++  ['salesOrderAmount', '销售订单金额', 'salesMoM', 'salesMoMAvailable', 'ShoppingCart', '#4c8dff'],
++  ['purchaseOrderAmount', '采购订单金额', 'purchaseMoM', 'purchaseMoMAvailable', 'ShoppingBag', '#21b890'],
++  ['inventoryValue', '库存总价值', 'inventoryMoM', 'inventoryMoMAvailable', 'Box', '#7c5cfc'],
++  ['receivableAmount', '应收账款', 'receivableMoM', 'receivableMoMAvailable', 'Wallet', '#f59e0b'],
++  ['payableAmount', '应付账款', 'payableMoM', 'payableMoMAvailable', 'CreditCard', '#ef5b63'],
++  ['productionOrderCount', '生产订单数', 'productionMoM', 'productionMoMAvailable', 'SetUp', '#6f9dfb'],
++] as const
++
++const toDashboardSummary = (summary: DashboardSummary) => dashboardDefinitions.map(([key, label, changeKey, availableKey, icon, color], index) => ({
++  key,
++  label,
++  value: summary[key],
++  change: summary[changeKey],
++  available: summary[availableKey],
++  icon,
++  color,
++  count: index === dashboardDefinitions.length - 1,
++}))
++
++const loadDashboardTrend = (range: DashboardRange) => request.get<DashboardTrendPoint[], DashboardTrendPoint[]>('/dashboard/sales-trend', { params: { range } })
++
+ const paths: Record<string, string> = {
+   sales: '/sales/orders',
+   purchase: '/purchase/orders',
+@@ -51,19 +90,19 @@ export const apiAdapter = {
+       : module === 'inventory'
+         ? request.post(`/inventory/${action}`, { itemId: id, ...(payload ?? {}) }) as never
+         : request.post(`${getPath(module)}/${id}/${action}`, payload ?? {}) as never,
+-  dashboard: async () => {
+-    if (isMock) return mockService.dashboard()
+-    const [summary, salesTrend, productRatio, todos, recentDocuments, inventoryAlerts] = await Promise.all([
+-      request.get('/dashboard/summary'), request.get('/dashboard/sales-trend', { params: { range: '9m' } }),
+-      request.get('/dashboard/product-sales-ratio'), request.get('/dashboard/todo-list'),
+-      request.get('/dashboard/recent-documents'), request.get('/dashboard/inventory-alerts'),
+-    ]) as unknown as [Record<string, number>, { month: string; value: number }[], { name: string; value: number }[], unknown[], BusinessRecord[], BusinessRecord[]]
+-    const definitions = [
+-      ['salesOrderAmount','销售订单金额','salesMoM','ShoppingCart','#4c8dff'], ['purchaseOrderAmount','采购订单金额','purchaseMoM','ShoppingBag','#21b890'],
+-      ['inventoryValue','库存总价值','inventoryMoM','Box','#7c5cfc'], ['receivableAmount','应收账款','receivableMoM','Wallet','#f59e0b'],
+-      ['payableAmount','应付账款','payableMoM','CreditCard','#ef5b63'], ['productionOrderCount','生产订单数','productionMoM','SetUp','#6f9dfb'],
+-    ]
+-    return { summary: definitions.map(([key,label,change,icon,color], index) => ({ key,label,value:summary[key as string]??0,change:summary[change as string]??0,icon,color,count:index===5 })), months:salesTrend.map(v=>v.month), salesTrend:salesTrend.map(v=>v.value), productRatio, todos, recentDocuments, inventoryAlerts }
++  dashboard: async (range: DashboardRange): Promise<DashboardData> => {
++    if (isMock) return mockService.dashboard(range)
++    if (!realDashboardStatic) {
++      const [summary, salesTrend, productRatio, todos, recentDocuments, inventoryAlerts] = await Promise.all([
++      request.get<DashboardSummary, DashboardSummary>('/dashboard/summary'), loadDashboardTrend(range),
++      request.get<ProductSalesRatio[], ProductSalesRatio[]>('/dashboard/product-sales-ratio'), request.get<DashboardTodo[], DashboardTodo[]>('/dashboard/todo-list'),
++      request.get<RecentDocument[], RecentDocument[]>('/dashboard/recent-documents'), request.get<InventoryAlert[], InventoryAlert[]>('/dashboard/inventory-alerts'),
++      ])
++      realDashboardStatic = { summary: toDashboardSummary(summary), productRatio, todos, recentDocuments, inventoryAlerts }
++      return { ...realDashboardStatic, months: salesTrend.map((point) => point.month), salesTrend: salesTrend.map((point) => point.value) }
++    }
++    const salesTrend = await loadDashboardTrend(range)
++    return { ...realDashboardStatic, months: salesTrend.map((point) => point.month), salesTrend: salesTrend.map((point) => point.value) }
+   },
+   report: async (query: Record<string, unknown>) => {
+     if (isMock) return mockService.report(query)
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/seed.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/seed.ts"
+new file mode 100644
+index 0000000..f5117a3
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/seed.ts"
+@@ -0,0 +1,230 @@
++import type { BusinessRecord } from '@/types/common'
++
++const customers = [
++  '北京科技有限公司',
++  '上海贸易有限公司',
++  '广州电子有限公司',
++  '深圳创新科技有限公司',
++  '杭州软件有限公司',
++  '南京智能装备有限公司',
++  '苏州精密制造有限公司',
++]
++
++const suppliers = [
++  '广州恒源贸易有限公司',
++  '深圳协创物料有限公司',
++  '上海华信贸易有限公司',
++  '北京金象有限公司',
++  '杭州新材料有限公司',
++  '苏州精工科技有限公司',
++  '青岛海联供应链有限公司',
++]
++
++const products = [
++  ['电子元器件A', '电子元器件', '型号A-01', '个'],
++  ['机械零部件B', '机械零件', '型号B-02', '个'],
++  ['办公用品C', '办公用品', '型号C-03', '盒'],
++  ['原材料D', '原材料', '型号D-04', '吨'],
++  ['电子元器件E', '电子元器件', '型号E-05', '个'],
++  ['包装材料F', '包装材料', '型号F-06', '箱'],
++  ['机械零部件G', '机械零件', '型号G-07', '个'],
++]
++
++const contacts = ['张三', '李四', '王五', '赵六', '孙七', '周八', '吴九']
++const roles = [
++  { code: 'SUPER_ADMIN', label: '系统管理员' },
++  { code: 'SALES_MANAGER', label: '销售经理' },
++  { code: 'PURCHASE_MANAGER', label: '采购经理' },
++  { code: 'WAREHOUSE_MANAGER', label: '仓库主管' },
++  { code: 'PRODUCTION_MANAGER', label: '生产主管' },
++  { code: 'FINANCE_MANAGER', label: '财务主管' },
++  { code: 'REPORT_VIEWER', label: '报表查看员' },
++]
++const departments = ['销售部', '采购部', '仓储部', '生产部', '财务部', '管理部']
++const isoDate = (offset: number) => `2024-${String(6 - Math.floor(offset / 26)).padStart(2, '0')}-${String(1 + (offset % 26)).padStart(2, '0')}`
++
++export const createSeedData = (): Record<string, BusinessRecord[]> => {
++  const salesStatuses = ['PENDING_REVIEW', 'APPROVED', 'PENDING_SHIP', 'SHIPPED', 'COMPLETED', 'CANCELLED']
++  const purchaseStatuses = ['PENDING_REVIEW', 'APPROVED', 'PENDING_RECEIVE', 'RECEIVED', 'COMPLETED']
++  const productionStatuses = ['PENDING', 'RELEASED', 'IN_PROGRESS', 'PAUSED', 'COMPLETED', 'CANCELLED']
++  const receivableStatuses = ['UNPAID', 'PARTIAL', 'PAID', 'OVERDUE']
++  const displayNameOccurrences = new Map<string, number>()
++  const users = Array.from({ length: 36 }, (_, i) => {
++    const role = i === 0 ? roles[0] : roles[i % roles.length]
++    const departmentId = (i % departments.length) + 1
++    const departmentName = departments[i % departments.length]
++    const baseName = i === 0 ? '张管理员' : contacts[i % contacts.length]
++    const occurrence = (displayNameOccurrences.get(baseName) ?? 0) + 1
++    displayNameOccurrences.set(baseName, occurrence)
++    return {
++      id: i + 1,
++      username: i === 0 ? 'admin' : ['zhangsan', 'lisi', 'wangwu', 'zhaoliu', 'sunqi', 'zhouba'][i % 6] + (i > 6 ? i : ''),
++      realName: occurrence === 1 ? baseName : `${baseName} ${occurrence}`,
++      roleId: roles.findIndex((item) => item.code === role.code) + 1,
++      roleCode: role.code,
++      roleName: role.label,
++      phone: `138${String(30000000 + i * 3571).slice(-8)}`,
++      departmentId,
++      departmentName,
++      status: i % 12 === 11 ? 'DISABLED' : 'ACTIVE',
++      lastLoginAt: `2024-06-${String(1 + (i % 26)).padStart(2, '0')} 09:30:00`,
++    }
++  })
++  const salespersons = users.filter((user) => user.status === 'ACTIVE').slice(0, 3)
++
++  return {
++    sales: Array.from({ length: 42 }, (_, i) => {
++      const salesperson = salespersons[i % salespersons.length]
++      return {
++        id: i + 1,
++        orderNo: `SO202406${String(i + 1).padStart(4, '0')}`,
++        customerId: (i % customers.length) + 1,
++        customerName: customers[i % customers.length],
++        totalAmount: [23456, 45678, 12345, 67890, 34567, 56789, 78901][i % 7] + i * 18,
++        orderDate: isoDate(i),
++        deliveryDate: isoDate(i + 9),
++        status: salesStatuses[i % salesStatuses.length],
++        itemId: (i % products.length) + 1,
++        productName: products[i % products.length][0],
++        category: products[i % products.length][1],
++        salesperson: salesperson.realName,
++        salespersonId: salesperson.id,
++        quantity: 20 + i,
++        unitPrice: 680 + i * 5,
++        discount: 100,
++        remark: i % 3 === 0 ? '优先安排交付' : '',
++      }
++    }),
++    purchase: Array.from({ length: 37 }, (_, i) => ({
++      id: i + 1,
++      orderNo: `PO202406${String(i + 1).padStart(4, '0')}`,
++      supplierId: (i % suppliers.length) + 1,
++      supplierName: suppliers[i % suppliers.length],
++      totalAmount: [34567, 56789, 23456, 78901, 12345, 45678, 67890][i % 7] + i * 24,
++      orderDate: isoDate(i),
++      expectedArrivalDate: isoDate(i + 10),
++      status: purchaseStatuses[i % purchaseStatuses.length],
++      remark: i % 4 === 0 ? '到货前联系仓库' : '',
++    })),
++    inventory: Array.from({ length: 50 }, (_, i) => {
++      const quantity = [45, 68, 120, 30, 25, 200, 55][i % 7]
++      const availableQuantity = [40, 65, 115, 25, 20, 198, 50][i % 7]
++      const warningThreshold = i % 5 === 0 ? 45 : i % 5 === 1 ? 70 : 20
++      return {
++        id: i + 1,
++        sku: `P${String(i + 1001)}`,
++        productName: products[i % products.length][0],
++        category: products[i % products.length][1],
++        specification: products[i % products.length][2],
++        unit: products[i % products.length][3],
++        unitCost: [680, 1200, 98, 6800, 806.5, 245, 1350][i % products.length],
++        quantity,
++        availableQuantity,
++        warningThreshold,
++        status: availableQuantity <= 0 ? 'OUT_OF_STOCK' : availableQuantity <= warningThreshold ? 'WARNING' : 'NORMAL',
++      }
++    }),
++    production: Array.from({ length: 28 }, (_, i) => ({
++      id: i + 1,
++      orderNo: `MO202406${String(i + 1).padStart(4, '0')}`,
++      productName: `产品${String.fromCharCode(65 + (i % 7))}`,
++      plannedQuantity: [1000, 2000, 1500, 800, 1200, 600, 300][i % 7],
++      plannedStartDate: isoDate(i),
++      plannedEndDate: isoDate(i + 8),
++      status: productionStatuses[i % productionStatuses.length],
++      remark: '',
++    })),
++    receivables: Array.from({ length: 33 }, (_, i) => {
++      const receivableAmount = [23456, 45678, 12345, 67890, 34567, 56789, 78901][i % 7]
++      const status = receivableStatuses[i % receivableStatuses.length]
++      const receivedAmount = status === 'PAID' ? receivableAmount : status === 'PARTIAL' ? Math.round(receivableAmount * 0.55) : 0
++      return {
++        id: i + 1,
++        billNo: `AR202406${String(i + 1).padStart(4, '0')}`,
++        customerId: (i % customers.length) + 1,
++        customerName: customers[i % customers.length],
++        receivableAmount,
++        receivedAmount,
++        outstandingAmount: receivableAmount - receivedAmount,
++        dueDate: isoDate(i + 8),
++        status,
++      }
++    }),
++    customers: Array.from({ length: 42 }, (_, i) => ({
++      id: i + 1,
++      customerCode: `C${String(i + 1).padStart(4, '0')}`,
++      customerName: customers[i % customers.length],
++      customerType: ['制造企业', '贸易企业', '科技企业'][i % 3],
++      contactName: contacts[i % contacts.length],
++      phone: `138${String(10000000 + i * 7919).slice(-8)}`,
++      status: i % 9 === 8 ? 'DISABLED' : 'ACTIVE',
++      address: ['北京市海淀区', '上海市浦东新区', '广州市天河区'][i % 3],
++      remark: '',
++    })),
++    suppliers: Array.from({ length: 35 }, (_, i) => ({
++      id: i + 1,
++      supplierCode: `S${String(i + 1).padStart(4, '0')}`,
++      supplierName: suppliers[i % suppliers.length],
++      supplierType: ['原材料供应商', '设备供应商', '服务供应商'][i % 3],
++      contactName: contacts[(i + 2) % contacts.length],
++      phone: `136${String(20000000 + i * 6151).slice(-8)}`,
++      status: i % 11 === 10 ? 'DISABLED' : 'ACTIVE',
++      address: ['广州市白云区', '深圳市南山区', '苏州市工业园区'][i % 3],
++      remark: '',
++    })),
++    users,
++  }
++}
++
++export const dashboardData = {
++  summary: [
++    { key: 'salesOrderAmount', label: '销售订单金额', value: 1234567, change: 12.5, available: true, icon: 'ShoppingCart', color: '#4c8dff' },
++    { key: 'purchaseOrderAmount', label: '采购订单金额', value: 890123, change: -3.2, available: true, icon: 'ShoppingBag', color: '#21b890' },
++    { key: 'inventoryValue', label: '库存总价值', value: 2345678, change: null, available: false, icon: 'Box', color: '#7c5cfc' },
++    { key: 'receivableAmount', label: '应收账款', value: 456789, change: null, available: false, icon: 'Wallet', color: '#f59e0b' },
++    { key: 'payableAmount', label: '应付账款', value: 321456, change: null, available: false, icon: 'CreditCard', color: '#ef5b63' },
++    { key: 'productionOrderCount', label: '生产订单数', value: 156, change: -5.4, available: true, icon: 'SetUp', color: '#6f9dfb', count: true },
++  ],
++  salesTrend: [480000, 520000, 560000, 730000, 910000, 810000, 780000, 920000, 850000, 860000, 930000, 970000],
++  months: ['2023-10', '2023-11', '2023-12', '2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09'],
++  productRatio: [
++    { name: '电子产品', value: 26 },
++    { name: '机械设备', value: 20.7 },
++    { name: '办公用品', value: 16.4 },
++    { name: '原材料', value: 12.3 },
++    { name: '其他', value: 24.6 },
++  ],
++  todos: [
++    { label: '待审核销售订单', count: 12, color: '#ef4444' },
++    { label: '待审核采购订单', count: 6, color: '#f59e0b' },
++    { label: '库存预警', count: 5, color: '#ef4444' },
++    { label: '待处理生产任务', count: 7, color: '#7c5cfc' },
++    { label: '待收款账款', count: 9, color: '#21b890' },
++  ],
++}
++
++export const reportData = {
++  summary: [
++    { label: '销售总额', value: 1234567, format: 'money' },
++    { label: '销售成本', value: 789123, format: 'money' },
++    { label: '毛利额', value: 445444, format: 'money' },
++    { label: '毛利率', value: 36.11, format: 'percent' },
++  ],
++  months: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'],
++  sales: [128000, 176000, 138000, 169000, 165000, 218000],
++  costs: [82000, 110000, 93000, 106000, 111000, 145000],
++  categories: [
++    { name: '电子产品', value: 26 },
++    { name: '机械设备', value: 20.7 },
++    { name: '办公用品', value: 16.4 },
++    { name: '原材料', value: 12.3 },
++    { name: '其他', value: 24.6 },
++  ],
++  customerTop: customers.slice(0, 6).map((name, index) => ({ name, value: 260000 - index * 28000 })),
++  details: ['2024-06','2024-05','2024-04','2024-03','2024-02','2024-01'].map((month, index) => {
++    const salesAmount = [218000,165000,169000,138000,176000,128000][index]
++    const costAmount = [145000,111000,106000,93000,110000,82000][index]
++    const grossProfit = salesAmount - costAmount
++    return { month, orderCount: [38,31,30,26,33,25][index], salesAmount, costAmount, grossProfit, grossMargin: Number((grossProfit / salesAmount * 100).toFixed(2)) }
++  }),
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/service.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/service.ts"
+new file mode 100644
+index 0000000..7e74f23
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/service.ts"
+@@ -0,0 +1,373 @@
++import type { BusinessRecord, LookupKey, OptionItem, PageQuery, PageResult } from '@/types/common'
++import { allowsState, stateMatrix, type StateMatrixModule, workflowAction } from '@/utils/stateMatrix'
++import { createSeedData, dashboardData, reportData } from './seed'
++
++let database = createSeedData()
++
++export const resetMockData = () => {
++  database = createSeedData()
++}
++
++const clone = <T>(value: T): T => structuredClone(value)
++const wait = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), 120))
++const getRows = (module: string) => {
++  const rows = database[module]
++  if (!rows) throw new Error(`未知业务模块：${module}`)
++  return rows
++}
++
++const includesKeyword = (option: OptionItem, keyword: string) =>
++  !keyword || [option.label, option.code].some((value) => String(value ?? '').toLowerCase().includes(keyword))
++
++const sortOptions = (options: OptionItem[], keyword?: string) => {
++  const term = keyword?.trim().toLowerCase() ?? ''
++  return options
++    .filter((option) => includesKeyword(option, term))
++    .sort((left, right) => {
++      const leftExact = term && [left.label, left.code].some((value) => String(value ?? '').toLowerCase() === term) ? 0 : 1
++      const rightExact = term && [right.label, right.code].some((value) => String(value ?? '').toLowerCase() === term) ? 0 : 1
++      return leftExact - rightExact || left.label.localeCompare(right.label, 'zh-CN')
++    })
++    .slice(0, 100)
++}
++
++const uniqueOptions = (options: OptionItem[]) => [...new Map(options.map((option) => [String(option.value), option])).values()]
++
++const lookupOptions = (key: LookupKey, keyword?: string): OptionItem[] => {
++  if (key === 'customers') return sortOptions(getRows('customers')
++    .filter((row) => row.status === 'ACTIVE')
++    .map((row) => ({ value: row.id, label: String(row.customerName), code: String(row.customerCode), disabled: false })), keyword)
++  if (key === 'suppliers') return sortOptions(getRows('suppliers')
++    .filter((row) => row.status === 'ACTIVE')
++    .map((row) => ({ value: row.id, label: String(row.supplierName), code: String(row.supplierCode), disabled: false })), keyword)
++  if (key === 'products') return sortOptions(getRows('inventory').map((row) => ({
++    value: row.id,
++    label: String(row.productName),
++    code: String(row.sku),
++    unitCost: Number(row.unitCost ?? 0),
++    availableQuantity: Number(row.availableQuantity ?? 0),
++    category: String(row.category ?? ''),
++    disabled: Number(row.availableQuantity ?? 0) <= 0,
++  })), keyword)
++  if (key === 'roles') return sortOptions(uniqueOptions(getRows('users').map((row) => ({
++    value: Number(row.roleId), label: String(row.roleName), code: String(row.roleCode), disabled: false,
++  }))), keyword)
++  if (key === 'departments') return sortOptions(uniqueOptions(getRows('users').map((row) => ({
++    value: Number(row.departmentId), label: String(row.departmentName), disabled: false,
++  }))), keyword)
++  if (key === 'categories') return sortOptions(uniqueOptions(getRows('inventory')
++    .map((row) => String(row.category ?? '').trim())
++    .filter(Boolean)
++    .map((category) => ({ value: category, label: category }))), keyword)
++  return sortOptions(getRows('users')
++    .filter((row) => row.status === 'ACTIVE')
++    .map((row) => ({ value: row.id, label: String(row.realName), code: String(row.username), disabled: false })), keyword)
++}
++
++const lookupLabel = (key: LookupKey, value: unknown) =>
++  lookupOptions(key).find((option) => option.value === value)?.label
++
++const syncReferenceLabels = (module: string, row: BusinessRecord) => {
++  if (module === 'sales') row.customerName = lookupLabel('customers', row.customerId) ?? String(row.customerName ?? '未知客户')
++  if (module === 'purchase') row.supplierName = lookupLabel('suppliers', row.supplierId) ?? String(row.supplierName ?? '未知供应商')
++  if (module === 'users') {
++    row.departmentName = lookupLabel('departments', row.departmentId) ?? String(row.departmentName ?? '')
++    row.roleName = lookupLabel('roles', row.roleId) ?? String(row.roleName ?? '')
++    row.roleCode = lookupOptions('roles').find((option) => option.value === row.roleId)?.code ?? row.roleCode
++  }
++}
++
++const containsKeyword = (row: BusinessRecord, keyword: string) =>
++  Object.values(row).some((value) => String(value ?? '').toLowerCase().includes(keyword.toLowerCase()))
++
++const rowDate = (row: BusinessRecord) =>
++  String(row.orderDate ?? row.plannedStartDate ?? row.dueDate ?? row.createdAt ?? '')
++
++const recalculateStockStatus = (row: BusinessRecord) => {
++  const available = Number(row.availableQuantity)
++  const threshold = Number(row.warningThreshold)
++  row.status = available <= 0 ? 'OUT_OF_STOCK' : available <= threshold ? 'WARNING' : 'NORMAL'
++}
++
++const sequence = (module: string) => String(getRows(module).length + 1).padStart(4, '0')
++
++const stateModule = (module: string): module is StateMatrixModule => module in stateMatrix
++const isActiveStatus = (value: unknown) => value === 'ACTIVE' || value === 'DISABLED'
++const phonePattern = /^(?:1[3-9]\d{9}|0\d{2,3}-?\d{7,8})$/
++const hasPrecision = (value: unknown, precision: number) => {
++  const number = Number(value)
++  return Number.isFinite(number) && Math.abs(number * 10 ** precision - Math.round(number * 10 ** precision)) < 1e-8
++}
++const toCents = (value: unknown) => Math.round(Number(value) * 100)
++const fromCents = (value: number) => value / 100
++const referenceCount = (module: string, id: number) => {
++  if (module === 'customers') return getRows('sales').filter((row) => Number(row.customerId) === id).length + getRows('receivables').filter((row) => Number(row.customerId) === id).length
++  if (module === 'suppliers') return getRows('purchase').filter((row) => Number(row.supplierId) === id).length
++  return 0
++}
++const exposedRecord = (module: string, row: BusinessRecord): BusinessRecord => ['customers', 'suppliers'].includes(module)
++  ? { ...row, businessReferenceCount: referenceCount(module, row.id) }
++  : row
++
++const validateRecord = (module: string, row: BusinessRecord) => {
++  if (['customers', 'suppliers', 'users'].includes(module)) {
++    if (!isActiveStatus(row.status)) throw new Error('状态只允许 ACTIVE 或 DISABLED')
++    if (row.phone !== undefined && !phonePattern.test(String(row.phone))) throw new Error('联系电话格式不正确')
++  }
++  if (module === 'sales') {
++    if (row.orderDate && row.deliveryDate && String(row.deliveryDate) < String(row.orderDate)) throw new Error('交货日期不能早于订单日期')
++    if (!Array.isArray(row.items) || row.items.length === 0) throw new Error('商品明细不能为空')
++    if (row.items.some((item) => {
++      const value = item as Record<string, unknown>
++      return !Number.isInteger(Number(value.quantity)) || Number(value.quantity) < 1 || !hasPrecision(value.unitPrice, 2) || Number(value.unitPrice) < 0.01 || !hasPrecision(value.discount, 2) || Number(value.discount) < 0.01 || Number(value.discount) > 100
++    })) throw new Error('商品明细格式不正确')
++  }
++  if (module === 'purchase') {
++    if (!hasPrecision(row.totalAmount, 2) || Number(row.totalAmount) < 0.01) throw new Error('采购金额必须大于等于 0.01')
++    if (row.orderDate && row.expectedArrivalDate && String(row.expectedArrivalDate) < String(row.orderDate)) throw new Error('预计到货日不能早于采购日期')
++  }
++  if (module === 'production') {
++    if (!Number.isInteger(Number(row.plannedQuantity)) || Number(row.plannedQuantity) < 1) throw new Error('计划数量必须为正整数')
++    if (row.plannedStartDate && row.plannedEndDate && String(row.plannedEndDate) < String(row.plannedStartDate)) throw new Error('计划结束日期不能早于开始日期')
++  }
++}
++
++const assertEditable = (module: string, row: BusinessRecord) => {
++  if (module === 'sales' || module === 'purchase') {
++    if (!allowsState(module, 'editable', row.status)) throw new Error('仅待审核订单可编辑')
++    return
++  }
++  if (module === 'production') {
++    if (!allowsState(module, 'editable', row.status)) throw new Error('当前状态不能编辑')
++    return
++  }
++  if (module === 'inventory' || module === 'receivables') throw new Error('当前模块不支持编辑')
++}
++
++const assertDeletable = (module: string, row: BusinessRecord) => {
++  if (module === 'sales' || module === 'purchase') {
++    if (!allowsState(module, 'deletable', row.status)) throw new Error('仅待审核或已取消订单可删除')
++    return
++  }
++  if (module === 'production') {
++    if (!allowsState(module, 'deletable', row.status)) throw new Error('仅待下达或已取消订单可删除')
++    return
++  }
++  if (module === 'customers' && referenceCount(module, row.id) > 0) throw new Error('客户已被业务单据引用，不能删除')
++  if (module === 'suppliers' && referenceCount(module, row.id) > 0) throw new Error('供应商已被业务单据引用，不能删除')
++  if (module === 'users' && row.username === 'admin') throw new Error('不能删除默认管理员')
++  if (module === 'inventory' || module === 'receivables') throw new Error('当前模块不支持删除')
++}
++
++const commitRow = (module: string, id: number, value: BusinessRecord) => {
++  const rows = getRows(module)
++  const index = rows.findIndex((row) => row.id === id)
++  if (index < 0) throw new Error('记录不存在或已被删除')
++  const { businessReferenceCount: _businessReferenceCount, ...row } = value
++  const next = { ...row, id } as BusinessRecord
++  syncReferenceLabels(module, next)
++  if (module === 'sales' && Array.isArray(next.items)) next.totalAmount = (next.items as Record<string, number>[]).reduce((sum, item) => sum + item.quantity * item.unitPrice * item.discount / 100, 0)
++  if (module === 'inventory') recalculateStockStatus(next)
++  rows[index] = next
++  return next
++}
++
++const createDefaults: Record<string, () => Record<string, unknown>> = {
++  sales: () => ({ orderNo: `SO202406${sequence('sales')}`, status: 'PENDING_REVIEW' }),
++  purchase: () => ({ orderNo: `PO202406${sequence('purchase')}`, status: 'PENDING_REVIEW' }),
++  production: () => ({ orderNo: `MO202406${sequence('production')}`, status: 'PENDING' }),
++  customers: () => ({ customerCode: `C${sequence('customers')}`, status: 'ACTIVE' }),
++  suppliers: () => ({ supplierCode: `S${sequence('suppliers')}`, status: 'ACTIVE' }),
++  users: () => ({ status: 'ACTIVE' }),
++}
++
++export const mockService = {
++  async lookup(key: LookupKey, keyword?: string): Promise<OptionItem[]> {
++    return wait(lookupOptions(key, keyword))
++  },
++
++  async list(module: string, query: PageQuery): Promise<PageResult<BusinessRecord>> {
++    let rows = [...getRows(module)]
++    const excluded = new Set(['page', 'pageSize', 'keyword', 'status', 'startDate', 'endDate'])
++    if (query.keyword) rows = rows.filter((row) => containsKeyword(row, String(query.keyword)))
++    if (query.status) rows = rows.filter((row) => row.status === query.status)
++    if (query.startDate) rows = rows.filter((row) => rowDate(row) >= String(query.startDate))
++    if (query.endDate) rows = rows.filter((row) => rowDate(row) <= String(query.endDate))
++    Object.entries(query).forEach(([key, value]) => {
++      if (excluded.has(key) || value === '' || value == null) return
++      rows = rows.filter((row) => String(row[key] ?? '').toLowerCase().includes(String(value).toLowerCase()))
++    })
++    const page = Math.max(1, Number(query.page) || 1)
++    const pageSize = Math.max(1, Number(query.pageSize) || 10)
++    const start = (page - 1) * pageSize
++    return wait({ total: rows.length, page, pageSize, records: rows.slice(start, start + pageSize).map((row) => exposedRecord(module, row)) })
++  },
++
++  async get(module: string, id: number) {
++    const row = getRows(module).find((item) => item.id === id)
++    if (!row) throw new Error('记录不存在或已被删除')
++    return wait(exposedRecord(module, row))
++  },
++
++  async create(module: string, payload: Record<string, unknown>) {
++    const rows = getRows(module)
++    const id = Math.max(0, ...rows.map((row) => row.id)) + 1
++    const row = { id, ...(createDefaults[module]?.() ?? {}), ...clone(payload) } as BusinessRecord
++    validateRecord(module, row)
++    syncReferenceLabels(module, row)
++    if (module === 'sales' && Array.isArray(row.items)) row.totalAmount = (row.items as Record<string, number>[]).reduce((sum, item) => sum + item.quantity * item.unitPrice * item.discount / 100, 0)
++    if (module === 'inventory') recalculateStockStatus(row)
++    rows.unshift(row)
++    return wait(row)
++  },
++
++  async update(module: string, id: number, payload: Record<string, unknown>) {
++    const rows = getRows(module)
++    const index = rows.findIndex((row) => row.id === id)
++    if (index < 0) throw new Error('记录不存在或已被删除')
++    assertEditable(module, rows[index])
++    if (stateModule(module) && Object.prototype.hasOwnProperty.call(payload, 'status') && payload.status !== rows[index].status) throw new Error('状态只能通过业务操作修改')
++    const next = { ...rows[index], ...clone(payload), id } as BusinessRecord
++    if (stateModule(module)) next.status = rows[index].status
++    validateRecord(module, next)
++    return wait(commitRow(module, id, next))
++  },
++
++  async remove(module: string, id: number) {
++    const rows = getRows(module)
++    const index = rows.findIndex((row) => row.id === id)
++    if (index < 0) throw new Error('记录不存在或已被删除')
++    assertDeletable(module, rows[index])
++    rows.splice(index, 1)
++    await wait(null)
++  },
++
++  async action(module: string, id: number, action: string, payload: Record<string, unknown> = {}) {
++    const row = await this.get(module, id)
++    if (stateModule(module)) {
++      const transition = workflowAction(module, action, row.status)
++      if (!transition) {
++        const expected = stateMatrix[module].actions.find((candidate) => candidate.key === action)
++        throw new Error(expected?.error ?? '未知业务操作')
++      }
++      row.status = transition.to
++    } else if (module === 'inventory') {
++      const quantity = Number(payload.quantity)
++      if (!Number.isInteger(quantity) || quantity <= 0) throw new Error('数量必须为正整数')
++      if (action === 'stock-in') {
++        row.quantity = Number(row.quantity) + quantity
++        row.availableQuantity = Number(row.availableQuantity) + quantity
++      } else if (action === 'stock-out') {
++        if (quantity > Number(row.availableQuantity)) throw new Error('出库数量不能超过可用库存')
++        row.quantity = Number(row.quantity) - quantity
++        row.availableQuantity = Number(row.availableQuantity) - quantity
++      } else throw new Error('未知库存操作')
++      recalculateStockStatus(row)
++    } else if (module === 'receivables' && action === 'receive') {
++      const amount = Number(payload.amount)
++      if (!hasPrecision(amount, 2) || amount < 0.01) throw new Error('收款金额必须大于等于 0.01')
++      const amountCents = toCents(amount)
++      const outstandingCents = toCents(row.outstandingAmount)
++      if (amountCents > outstandingCents) throw new Error('收款金额不能超过未收金额')
++      const receivedCents = toCents(row.receivedAmount) + amountCents
++      const nextOutstandingCents = toCents(row.receivableAmount) - receivedCents
++      row.receivedAmount = fromCents(receivedCents)
++      row.outstandingAmount = fromCents(nextOutstandingCents)
++      row.status = nextOutstandingCents === 0 ? 'PAID' : 'PARTIAL'
++    } else if (['customers', 'suppliers', 'users'].includes(module)) {
++      if (action === 'enable') row.status = 'ACTIVE'
++      else if (action === 'disable' && module === 'users' && row.username === 'admin') throw new Error('不能停用默认管理员')
++      else if (action === 'disable') row.status = 'DISABLED'
++      else if (action === 'reset-password' && module === 'users') row.passwordResetAt = new Date().toISOString()
++      else throw new Error('未知状态操作')
++    } else throw new Error('未知业务操作')
++    return wait(commitRow(module, id, row))
++  },
++
++  async dashboard(range: '6m' | '9m' | '12m') {
++    const [sales, alerts] = await Promise.all([
++      this.list('sales', { page: 1, pageSize: 5 }),
++      this.list('inventory', { page: 1, pageSize: 5, status: 'WARNING' }),
++    ])
++    const months = Number.parseInt(range, 10)
++    return wait({
++      ...dashboardData,
++      months: dashboardData.months.slice(-months),
++      salesTrend: dashboardData.salesTrend.slice(-months),
++      recentDocuments: sales.records.map((record) => ({
++        id: Number(record.id),
++        orderNo: String(record.orderNo),
++        customerName: String(record.customerName),
++        totalAmount: Number(record.totalAmount),
++        orderDate: String(record.orderDate),
++        deliveryDate: String(record.deliveryDate),
++        status: String(record.status),
++      })),
++      inventoryAlerts: alerts.records.map((record) => ({
++        id: Number(record.id),
++        sku: String(record.sku),
++        productName: String(record.productName),
++        availableQuantity: Number(record.availableQuantity),
++        status: String(record.status),
++      })),
++    })
++  },
++
++  async report(query: Record<string, unknown> = {}) {
++    const hasFilter = Object.values(query).some((value) => Array.isArray(value) ? value.length > 0 : value !== '' && value != null)
++    if (!hasFilter) return wait(reportData)
++
++    const dateRange = Array.isArray(query.dateRange) ? query.dateRange.map(String) : []
++    const [startDate, endDate] = dateRange
++    const rows = getRows('sales').filter((row) => {
++      if (startDate && String(row.orderDate) < startDate) return false
++      if (endDate && String(row.orderDate) > endDate) return false
++      if (query.customerId != null && Number(row.customerId) !== Number(query.customerId)) return false
++      if (query.customer && !String(row.customerName).includes(String(query.customer))) return false
++      if (query.category && row.category !== query.category) return false
++      if (query.salespersonId != null && Number(row.salespersonId) !== Number(query.salespersonId)) return false
++      if (query.salesperson && row.salesperson !== query.salesperson) return false
++      return true
++    })
++    const grouped = new Map<string, BusinessRecord[]>()
++    rows.forEach((row) => {
++      const month = String(row.orderDate).slice(0, 7)
++      grouped.set(month, [...(grouped.get(month) ?? []), row])
++    })
++    const details = [...grouped.entries()].sort(([left], [right]) => right.localeCompare(left)).map(([month, records]) => {
++      const salesAmount = records.reduce((sum, row) => sum + Number(row.totalAmount), 0)
++      const costAmount = Math.round(salesAmount * 0.64 * 100) / 100
++      const grossProfit = salesAmount - costAmount
++      return { month, orderCount: records.length, salesAmount, costAmount, grossProfit, grossMargin: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0 }
++    })
++    const chronological = [...details].reverse()
++    const aggregate = (key: 'category' | 'customerName') => [...rows.reduce((result, row) => {
++      const name = String(row[key])
++      result.set(name, (result.get(name) ?? 0) + Number(row.totalAmount))
++      return result
++    }, new Map<string, number>()).entries()].map(([name, value]) => ({ name, value })).sort((left, right) => right.value - left.value)
++    const salesAmount = details.reduce((sum, row) => sum + row.salesAmount, 0)
++    const costAmount = details.reduce((sum, row) => sum + row.costAmount, 0)
++    const grossProfit = salesAmount - costAmount
++    return wait({
++      summary: [
++        { label: '销售总额', value: salesAmount, format: 'money' },
++        { label: '销售成本', value: costAmount, format: 'money' },
++        { label: '毛利额', value: grossProfit, format: 'money' },
++        { label: '毛利率', value: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0, format: 'percent' },
++      ],
++      months: chronological.map((row) => row.month), sales: chronological.map((row) => row.salesAmount), costs: chronological.map((row) => row.costAmount),
++      categories: aggregate('category'), customerTop: aggregate('customerName').slice(0, 10), details,
++    })
++  },
++
++  async receivableStatistics() {
++    const rows = getRows('receivables')
++    return wait({
++      total: rows.reduce((sum, row) => sum + Number(row.receivableAmount), 0),
++      monthAdded: rows.slice(0, 8).reduce((sum, row) => sum + Number(row.receivableAmount), 0),
++      received: rows.reduce((sum, row) => sum + Number(row.receivedAmount), 0),
++      overdue: rows.filter((row) => row.status === 'OVERDUE').reduce((sum, row) => sum + Number(row.outstandingAmount), 0),
++    })
++  },
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/types/dashboard.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/types/dashboard.ts"
+new file mode 100644
+index 0000000..baf611d
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/types/dashboard.ts"
+@@ -0,0 +1,54 @@
++export interface DashboardSummary {
++  salesOrderAmount: number
++  purchaseOrderAmount: number
++  inventoryValue: number
++  receivableAmount: number
++  payableAmount: number
++  productionOrderCount: number
++  salesMoM: number | null
++  salesMoMAvailable: boolean
++  purchaseMoM: number | null
++  purchaseMoMAvailable: boolean
++  inventoryMoM: number | null
++  inventoryMoMAvailable: boolean
++  receivableMoM: number | null
++  receivableMoMAvailable: boolean
++  payableMoM: number | null
++  payableMoMAvailable: boolean
++  productionMoM: number | null
++  productionMoMAvailable: boolean
++}
++
++export interface DashboardTrendPoint {
++  month: string
++  value: number
++}
++
++export interface ProductSalesRatio {
++  name: string
++  value: number
++}
++
++export interface DashboardTodo {
++  label: string
++  count: number
++  color: string
++}
++
++export interface RecentDocument {
++  id: number
++  orderNo: string
++  customerName: string
++  totalAmount: number
++  orderDate: string
++  deliveryDate: string
++  status: string
++}
++
++export interface InventoryAlert {
++  id: number
++  sku: string
++  productName: string
++  availableQuantity: number
++  status: string
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/src/views/dashboard/index.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/views/dashboard/index.vue"
+index e335116..634fe9c 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-7/erp-web/src/views/dashboard/index.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/views/dashboard/index.vue"
+@@ -2,25 +2,17 @@
+ import { computed, onMounted, ref } from 'vue'
+ import * as Icons from '@element-plus/icons-vue'
+ import type { EChartsOption } from 'echarts'
+-import { apiAdapter } from '@/api/adapter'
++import { apiAdapter, type DashboardData, type DashboardRange } from '@/api/adapter'
+ import { formatMoney } from '@/utils/format'
+ import EChart from '@/components/charts/EChart.vue'
+ import StatusTag from '@/components/common/StatusTag.vue'
+ 
+-interface DashboardData {
+-  summary: { key: string; label: string; value: number; change: number; icon: string; color: string; count?: boolean }[]
+-  salesTrend: number[]
+-  months: string[]
+-  productRatio: { name: string; value: number }[]
+-  todos: { label: string; count: number; color: string }[]
+-  recentDocuments: Record<string, unknown>[]
+-  inventoryAlerts: Record<string, unknown>[]
+-}
+-
+ const loading = ref(true)
+ const error = ref('')
+ const data = ref<DashboardData | null>(null)
++const range = ref<DashboardRange>('6m')
+ const iconFor = (name: string) => Icons[name as keyof typeof Icons]
++const salesOrderAmount = computed(() => data.value?.summary.find((item) => item.key === 'salesOrderAmount')?.value ?? 0)
+ 
+ const trendOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'axis' },
+@@ -40,10 +32,14 @@ const ratioOption = computed<EChartsOption>(() => ({
+ const load = async () => {
+   loading.value = true
+   error.value = ''
+-  try { data.value = await apiAdapter.dashboard() as DashboardData }
++  try { data.value = await apiAdapter.dashboard(range.value) }
+   catch (exception) { error.value = exception instanceof Error ? exception.message : '加载失败' }
+   finally { loading.value = false }
+ }
++const changeRange = (value: DashboardRange) => {
++  range.value = value
++  load()
++}
+ onMounted(load)
+ </script>
+ 
+@@ -68,18 +64,19 @@ onMounted(load)
+           <div>
+             <span>{{ item.label }}</span>
+             <strong>{{ item.count ? item.value : formatMoney(item.value) }}</strong>
+-            <small>较上月 <b :class="item.change >= 0 ? 'up' : 'down'">{{ item.change >= 0 ? '↑' : '↓' }} {{ Math.abs(item.change) }}%</b></small>
++            <small v-if="item.available">较上月 <b :class="item.change! >= 0 ? 'up' : 'down'">{{ item.change! >= 0 ? '↑' : '↓' }} {{ Math.abs(item.change!) }}%</b></small>
++            <small v-else>暂无环比</small>
+           </div>
+         </article>
+       </div>
+       <div class="chart-grid">
+         <article class="panel trend-panel erp-card">
+-          <header><strong>销售额趋势</strong><el-select model-value="9m" size="small" style="width: 92px"><el-option label="近9个月" value="9m" /></el-select></header>
+-          <EChart :option="trendOption" label="近9个月销售额趋势折线图" />
++          <header><strong>销售额趋势</strong><el-select :model-value="range" size="small" style="width: 92px" @update:model-value="changeRange"><el-option label="近6个月" value="6m" /><el-option label="近9个月" value="9m" /><el-option label="近12个月" value="12m" /></el-select></header>
++          <EChart :option="trendOption" :label="`${range}销售额趋势折线图`" />
+         </article>
+         <article class="panel ratio-panel erp-card">
+           <header><strong>销售额占比 <small>（按产品类别）</small></strong></header>
+-          <div class="ratio-wrap"><EChart :option="ratioOption" label="各产品类别销售额占比环形图" /><div class="ratio-total"><b>¥1,234,567</b><span>总销售额</span></div></div>
++          <div class="ratio-wrap"><EChart :option="ratioOption" label="各产品类别销售额占比环形图" /><div class="ratio-total"><b>{{ formatMoney(salesOrderAmount) }}</b><span>总销售额</span></div></div>
+         </article>
+         <article class="panel todo-panel erp-card">
+           <header><strong>待办事项</strong><RouterLink class="panel-more" to="/sales/orders">更多</RouterLink></header>
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/tests/dashboard.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/tests/dashboard.test.ts"
+new file mode 100644
+index 0000000..447661c
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/tests/dashboard.test.ts"
+@@ -0,0 +1,72 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { flushPromises, mount } from '@vue/test-utils'
++import ElementPlus from 'element-plus'
++import Dashboard from '@/views/dashboard/index.vue'
++import { apiAdapter } from '@/api/adapter'
++import { mockService, resetMockData } from '@/mock/service'
++
++const dashboardData = {
++  summary: [
++    { key: 'salesOrderAmount', label: '销售订单金额', value: 12345, change: 12.5, available: true, icon: 'ShoppingCart', color: '#4c8dff' },
++    { key: 'inventoryValue', label: '库存总价值', value: 23456, change: null, available: false, icon: 'Box', color: '#7c5cfc' },
++  ],
++  months: ['2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07'],
++  salesTrend: [0, 0, 0, 0, 100, 150],
++  productRatio: [{ name: '电子产品', value: 100 }],
++  todos: [],
++  recentDocuments: [],
++  inventoryAlerts: [],
++}
++
++const mountDashboard = () => mount(Dashboard, {
++  global: { plugins: [ElementPlus], stubs: { EChart: true, RouterLink: true } },
++})
++
++describe('dashboard', () => {
++  afterEach(() => vi.restoreAllMocks())
++
++  it('keeps Mock trend lengths aligned with every allowed dashboard range', async () => {
++    resetMockData()
++    const [sixMonths, nineMonths, twelveMonths] = await Promise.all([
++      mockService.dashboard('6m'),
++      mockService.dashboard('9m'),
++      mockService.dashboard('12m'),
++    ])
++
++    expect(sixMonths.months).toHaveLength(6)
++    expect(nineMonths.months).toHaveLength(9)
++    expect(twelveMonths.months).toHaveLength(12)
++    expect(sixMonths.salesTrend).toHaveLength(6)
++    expect(nineMonths.salesTrend).toHaveLength(9)
++    expect(twelveMonths.salesTrend).toHaveLength(12)
++  })
++
++  it('defaults to 6m, displays unavailable changes, sends selected range, and formats the summary sales total in the chart center', async () => {
++    const dashboard = vi.spyOn(apiAdapter, 'dashboard').mockResolvedValue(dashboardData)
++    const wrapper = mountDashboard()
++    await flushPromises()
++
++    expect(dashboard).toHaveBeenCalledWith('6m')
++    expect(wrapper.text()).toContain('暂无环比')
++    expect(wrapper.find('.ratio-total').text()).toContain('12,345.00')
++    expect(wrapper.find('.ratio-total').text()).not.toContain('1,234,567')
++
++    wrapper.findComponent({ name: 'ElSelect' }).vm.$emit('update:modelValue', '12m')
++    await flushPromises()
++    expect(dashboard).toHaveBeenLastCalledWith('12m')
++    wrapper.unmount()
++  })
++
++  it('keeps a visible loading state before data resolves and shows a retryable error when loading fails', async () => {
++    let rejectDashboard: (error: Error) => void = () => undefined
++    vi.spyOn(apiAdapter, 'dashboard').mockReturnValue(new Promise((_, reject) => { rejectDashboard = reject }))
++    const wrapper = mountDashboard()
++
++    expect(wrapper.find('[aria-label="工作台加载中"]').exists()).toBe(true)
++    rejectDashboard(new Error('dashboard unavailable'))
++    await flushPromises()
++    expect(wrapper.text()).toContain('dashboard unavailable')
++    expect(wrapper.text()).toContain('重新加载')
++    wrapper.unmount()
++  })
++})

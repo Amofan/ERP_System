@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import type { EChartsOption } from 'echarts'
+import { Download, Refresh, Search } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { apiAdapter } from '@/api/adapter'
+import { downloadBlob, downloadCsv, formatMoney } from '@/utils/format'
+import EChart from '@/components/charts/EChart.vue'
+
+interface Report {
+  summary: { label: string; value: number; format: string }[]
+  months: string[]
+  sales: number[]
+  costs: number[]
+  categories: { name: string; value: number }[]
+  customerTop: { name: string; value: number }[]
+  details: { month:string; orderCount:number; salesAmount:number; costAmount:number; grossProfit:number; grossMargin:number }[]
+}
+const query = reactive({ dateRange: [] as string[], customer: '', category: '', salesperson: '' })
+const loading = ref(true)
+const exporting = ref(false)
+const error = ref('')
+const data = ref<Report | null>(null)
+const load = async () => {
+  loading.value = true
+  error.value = ''
+  try { data.value = await apiAdapter.report(query) as Report }
+  catch (exception) {
+    data.value = null
+    error.value = exception instanceof Error ? exception.message : '报表加载失败'
+  } finally { loading.value = false }
+}
+const reset = () => { query.dateRange = []; query.customer = ''; query.category = ''; query.salesperson = ''; load() }
+const exportReport = async () => {
+  if (apiAdapter.isMock) return downloadCsv('销售报表', data.value?.details ?? [])
+  exporting.value = true
+  try {
+    const blob = await apiAdapter.export('reports', query)
+    if (blob) downloadBlob('销售报表.xlsx', blob)
+  } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败') }
+  finally { exporting.value = false }
+}
+const compactAxisAmount = (value: string | number) => {
+  const amount = Number(value)
+  return Math.abs(amount) >= 10000 ? `${Number((amount / 10000).toFixed(1))}万` : String(value)
+}
+const trendOption = computed<EChartsOption>(() => ({
+  tooltip: { trigger: 'axis' }, legend: { data: ['销售额', '成本'], top: 0, right: 8, textStyle: { fontSize: 10 } },
+  grid: { top: 40, left: 12, right: 12, bottom: 8, containLabel: true },
+  xAxis: { type: 'category', data: data.value?.months, axisLabel: { fontSize: 10 } },
+  yAxis: { type: 'value', axisLabel: { formatter: compactAxisAmount }, splitLine: { lineStyle: { color: '#eef1f5' } } },
+  series: [
+    { name: '销售额', type: 'bar', data: data.value?.sales, itemStyle: { color: '#1677ff', borderRadius: [3, 3, 0, 0] } },
+    { name: '成本', type: 'line', data: data.value?.costs, smooth: true, itemStyle: { color: '#f59e0b' } },
+  ],
+}))
+const ratioOption = computed<EChartsOption>(() => ({
+  tooltip: { trigger: 'item' }, legend: { orient: 'vertical', right: 5, top: 'center', textStyle: { fontSize: 10 } },
+  color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
+  series: [{ type: 'pie', radius: ['42%', '66%'], center: ['35%', '50%'], label: { show: false }, data: data.value?.categories }],
+}))
+const categoryOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:10,right:10,bottom:8,containLabel:true}, xAxis:{type:'category',data:data.value?.categories.map(item=>item.name),axisLabel:{fontSize:10,interval:0}}, yAxis:{type:'value',splitLine:{lineStyle:{color:'#eef1f5'}}}, series:[{type:'bar',data:data.value?.categories.map(item=>item.value),itemStyle:{color:'#21b890',borderRadius:[3,3,0,0]}}] }))
+const customerOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:12,right:14,bottom:8,containLabel:true}, xAxis:{type:'value',axisLabel:{formatter:compactAxisAmount},splitLine:{lineStyle:{color:'#eef1f5'}}}, yAxis:{type:'category',inverse:true,data:data.value?.customerTop.map(item=>item.name),axisLabel:{fontSize:9,width:90,overflow:'truncate'}}, series:[{type:'bar',data:data.value?.customerTop.map(item=>item.value),itemStyle:{color:'#7c5cfc',borderRadius:[0,3,3,0]}}] }))
+onMounted(load)
+</script>
+
+<template>
+  <section v-loading="loading" class="report-page erp-card">
+    <div class="filters">
+      <el-date-picker v-model="query.dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
+      <el-input v-model="query.customer" placeholder="客户名称" clearable />
+      <el-select v-model="query.category" aria-label="产品分类" placeholder="产品分类" clearable><el-option v-for="category in ['电子产品','机械设备','办公用品','原材料']" :key="category" :label="category" :value="category" /></el-select>
+      <el-select v-model="query.salesperson" aria-label="销售人员" placeholder="销售人员" clearable><el-option label="张管理员" value="张管理员" /></el-select>
+      <el-button type="primary" :icon="Search" :loading="loading" @click="load">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" @click="exportReport">导出</el-button>
+    </div>
+    <el-alert v-if="error" class="report-error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+    <template v-if="data">
+      <div class="report-kpis"><div v-for="item in data.summary" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatMoney(item.value) : `${item.value}%` }}</strong></div></div>
+      <div class="report-charts"><article><h2>月度销售趋势</h2><EChart :option="trendOption" label="月度销售额与成本趋势组合图" /></article><article><h2>产品销售占比</h2><EChart :option="ratioOption" label="各产品类别销售占比环形图" /></article><article><h2>产品分类销售</h2><EChart :option="categoryOption" label="各产品类别销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户销售额排名横向柱状图" /></article></div>
+      <div class="report-table"><h2>销售明细</h2><el-table :data="data.details"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="销售订单数"/><el-table-column label="销售金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="成本金额"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table></div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.report-page { width: 100%; min-width: 0; min-height: calc(100vh - 104px); overflow: hidden; } .filters { display: flex; gap: 10px; align-items: center; padding: 18px; border-bottom: 1px solid var(--erp-border); } .filters .el-input, .filters .el-select { width: 150px; }
+.report-error { margin: 16px; width: auto; }
+.report-kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--erp-border); } .report-kpis div { height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; border-right: 1px solid var(--erp-border); } .report-kpis span { color: var(--erp-secondary); font-size: 13px; } .report-kpis strong { font-size: 25px; }
+.report-charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px; background: #f8fafc; } .report-charts article { min-width: 0; height: 340px; padding: 0 16px 16px; overflow: hidden; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .report-charts h2,.report-table h2 { height: 50px; margin: 0; display: flex; align-items:center; font-size:14px; } .report-charts :deep(.echart-root) { height: 270px; } .report-table { min-width: 0; margin:0 16px 16px; padding:0 16px 16px; overflow-x: auto; background:#fff; border:1px solid var(--erp-border); border-radius:8px; } .report-table :deep(.el-table) { min-width: 760px; } .report-table :deep(.cell) { white-space: nowrap; }
+@media (max-width: 900px) { .filters { flex-wrap: wrap; } .filters > * { width: calc(50% - 5px) !important; margin: 0; } .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-kpis div { min-width: 0; height: 88px; padding: 0 12px; overflow: visible; } .report-kpis strong { font-size: 21px; white-space: nowrap; } .report-charts { grid-template-columns: minmax(0, 1fr); padding: 10px; } .report-charts article { height: 300px; } .report-charts :deep(.echart-root) { height: 240px; } .report-table { margin: 0 10px 10px; padding: 0 10px 10px; } }
+</style>

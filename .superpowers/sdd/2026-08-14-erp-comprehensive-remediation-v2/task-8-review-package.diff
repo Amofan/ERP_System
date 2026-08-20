@@ -1,0 +1,766 @@
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/src/mock/seed.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/src/mock/seed.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/tests/mock-service.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/tests/mock-service.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-8/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java"
+index 26d2bc3..213fdff 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/export/ExcelExportService.java"
+@@ -74,19 +74,18 @@ public class ExcelExportService {
+         query.setPage(1);
+         query.setPageSize(100);
+         List<Map<String, Object>> result = new java.util.ArrayList<>();
+-        long total;
+-        do {
++        while (true) {
+             PageResult<SalesReportDetailVO> page = salesReportService.details(query);
+-            total = page.total();
+             for (SalesReportDetailVO record : page.records()) {
+                 result.add(objectMapper.convertValue(
+                     record,
+                     new TypeReference<java.util.LinkedHashMap<String, Object>>() {}
+                 ));
+             }
++            if (result.size() >= page.total()) return result;
++            if (page.records().isEmpty()) throw new IllegalStateException("销售报表导出分页数据不完整");
+             query.setPage(query.getPage() + 1);
+-        } while (result.size() < total);
+-        return result;
++        }
+     }
+ 
+     private List<Map<String,Object>> moduleRecords(String module, PageQuery source) {
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java"
+index 346f7a2..bb0482d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/reports/controller/SalesReportController.java"
+@@ -3,6 +3,7 @@ package com.example.erp.reports.controller;
+ import com.example.erp.common.PageQuery;
+ import com.example.erp.common.PageResult;
+ import com.example.erp.common.Result;
++import com.example.erp.export.ExcelExportService;
+ import com.example.erp.reports.service.SalesReportService;
+ import com.example.erp.reports.vo.CategorySalesVO;
+ import com.example.erp.reports.vo.CustomerSalesRankVO;
+@@ -12,12 +13,17 @@ import com.example.erp.reports.vo.SalesTrendPointVO;
+ import jakarta.validation.Valid;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.security.access.prepost.PreAuthorize;
++import org.springframework.http.HttpHeaders;
++import org.springframework.http.MediaType;
++import org.springframework.http.ResponseEntity;
+ import org.springframework.validation.annotation.Validated;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import org.springframework.web.bind.annotation.RestController;
+ 
+ import java.util.List;
++import java.net.URLEncoder;
++import java.nio.charset.StandardCharsets;
+ 
+ @Validated
+ @RestController
+@@ -26,6 +32,7 @@ import java.util.List;
+ @PreAuthorize("hasAuthority('reports:sales:view')")
+ public class SalesReportController {
+     private final SalesReportService service;
++    private final ExcelExportService excelExportService;
+ 
+     @GetMapping("/summary")
+     public Result<SalesReportSummaryVO> summary(@Valid PageQuery query) {
+@@ -51,4 +58,13 @@ public class SalesReportController {
+     public Result<PageResult<SalesReportDetailVO>> details(@Valid PageQuery query) {
+         return Result.success(service.details(query));
+     }
++
++    @GetMapping("/export")
++    public ResponseEntity<byte[]> export(@Valid PageQuery query) {
++        String fileName = URLEncoder.encode("销售报表.xlsx", StandardCharsets.UTF_8).replace("+", "%20");
++        return ResponseEntity.ok()
++            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName)
++            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
++            .body(excelExportService.export("reports", query));
++    }
+ }
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java"
+index 2b33673..3cb7c8d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/main/java/com/example/erp/reports/service/impl/SalesReportServiceImpl.java"
+@@ -115,7 +115,7 @@ public class SalesReportServiceImpl implements SalesReportService {
+     @Override
+     public PageResult<SalesReportDetailVO> details(PageQuery query) {
+         FilteredOrders filtered = filteredOrders(query);
+-        String sql = """
++        String groupedSql = """
+             SELECT YEAR(order_date) AS report_year,
+                    MONTH(order_date) AS report_month,
+                    COUNT(*) AS order_count,
+@@ -123,9 +123,19 @@ public class SalesReportServiceImpl implements SalesReportService {
+                    COALESCE(SUM(cost_amount), 0) AS cost_amount
+             FROM (%s) report_orders
+             GROUP BY YEAR(order_date), MONTH(order_date)
+-            ORDER BY report_year DESC, report_month DESC
+             """.formatted(filtered.sql());
+-        List<SalesReportDetailVO> all = jdbc.query(sql, (resultSet, rowNum) -> {
++        long total = jdbc.queryForObject(
++            "SELECT COUNT(*) FROM (%s) report_details".formatted(groupedSql),
++            Long.class,
++            filtered.parameters().toArray()
++        );
++        List<Object> parameters = new ArrayList<>(filtered.parameters());
++        parameters.add(query.getPageSize());
++        parameters.add((query.getPage() - 1) * query.getPageSize());
++        List<SalesReportDetailVO> records = jdbc.query(groupedSql + """
++            ORDER BY report_year DESC, report_month DESC
++            LIMIT ? OFFSET ?
++            """, (resultSet, rowNum) -> {
+             BigDecimal sales = resultSet.getBigDecimal("sales_amount");
+             BigDecimal cost = resultSet.getBigDecimal("cost_amount");
+             BigDecimal profit = sales.subtract(cost);
+@@ -137,10 +147,8 @@ public class SalesReportServiceImpl implements SalesReportService {
+                 profit,
+                 percentage(profit, sales)
+             );
+-        }, filtered.parameters().toArray());
+-        int from = (int) Math.min(all.size(), (query.getPage() - 1) * query.getPageSize());
+-        int to = (int) Math.min(all.size(), from + query.getPageSize());
+-        return PageResult.of(all.size(), all.subList(from, to), query.getPage(), query.getPageSize());
++        }, parameters.toArray());
++        return PageResult.of(total, records, query.getPage(), query.getPageSize());
+     }
+ 
+     private FilteredOrders filteredOrders(PageQuery query) {
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-8/erp-server/src/test/java/com/example/erp/reports/SalesReportIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/test/java/com/example/erp/reports/SalesReportIntegrationTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/test/java/com/example/erp/reports/SalesReportIntegrationTest.java"
+new file mode 100644
+index 0000000..8850f73
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-server/src/test/java/com/example/erp/reports/SalesReportIntegrationTest.java"
+@@ -0,0 +1,121 @@
++package com.example.erp.reports;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.apache.poi.xssf.usermodel.XSSFWorkbook;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.mock.mockito.SpyBean;
++import org.springframework.http.MediaType;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.jdbc.core.RowMapper;
++import org.springframework.test.context.jdbc.Sql;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++
++import java.io.ByteArrayInputStream;
++import java.time.LocalDate;
++import java.util.Map;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.argThat;
++import static org.mockito.Mockito.atLeastOnce;
++import static org.mockito.Mockito.clearInvocations;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest
++@AutoConfigureMockMvc
++@Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
++class SalesReportIntegrationTest {
++
++    @Autowired MockMvc mvc;
++    @Autowired ObjectMapper objectMapper;
++    @Autowired JdbcTemplate jdbc;
++    @SpyBean JdbcTemplate jdbcSpy;
++
++    private String authorization;
++
++    @BeforeEach
++    void setUp() throws Exception {
++        authorization = "Bearer " + token();
++    }
++
++    @Test
++    void exposesCompleteSalesReportContractAndProtectedPreciseExport() throws Exception {
++        mvc.perform(get("/api/reports/sales/summary").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.salesAmount").isNumber())
++            .andExpect(jsonPath("$.data.costAmount").isNumber())
++            .andExpect(jsonPath("$.data.grossProfit").isNumber())
++            .andExpect(jsonPath("$.data.grossMargin").isNumber())
++            .andExpect(jsonPath("$.data.orderCount").isNumber())
++            .andExpect(jsonPath("$.data.averageOrderValue").isNumber());
++        mvc.perform(get("/api/reports/sales/trend").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].salesAmount").isNumber())
++            .andExpect(jsonPath("$.data[0].costAmount").isNumber());
++        mvc.perform(get("/api/reports/sales/export"))
++            .andExpect(status().isUnauthorized());
++        mvc.perform(get("/api/reports/sales/export").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(header().string("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
++            .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("filename*=UTF-8''%E9%94%80%E5%94%AE%E6%8A%A5%E8%A1%A8.xlsx")));
++    }
++
++    @Test
++    void detailsPageInDatabaseAndExportAllGroups() throws Exception {
++        jdbc.update("DELETE FROM sales_order_item");
++        jdbc.update("DELETE FROM sales_order");
++        for (int index = 0; index < 105; index++) {
++            LocalDate orderDate = LocalDate.of(2015, 10, 1).plusMonths(index);
++            jdbc.update("""
++                INSERT INTO sales_order(order_no, customer_id, total_amount, order_date, delivery_date, status, remark, created_by, created_at, updated_at)
++                VALUES (?, 1, 100, ?, ?, 'PENDING_REVIEW', '', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
++                """, "REPORT-" + index, orderDate, orderDate.plusDays(1));
++        }
++
++        clearInvocations(jdbcSpy);
++        mvc.perform(get("/api/reports/sales/details").param("page", "11").param("pageSize", "10").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.total").value(105))
++            .andExpect(jsonPath("$.data.page").value(11))
++            .andExpect(jsonPath("$.data.records.length()").value(5))
++            .andExpect(jsonPath("$.data.records[0].month").value("2016-02"));
++        verify(jdbcSpy, atLeastOnce()).query(
++            argThat(sql -> sql.contains("LIMIT ? OFFSET ?")),
++            any(RowMapper.class),
++            any(Object[].class)
++        );
++
++        mvc.perform(get("/api/reports/sales/details").param("category", "不存在的分类").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.total").value(0))
++            .andExpect(jsonPath("$.data.records").isEmpty());
++
++        MvcResult export = mvc.perform(get("/api/reports/sales/export").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andReturn();
++        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(export.getResponse().getContentAsByteArray()))) {
++            assertThat(workbook.getSheetAt(0).getLastRowNum()).isEqualTo(105);
++        }
++    }
++
++    private String token() throws Exception {
++        String response = mvc.perform(post("/api/auth/login")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(objectMapper.writeValueAsString(Map.of("username", "admin", "password", "123456"))))
++            .andExpect(status().isOk())
++            .andReturn().getResponse().getContentAsString();
++        JsonNode json = objectMapper.readTree(response);
++        return json.path("data").path("token").asText();
++    }
++}
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/e2e/real-adapter.spec.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/e2e/real-adapter.spec.ts"
+index f410267..7452b4b 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/e2e/real-adapter.spec.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/e2e/real-adapter.spec.ts"
+@@ -153,6 +153,10 @@ test('real sales workflow persists item pricing and reloads drawer details', asy
+ 
+ test('real report filters its charts, table and downloaded workbook', async ({ page }) => {
+   const issues = monitor(page)
++  const reportRequests: string[] = []
++  page.on('request', (request) => {
++    if (request.method() === 'GET' && request.url().includes('/api/reports/sales/')) reportRequests.push(request.url())
++  })
+   await login(page)
+   await page.goto('/reports/sales')
+   const datePicker = page.locator('.filters .el-date-editor')
+@@ -167,6 +171,7 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
+   await page.getByRole('option', { name: '张管理员' }).click()
+   await page.getByRole('button', { name: '查询' }).click()
+   await expect(page.locator('.report-kpis')).toContainText('13,600.00')
++  await expect(page.locator('.report-kpis > div')).toHaveCount(4)
+   await expect(page.locator('.report-table .el-table__body tr')).toHaveCount(1)
+ 
+   const downloadPromise = page.waitForEvent('download')
+@@ -176,6 +181,22 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
+   const path = await download.path()
+   expect(path).not.toBeNull()
+   expect((await import('node:fs/promises')).stat(path!)).resolves.toMatchObject({ size: expect.any(Number) })
++  expect(reportRequests.some((url) => url.includes('/api/reports/sales/export'))).toBe(true)
++  expect(issues).toEqual([])
++})
++
++test('real report renders the shared empty state for an empty API page', async ({ page }) => {
++  const issues = monitor(page)
++  await login(page)
++  await page.goto('/reports/sales')
++  const datePicker = page.locator('.filters .el-date-editor')
++  await datePicker.click()
++  await datePicker.locator('input').nth(0).fill('2030-01-01')
++  await datePicker.locator('input').nth(1).fill('2030-01-31')
++  await page.keyboard.press('Enter')
++  await page.getByRole('button', { name: '查询' }).click()
++  await expect(page.locator('.empty-state')).toBeVisible()
++  await expect(page.locator('.report-pagination')).toHaveCount(0)
+   expect(issues).toEqual([])
+ })
+ 
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/api/adapter.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/api/adapter.ts"
+index 0b0e386..4dd3b2a 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/api/adapter.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/api/adapter.ts"
+@@ -1,5 +1,6 @@
+ import type { BusinessRecord, PageQuery, PageResult } from '@/types/common'
+ import type { DashboardSummary, DashboardTodo, DashboardTrendPoint, InventoryAlert, ProductSalesRatio, RecentDocument } from '@/types/dashboard'
++import type { CategorySales, CustomerSalesRank, SalesReportDetail, SalesReportSummary, SalesTrendPoint } from '@/types/reports'
+ import { mockService } from '@/mock/service'
+ import request from '@/utils/request'
+ import axios from 'axios'
+@@ -18,6 +19,25 @@ export interface DashboardData {
+   inventoryAlerts: InventoryAlert[]
+ }
+ 
++export interface SalesReportQuery {
++  startDate?: string
++  endDate?: string
++  customerId?: number
++  customer?: string
++  category?: string
++  salespersonId?: number
++  page: number
++  pageSize: number
++}
++
++export interface SalesReportData {
++  summary: SalesReportSummary
++  trend: SalesTrendPoint[]
++  category: CategorySales[]
++  customerTop: CustomerSalesRank[]
++  details: PageResult<SalesReportDetail>
++}
++
+ const dashboardDefinitions = [
+   ['salesOrderAmount', '销售订单金额', 'salesMoM', 'salesMoMAvailable', 'ShoppingCart', '#4c8dff'],
+   ['purchaseOrderAmount', '采购订单金额', 'purchaseMoM', 'purchaseMoMAvailable', 'ShoppingBag', '#21b890'],
+@@ -108,16 +128,23 @@ export const apiAdapter = {
+     }
+   },
+   dashboardTrend,
+-  report: async (query: Record<string, unknown>) => {
++  report: async (query: SalesReportQuery): Promise<SalesReportData> => {
+     if (isMock) return mockService.report(query)
+-    const params = normalizeQuery(query as PageQuery)
+-    const [summary, trend, categories, customerTop, details] = await Promise.all([request.get('/reports/sales/summary',{params}),request.get('/reports/sales/trend',{params}),request.get('/reports/sales/category',{params}),request.get('/reports/sales/customer-top',{params}),request.get('/reports/sales/details',{params:{...params,page:1,pageSize:100}})]) as unknown as [Record<string,number>,{month:string;salesAmount:number;costAmount?:number}[],{name:string;value:number}[],{name:string;value:number}[],PageResult<Record<string,unknown>>]
+-    return { summary:[{label:'销售总额',value:summary.salesAmount,format:'money'},{label:'销售成本',value:summary.costAmount,format:'money'},{label:'毛利额',value:summary.grossProfit,format:'money'},{label:'毛利率',value:summary.grossMargin,format:'percent'}], months:trend.map(v=>v.month), sales:trend.map(v=>v.salesAmount), costs:trend.map(v=>v.costAmount??0), categories, customerTop, details:details.records }
++    const params = { ...query }
++    const [summary, trend, category, customerTop, details] = await Promise.all([
++      request.get<SalesReportSummary, SalesReportSummary>('/reports/sales/summary', { params }),
++      request.get<SalesTrendPoint[], SalesTrendPoint[]>('/reports/sales/trend', { params }),
++      request.get<CategorySales[], CategorySales[]>('/reports/sales/category', { params }),
++      request.get<CustomerSalesRank[], CustomerSalesRank[]>('/reports/sales/customer-top', { params }),
++      request.get<PageResult<SalesReportDetail>, PageResult<SalesReportDetail>>('/reports/sales/details', { params }),
++    ])
++    return { summary, trend, category, customerTop, details }
+   },
+-  export: async (module: string, query: Partial<PageQuery> = {}) => {
++  export: async (module: string, query: Partial<PageQuery> | SalesReportQuery = {}) => {
+     if (isMock) return null
+     const token = localStorage.getItem('erp_token')
+-    const response = await axios.get(`/api/export/${module === 'receivables' ? 'receivables' : module}`, { params: normalizeQuery(query), responseType: 'blob', headers: token ? { Authorization: `Bearer ${token}` } : undefined })
++    const path = module === 'reports' ? '/api/reports/sales/export' : `/api/export/${module === 'receivables' ? 'receivables' : module}`
++    const response = await axios.get(path, { params: normalizeQuery(query as Partial<PageQuery>), responseType: 'blob', headers: token ? { Authorization: `Bearer ${token}` } : undefined })
+     return response.data as Blob
+   },
+   receivableStatistics: () => apiAdapter.isMock ? mockService.receivableStatistics() : request.get('/finance/receivables/statistics') as never,
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/mock/seed.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/mock/seed.ts"
+index f5117a3..0234320 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/mock/seed.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/mock/seed.ts"
+@@ -21,13 +21,13 @@ const suppliers = [
+ ]
+ 
+ const products = [
+-  ['电子元器件A', '电子元器件', '型号A-01', '个'],
+-  ['机械零部件B', '机械零件', '型号B-02', '个'],
++  ['电子元器件A', '电子产品', '型号A-01', '个'],
++  ['机械零部件B', '机械设备', '型号B-02', '个'],
+   ['办公用品C', '办公用品', '型号C-03', '盒'],
+   ['原材料D', '原材料', '型号D-04', '吨'],
+-  ['电子元器件E', '电子元器件', '型号E-05', '个'],
++  ['电子元器件E', '电子产品', '型号E-05', '个'],
+   ['包装材料F', '包装材料', '型号F-06', '箱'],
+-  ['机械零部件G', '机械零件', '型号G-07', '个'],
++  ['机械零部件G', '机械设备', '型号G-07', '个'],
+ ]
+ 
+ const contacts = ['张三', '李四', '王五', '赵六', '孙七', '周八', '吴九']
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/mock/service.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/mock/service.ts"
+index 21bd294..8755bb2 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/mock/service.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/mock/service.ts"
+@@ -1,7 +1,8 @@
+ import type { BusinessRecord, LookupKey, OptionItem, PageQuery, PageResult } from '@/types/common'
+ import type { DashboardRange } from '@/api/adapter'
++import type { SalesReportData, SalesReportQuery } from '@/api/adapter'
+ import { allowsState, stateMatrix, type StateMatrixModule, workflowAction } from '@/utils/stateMatrix'
+-import { createSeedData, dashboardData, reportData } from './seed'
++import { createSeedData, dashboardData } from './seed'
+ 
+ let database = createSeedData()
+ 
+@@ -12,6 +13,7 @@ export const resetMockData = () => {
+ const clone = <T>(value: T): T => structuredClone(value)
+ const wait = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), 120))
+ const dashboardRanges: readonly DashboardRange[] = ['6m', '9m', '12m']
++type SalesReportMockQuery = Partial<SalesReportQuery> & { salesperson?: string }
+ const dashboardMonths = (range: DashboardRange) => {
+   if (!dashboardRanges.includes(range)) throw new Error('range 只允许 6m、9m 或 12m')
+   return Number.parseInt(range, 10)
+@@ -324,15 +326,12 @@ export const mockService = {
+     return dashboard.months.map((month, index) => ({ month, value: dashboard.salesTrend[index] }))
+   },
+ 
+-  async report(query: Record<string, unknown> = {}) {
+-    const hasFilter = Object.values(query).some((value) => Array.isArray(value) ? value.length > 0 : value !== '' && value != null)
+-    if (!hasFilter) return wait(reportData)
+-
+-    const dateRange = Array.isArray(query.dateRange) ? query.dateRange.map(String) : []
+-    const [startDate, endDate] = dateRange
++  async report(query: SalesReportMockQuery = {}): Promise<SalesReportData> {
++    const page = Number(query.page ?? 1)
++    const pageSize = Number(query.pageSize ?? 10)
+     const rows = getRows('sales').filter((row) => {
+-      if (startDate && String(row.orderDate) < startDate) return false
+-      if (endDate && String(row.orderDate) > endDate) return false
++      if (query.startDate && String(row.orderDate) < query.startDate) return false
++      if (query.endDate && String(row.orderDate) > query.endDate) return false
+       if (query.customerId != null && Number(row.customerId) !== Number(query.customerId)) return false
+       if (query.customer && !String(row.customerName).includes(String(query.customer))) return false
+       if (query.category && row.category !== query.category) return false
+@@ -361,14 +360,18 @@ export const mockService = {
+     const costAmount = details.reduce((sum, row) => sum + row.costAmount, 0)
+     const grossProfit = salesAmount - costAmount
+     return wait({
+-      summary: [
+-        { label: '销售总额', value: salesAmount, format: 'money' },
+-        { label: '销售成本', value: costAmount, format: 'money' },
+-        { label: '毛利额', value: grossProfit, format: 'money' },
+-        { label: '毛利率', value: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0, format: 'percent' },
+-      ],
+-      months: chronological.map((row) => row.month), sales: chronological.map((row) => row.salesAmount), costs: chronological.map((row) => row.costAmount),
+-      categories: aggregate('category'), customerTop: aggregate('customerName').slice(0, 10), details,
++      summary: {
++        salesAmount,
++        costAmount,
++        grossProfit,
++        grossMargin: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0,
++        orderCount: rows.length,
++        averageOrderValue: rows.length ? Number((salesAmount / rows.length).toFixed(2)) : 0,
++      },
++      trend: chronological.map((row) => ({ month: row.month, orderCount: row.orderCount, salesAmount: row.salesAmount, costAmount: row.costAmount })),
++      category: aggregate('category'),
++      customerTop: aggregate('customerName').slice(0, 10),
++      details: { total: details.length, records: details.slice((page - 1) * pageSize, page * pageSize), page, pageSize },
+     })
+   },
+ 
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/views/reports/sales.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/views/reports/sales.vue"
+index 57b7626..1049a28 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/src/views/reports/sales.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/src/views/reports/sales.vue"
+@@ -3,22 +3,15 @@ import { computed, onMounted, reactive, ref } from 'vue'
+ import type { EChartsOption } from 'echarts'
+ import { Download, Refresh, Search } from '@element-plus/icons-vue'
+ import { ElMessage } from 'element-plus'
+-import { apiAdapter } from '@/api/adapter'
++import { apiAdapter, type SalesReportData, type SalesReportQuery } from '@/api/adapter'
+ import { loadLookup } from '@/api/lookups'
++import EmptyState from '@/components/common/EmptyState.vue'
+ import type { OptionItem } from '@/types/common'
+ import { downloadBlob, downloadCsv, formatMoney } from '@/utils/format'
+ import EChart from '@/components/charts/EChart.vue'
+ 
+-interface Report {
+-  summary: { label: string; value: number; format: string }[]
+-  months: string[]
+-  sales: number[]
+-  costs: number[]
+-  categories: { name: string; value: number }[]
+-  customerTop: { name: string; value: number }[]
+-  details: { month:string; orderCount:number; salesAmount:number; costAmount:number; grossProfit:number; grossMargin:number }[]
+-}
+-const query = reactive({ dateRange: [] as string[], customer: '', customerId: undefined as number | undefined, category: '', salespersonId: undefined as number | undefined })
++const query = reactive<SalesReportQuery>({ page: 1, pageSize: 10, customer: '', category: '' })
++const dateRange = ref<string[]>([])
+ const customerText = ref('')
+ const customerOptions = ref<OptionItem[]>([])
+ const categoryOptions = ref<OptionItem[]>([])
+@@ -28,16 +21,25 @@ const lookupError = reactive({ customers: '', categories: '', salespersons: '' }
+ const loading = ref(true)
+ const exporting = ref(false)
+ const error = ref('')
+-const data = ref<Report | null>(null)
+-const load = async () => {
++const data = ref<SalesReportData | null>(null)
++
++const reportQuery = (): SalesReportQuery => ({
++  ...query,
++  startDate: dateRange.value[0],
++  endDate: dateRange.value[1],
++})
++
++const load = async (resetPage = false) => {
++  if (resetPage) query.page = 1
+   loading.value = true
+   error.value = ''
+-  try { data.value = await apiAdapter.report(query) as Report }
++  try { data.value = await apiAdapter.report(reportQuery()) }
+   catch (exception) {
+     data.value = null
+     error.value = exception instanceof Error ? exception.message : '报表加载失败'
+   } finally { loading.value = false }
+ }
++
+ const loadFilterLookup = async (key: 'categories' | 'salespersons') => {
+   lookupLoading[key] = true
+   lookupError[key] = ''
+@@ -49,6 +51,7 @@ const loadFilterLookup = async (key: 'categories' | 'salespersons') => {
+     lookupError[key] = exception instanceof Error ? exception.message : '名称加载失败'
+   } finally { lookupLoading[key] = false }
+ }
++
+ const loadCustomers = async (keyword: string, callback: (options: OptionItem[]) => void) => {
+   lookupLoading.customers = true
+   lookupError.customers = ''
+@@ -60,6 +63,7 @@ const loadCustomers = async (keyword: string, callback: (options: OptionItem[])
+     callback([])
+   } finally { lookupLoading.customers = false }
+ }
++
+ const retryCustomers = () => { void loadCustomers(customerText.value, (options) => { customerOptions.value = options }) }
+ const onCustomerInput = (value: string) => {
+   query.customer = value
+@@ -71,23 +75,34 @@ const selectCustomer = (option: OptionItem) => {
+   query.customerId = Number(option.value)
+ }
+ const reset = () => {
+-  query.dateRange = []
+-  query.customer = ''
+-  query.customerId = undefined
+-  query.category = ''
+-  query.salespersonId = undefined
++  Object.assign(query, { page: 1, pageSize: 10, customer: '', customerId: undefined, category: '', salespersonId: undefined })
++  dateRange.value = []
+   customerText.value = ''
+-  load()
++  void load()
++}
++const changePage = (page: number) => {
++  query.page = page
++  void load()
++}
++const changePageSize = (pageSize: number) => {
++  query.pageSize = pageSize
++  void load(true)
+ }
+ const exportReport = async () => {
+-  if (apiAdapter.isMock) return downloadCsv('销售报表', data.value?.details ?? [])
++  if (apiAdapter.isMock) return downloadCsv('销售报表', data.value?.details.records ?? [])
+   exporting.value = true
+   try {
+-    const blob = await apiAdapter.export('reports', query)
++    const blob = await apiAdapter.export('reports', reportQuery())
+     if (blob) downloadBlob('销售报表.xlsx', blob)
+   } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败') }
+   finally { exporting.value = false }
+ }
++const kpis = computed(() => data.value ? [
++  { label: '销售总额', value: data.value.summary.salesAmount, format: 'money' },
++  { label: '销售成本', value: data.value.summary.costAmount, format: 'money' },
++  { label: '毛利额', value: data.value.summary.grossProfit, format: 'money' },
++  { label: '毛利率', value: data.value.summary.grossMargin, format: 'percent' },
++] : [])
+ const compactAxisAmount = (value: string | number) => {
+   const amount = Number(value)
+   return Math.abs(amount) >= 10000 ? `${Number((amount / 10000).toFixed(1))}万` : String(value)
+@@ -95,20 +110,21 @@ const compactAxisAmount = (value: string | number) => {
+ const trendOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'axis' }, legend: { data: ['销售额', '成本'], top: 0, right: 8, textStyle: { fontSize: 10 } },
+   grid: { top: 40, left: 12, right: 12, bottom: 8, containLabel: true },
+-  xAxis: { type: 'category', data: data.value?.months, axisLabel: { fontSize: 10 } },
++  xAxis: { type: 'category', data: data.value?.trend.map((point) => point.month), axisLabel: { fontSize: 10 } },
+   yAxis: { type: 'value', axisLabel: { formatter: compactAxisAmount }, splitLine: { lineStyle: { color: '#eef1f5' } } },
+   series: [
+-    { name: '销售额', type: 'bar', data: data.value?.sales, itemStyle: { color: '#1677ff', borderRadius: [3, 3, 0, 0] } },
+-    { name: '成本', type: 'line', data: data.value?.costs, smooth: true, itemStyle: { color: '#f59e0b' } },
++    { name: '销售额', type: 'bar', data: data.value?.trend.map((point) => point.salesAmount), itemStyle: { color: '#1677ff', borderRadius: [3, 3, 0, 0] } },
++    { name: '成本', type: 'line', data: data.value?.trend.map((point) => point.costAmount), smooth: true, itemStyle: { color: '#f59e0b' } },
+   ],
+ }))
+ const ratioOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'item' }, legend: { orient: 'vertical', right: 5, top: 'center', textStyle: { fontSize: 10 } },
+   color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
+-  series: [{ type: 'pie', radius: ['42%', '66%'], center: ['35%', '50%'], label: { show: false }, data: data.value?.categories }],
++  series: [{ type: 'pie', radius: ['42%', '66%'], center: ['35%', '50%'], label: { show: false }, data: data.value?.category }],
+ }))
+-const categoryOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:10,right:10,bottom:8,containLabel:true}, xAxis:{type:'category',data:data.value?.categories.map(item=>item.name),axisLabel:{fontSize:10,interval:0}}, yAxis:{type:'value',splitLine:{lineStyle:{color:'#eef1f5'}}}, series:[{type:'bar',data:data.value?.categories.map(item=>item.value),itemStyle:{color:'#21b890',borderRadius:[3,3,0,0]}}] }))
++const categoryOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:10,right:10,bottom:8,containLabel:true}, xAxis:{type:'category',data:data.value?.category.map(item=>item.name),axisLabel:{fontSize:10,interval:0}}, yAxis:{type:'value',splitLine:{lineStyle:{color:'#eef1f5'}}}, series:[{type:'bar',data:data.value?.category.map(item=>item.value),itemStyle:{color:'#21b890',borderRadius:[3,3,0,0]}}] }))
+ const customerOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:12,right:14,bottom:8,containLabel:true}, xAxis:{type:'value',axisLabel:{formatter:compactAxisAmount},splitLine:{lineStyle:{color:'#eef1f5'}}}, yAxis:{type:'category',inverse:true,data:data.value?.customerTop.map(item=>item.name),axisLabel:{fontSize:9,width:90,overflow:'truncate'}}, series:[{type:'bar',data:data.value?.customerTop.map(item=>item.value),itemStyle:{color:'#7c5cfc',borderRadius:[0,3,3,0]}}] }))
++
+ onMounted(() => {
+   void load()
+   void loadFilterLookup('categories')
+@@ -119,17 +135,17 @@ onMounted(() => {
+ <template>
+   <section v-loading="loading" class="report-page erp-card">
+     <div class="filters">
+-      <el-date-picker v-model="query.dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
++      <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
+       <div class="lookup-filter"><el-autocomplete v-model="customerText" :fetch-suggestions="loadCustomers" value-key="label" placeholder="客户名称" clearable :loading="lookupLoading.customers" @input="onCustomerInput" @select="selectCustomer" /><div v-if="lookupError.customers" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryCustomers">重试</el-button></div></div>
+       <div class="lookup-filter"><el-select v-model="query.category" aria-label="产品分类" placeholder="产品分类" clearable :loading="lookupLoading.categories"><el-option v-for="category in categoryOptions" :key="category.value" :label="category.label" :value="category.value" :disabled="category.disabled" /></el-select><div v-if="lookupError.categories" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('categories')">重试</el-button></div></div>
+       <div class="lookup-filter"><el-select v-model="query.salespersonId" aria-label="销售人员" placeholder="销售人员" clearable :loading="lookupLoading.salespersons"><el-option v-for="salesperson in salespersonOptions" :key="salesperson.value" :label="salesperson.label" :value="salesperson.value" :disabled="salesperson.disabled" /></el-select><div v-if="lookupError.salespersons" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('salespersons')">重试</el-button></div></div>
+-      <el-button type="primary" :icon="Search" :loading="loading" @click="load">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" @click="exportReport">导出</el-button>
++      <el-button type="primary" :icon="Search" :loading="loading" @click="load(true)">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" @click="exportReport">导出</el-button>
+     </div>
+     <el-alert v-if="error" class="report-error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+     <template v-if="data">
+-      <div class="report-kpis"><div v-for="item in data.summary" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatMoney(item.value) : `${item.value}%` }}</strong></div></div>
++      <div class="report-kpis"><div v-for="item in kpis" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatMoney(item.value) : `${item.value}%` }}</strong></div></div>
+       <div class="report-charts"><article><h2>月度销售趋势</h2><EChart :option="trendOption" label="月度销售额与成本趋势组合图" /></article><article><h2>产品销售占比</h2><EChart :option="ratioOption" label="各产品类别销售占比环形图" /></article><article><h2>产品分类销售</h2><EChart :option="categoryOption" label="各产品类别销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户销售额排名横向柱状图" /></article></div>
+-      <div class="report-table"><h2>销售明细</h2><el-table :data="data.details"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="销售订单数"/><el-table-column label="销售金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="成本金额"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table></div>
++      <div class="report-table"><h2>销售明细</h2><el-table v-if="data.details.total" :data="data.details.records"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="销售订单数"/><el-table-column label="销售金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="成本金额"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table><EmptyState v-else /><el-pagination v-if="data.details.total" v-model:current-page="query.page" v-model:page-size="query.pageSize" class="report-pagination" background layout="total, sizes, prev, pager, next" :total="data.details.total" :page-sizes="[10, 20, 50, 100]" @current-change="changePage" @size-change="changePageSize" /></div>
+     </template>
+   </section>
+ </template>
+@@ -138,6 +154,6 @@ onMounted(() => {
+   .report-page { width: 100%; min-width: 0; min-height: calc(100vh - 104px); overflow: hidden; } .filters { display: flex; gap: 10px; align-items: center; padding: 18px; border-bottom: 1px solid var(--erp-border); } .lookup-filter, .lookup-filter :deep(.el-autocomplete), .filters .el-select { width: 150px; } .lookup-error { display:flex; align-items:center; gap:4px; margin-top:4px; color:#f56c6c; font-size:12px; } .lookup-error :deep(.el-button) { height:auto; padding:0; }
+ .report-error { margin: 16px; width: auto; }
+ .report-kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--erp-border); } .report-kpis div { height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 24px; border-right: 1px solid var(--erp-border); } .report-kpis span { color: var(--erp-secondary); font-size: 13px; } .report-kpis strong { font-size: 25px; }
+-.report-charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px; background: #f8fafc; } .report-charts article { min-width: 0; height: 340px; padding: 0 16px 16px; overflow: hidden; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .report-charts h2,.report-table h2 { height: 50px; margin: 0; display: flex; align-items:center; font-size:14px; } .report-charts :deep(.echart-root) { height: 270px; } .report-table { min-width: 0; margin:0 16px 16px; padding:0 16px 16px; overflow-x: auto; background:#fff; border:1px solid var(--erp-border); border-radius:8px; } .report-table :deep(.el-table) { min-width: 760px; } .report-table :deep(.cell) { white-space: nowrap; }
+-@media (max-width: 900px) { .filters { flex-wrap: wrap; } .filters > * { width: calc(50% - 5px) !important; margin: 0; } .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-kpis div { min-width: 0; height: 88px; padding: 0 12px; overflow: visible; } .report-kpis strong { font-size: 21px; white-space: nowrap; } .report-charts { grid-template-columns: minmax(0, 1fr); padding: 10px; } .report-charts article { height: 300px; } .report-charts :deep(.echart-root) { height: 240px; } .report-table { margin: 0 10px 10px; padding: 0 10px 10px; } }
++.report-charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px; background: #f8fafc; } .report-charts article { min-width: 0; height: 340px; padding: 0 16px 16px; overflow: hidden; background: #fff; border: 1px solid var(--erp-border); border-radius: 8px; } .report-charts h2,.report-table h2 { height: 50px; margin: 0; display: flex; align-items:center; font-size:14px; } .report-charts :deep(.echart-root) { height: 270px; } .report-table { min-width: 0; margin:0 16px 16px; padding:0 16px 16px; overflow-x: auto; background:#fff; border:1px solid var(--erp-border); border-radius:8px; } .report-table :deep(.el-table) { min-width: 760px; } .report-table :deep(.cell) { white-space: nowrap; } .report-pagination { display: flex; justify-content: flex-end; margin-top: 16px; }
++@media (max-width: 900px) { .filters { flex-wrap: wrap; } .filters > * { width: calc(50% - 5px) !important; margin: 0; } .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-kpis div { min-width: 0; height: 88px; padding: 0 12px; overflow: visible; } .report-kpis strong { font-size: 21px; white-space: nowrap; } .report-charts { grid-template-columns: minmax(0, 1fr); padding: 10px; } .report-charts article { height: 300px; } .report-charts :deep(.echart-root) { height: 240px; } .report-table { margin: 0 10px 10px; padding: 0 10px 10px; } .report-pagination { justify-content: center; } }
+ </style>
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/tests/mock-service.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/tests/mock-service.test.ts"
+index 7930b18..28dcd2d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/tests/mock-service.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/tests/mock-service.test.ts"
+@@ -164,8 +164,19 @@ describe('mockService', () => {
+   it('recalculates report data when filters are applied', async () => {
+     const report = await mockService.report({ customer: '北京科技', salesperson: '张管理员' })
+     expect(report.customerTop.every((item) => item.name === '北京科技有限公司')).toBe(true)
+-    expect(report.details.length).toBeGreaterThan(0)
+-    expect(report.summary[0].value).toBeGreaterThan(0)
++    expect(report.details.records.length).toBeGreaterThan(0)
++    expect(report.summary.salesAmount).toBeGreaterThan(0)
++  })
++
++  it('paginates report details and uses the current inventory category values consistently', async () => {
++    const categories = await mockService.lookup('categories')
++    for (const category of categories) {
++      const report = await mockService.report({ category: String(category.value), page: 1, pageSize: 10 })
++      expect(report.category.every((item) => item.name === category.label)).toBe(true)
++    }
++    const page = await mockService.report({ page: 2, pageSize: 1 })
++    expect(page.details.page).toBe(2)
++    expect(page.details.records).toHaveLength(1)
+   })
+ 
+   it('keeps every selectable salesperson ID coherent with its unique legacy label', async () => {
+@@ -182,7 +193,7 @@ describe('mockService', () => {
+     })
+     await Promise.all(salespersons.map(async (salesperson) => {
+       const [byId, byLabel] = await Promise.all([
+-        mockService.report({ salespersonId: salesperson.value }),
++        mockService.report({ salespersonId: Number(salesperson.value) }),
+         mockService.report({ salesperson: salesperson.label }),
+       ])
+       expect(byId).toEqual(byLabel)
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/tests/sales-report.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/tests/sales-report.test.ts"
+index 13cc5f8..3042a7d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-8/erp-web/tests/sales-report.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-8/erp-web/tests/sales-report.test.ts"
+@@ -8,14 +8,18 @@ import { loadLookup } from '@/api/lookups'
+ vi.mock('@/api/lookups', () => ({ loadLookup: vi.fn() }))
+ 
+ const report = {
+-  summary: [], months: [], sales: [], costs: [], categories: [], customerTop: [], details: [],
++  summary: { salesAmount: 100, costAmount: 60, grossProfit: 40, grossMargin: 40, orderCount: 1, averageOrderValue: 100 },
++  trend: [{ month: '2024-06', orderCount: 1, salesAmount: 100, costAmount: 60 }],
++  category: [{ name: '电子产品', value: 100 }],
++  customerTop: [{ name: '客户 A', value: 100 }],
++  details: { total: 11, page: 1, pageSize: 10, records: [{ month: '2024-06', orderCount: 1, salesAmount: 100, costAmount: 60, grossProfit: 40, grossMargin: 40 }] },
+ }
+ 
+ describe('sales report lookup filters', () => {
+   beforeEach(() => {
+     vi.spyOn(apiAdapter, 'report').mockResolvedValue(report)
+     vi.mocked(loadLookup).mockImplementation(async (key) => {
+-      if (key === 'categories') return [{ value: '电子元器件', label: '电子元器件' }]
++      if (key === 'categories') return [{ value: '电子产品', label: '电子产品' }]
+       if (key === 'salespersons') return [{ value: 3, label: '张三', code: 'zhangsan' }]
+       return [{ value: 7, label: '客户 A', code: 'C0007' }]
+     })
+@@ -34,16 +38,44 @@ describe('sales report lookup filters', () => {
+     autocomplete.vm.$emit('input', '自由客户')
+     await wrapper.get('button').trigger('click')
+     expect(apiAdapter.report).toHaveBeenLastCalledWith(expect.objectContaining({
+-      customer: '自由客户', customerId: undefined, category: '', salespersonId: undefined,
++      customer: '自由客户', category: '', page: 1, pageSize: 10,
+     }))
+ 
+     autocomplete.vm.$emit('select', { value: 7, label: '客户 A' })
+-    selects[0].vm.$emit('update:modelValue', '电子元器件')
++    selects[0].vm.$emit('update:modelValue', '电子产品')
+     selects[1].vm.$emit('update:modelValue', 3)
+     await wrapper.get('button').trigger('click')
+     expect(apiAdapter.report).toHaveBeenLastCalledWith(expect.objectContaining({
+-      customer: '', customerId: 7, category: '电子元器件', salespersonId: 3,
++      customer: '', customerId: 7, category: '电子产品', salespersonId: 3,
+     }))
+     wrapper.unmount()
+   })
++
++  it('resets to page one for filters and page size, uses page two, and renders the shared empty state', async () => {
++    const wrapper = mount(SalesReport, {
++      global: { plugins: [ElementPlus], stubs: { EChart: true } },
++    })
++    await flushPromises()
++    const pagination = wrapper.findComponent({ name: 'ElPagination' })
++    expect(pagination.exists()).toBe(true)
++
++    pagination.vm.$emit('current-change', 2)
++    await flushPromises()
++    expect(apiAdapter.report).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, pageSize: 10 }))
++
++    const autocomplete = wrapper.findComponent({ name: 'ElAutocomplete' })
++    autocomplete.vm.$emit('input', '北京')
++    await wrapper.get('button').trigger('click')
++    expect(apiAdapter.report).toHaveBeenLastCalledWith(expect.objectContaining({ customer: '北京', page: 1, pageSize: 10 }))
++
++    pagination.vm.$emit('size-change', 20)
++    await flushPromises()
++    expect(apiAdapter.report).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 20 }))
++
++    vi.spyOn(apiAdapter, 'report').mockResolvedValue({ ...report, details: { total: 0, page: 1, pageSize: 20, records: [] } })
++    await wrapper.get('button').trigger('click')
++    await flushPromises()
++    expect(wrapper.findComponent({ name: 'EmptyState' }).exists()).toBe(true)
++    wrapper.unmount()
++  })
+ })

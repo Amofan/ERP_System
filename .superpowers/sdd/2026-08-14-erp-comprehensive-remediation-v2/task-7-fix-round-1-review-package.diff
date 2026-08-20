@@ -1,0 +1,401 @@
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java"
+index c013908..c75544b 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-server/src/test/java/com/example/erp/dashboard/DashboardMetricsIntegrationTest.java"
+@@ -1,6 +1,8 @@
+ package com.example.erp.dashboard;
+ 
+-import com.example.erp.dashboard.vo.DashboardTrendPointVO;
++import com.example.erp.inventory.dto.StockOperationRequest;
++import com.example.erp.inventory.service.InventoryService;
++import com.example.erp.security.ErpUserPrincipal;
+ import com.fasterxml.jackson.databind.JsonNode;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import org.junit.jupiter.api.AfterEach;
+@@ -11,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
+ import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.boot.test.context.TestConfiguration;
+ import org.springframework.cache.CacheManager;
++import org.springframework.cache.interceptor.SimpleKey;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Import;
+ import org.springframework.context.annotation.Primary;
+@@ -19,6 +22,10 @@ import org.springframework.security.test.context.support.WithMockUser;
+ import org.springframework.test.context.jdbc.Sql;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.transaction.annotation.Transactional;
++import org.springframework.transaction.annotation.Propagation;
++
++import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
++import org.springframework.security.core.context.SecurityContextHolder;
+ 
+ import java.math.BigDecimal;
+ import java.sql.Timestamp;
+@@ -48,6 +55,7 @@ class DashboardMetricsIntegrationTest {
+     @Autowired JdbcTemplate jdbc;
+     @Autowired ObjectMapper objectMapper;
+     @Autowired CacheManager cacheManager;
++    @Autowired InventoryService inventoryService;
+ 
+     @BeforeEach
+     @AfterEach
+@@ -61,18 +69,19 @@ class DashboardMetricsIntegrationTest {
+     @Test
+     void summaryCalculatesSalesPurchaseAndProductionMoMFromFixedNaturalMonths() throws Exception {
+         clearBusinessDocuments();
+-        insertSales("SO-PREV", LocalDate.of(2024, 6, 30), new BigDecimal("100.00"));
+-        insertSales("SO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("150.00"));
++        insertSales("SO-PREV", LocalDate.of(2024, 6, 30), new BigDecimal("3.00"));
++        insertSales("SO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("4.00"));
++        insertSales("SO-END-EXCLUSIVE", LocalDate.of(2024, 8, 1), new BigDecimal("1000.00"));
+         insertPurchase("PO-PREV", LocalDate.of(2024, 6, 30), new BigDecimal("200.00"));
+         insertPurchase("PO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("100.00"));
+         insertProduction("MO-CURRENT", LocalDate.of(2024, 6, 1), LocalDateTime.of(2024, 7, 1, 0, 0));
+ 
+         JsonNode summary = summary();
+ 
+-        assertThat(summary.path("salesOrderAmount").decimalValue()).isEqualByComparingTo("250.00");
++        assertThat(summary.path("salesOrderAmount").decimalValue()).isEqualByComparingTo("1007.00");
+         assertThat(summary.path("purchaseOrderAmount").decimalValue()).isEqualByComparingTo("300.00");
+         assertThat(summary.path("productionOrderCount").longValue()).isEqualTo(1L);
+-        assertThat(summary.path("salesMoM").decimalValue()).isEqualByComparingTo("50.0");
++        assertThat(summary.path("salesMoM").decimalValue()).isEqualByComparingTo("33.3");
+         assertThat(summary.path("purchaseMoM").decimalValue()).isEqualByComparingTo("-50.0");
+         assertThat(summary.path("productionMoM").decimalValue()).isEqualByComparingTo("100.0");
+         assertThat(summary.path("salesMoMAvailable").booleanValue()).isTrue();
+@@ -111,6 +120,24 @@ class DashboardMetricsIntegrationTest {
+             .andExpect(status().isBadRequest());
+     }
+ 
++    @Test
++    @Transactional(propagation = Propagation.NOT_SUPPORTED)
++    void transactionalInventoryWriteClearsEveryPrewarmedDashboardCacheAndRefreshesSummary() throws Exception {
++        summary();
++        mvc.perform(get("/api/dashboard/product-sales-ratio")).andExpect(status().isOk());
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "6m")).andExpect(status().isOk());
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "9m")).andExpect(status().isOk());
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "12m")).andExpect(status().isOk());
++        assertDashboardCachesPrewarmed();
++
++        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
++            new ErpUserPrincipal(1L, "admin", "", true, List.of()), null, List.of()));
++        inventoryService.stockIn(new StockOperationRequest(1L, 2, "DASHBOARD-CACHE-TEST", "cache invalidation"));
++
++        assertDashboardCachesCleared();
++        assertThat(summary().path("inventoryValue").decimalValue()).isEqualByComparingTo("23320.00");
++    }
++
+     private JsonNode summary() throws Exception {
+         String body = mvc.perform(get("/api/dashboard/summary"))
+             .andExpect(status().isOk())
+@@ -140,6 +167,22 @@ class DashboardMetricsIntegrationTest {
+         assertThat(summary.path(metric + "MoMAvailable").booleanValue()).isFalse();
+     }
+ 
++    private void assertDashboardCachesPrewarmed() {
++        assertThat(cacheManager.getCache("dashboard-summary").get(SimpleKey.EMPTY)).isNotNull();
++        assertThat(cacheManager.getCache("dashboard-product-ratio").get(SimpleKey.EMPTY)).isNotNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("6m")).isNotNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("9m")).isNotNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("12m")).isNotNull();
++    }
++
++    private void assertDashboardCachesCleared() {
++        assertThat(cacheManager.getCache("dashboard-summary").get(SimpleKey.EMPTY)).isNull();
++        assertThat(cacheManager.getCache("dashboard-product-ratio").get(SimpleKey.EMPTY)).isNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("6m")).isNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("9m")).isNull();
++        assertThat(cacheManager.getCache("dashboard-sales-trend").get("12m")).isNull();
++    }
++
+     private void clearBusinessDocuments() {
+         jdbc.update("DELETE FROM sales_order_item");
+         jdbc.update("DELETE FROM sales_order");
+@@ -167,7 +210,7 @@ class DashboardMetricsIntegrationTest {
+         @Bean
+         @Primary
+         Clock fixedDashboardClock() {
+-            return Clock.fixed(Instant.parse("2024-07-15T00:00:00Z"), SHANGHAI);
++            return Clock.fixed(Instant.parse("2024-06-30T16:30:00Z"), SHANGHAI);
+         }
+     }
+ }
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/e2e/real-adapter.spec.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/e2e/real-adapter.spec.ts"
+index ba2ce9b..f410267 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/e2e/real-adapter.spec.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/e2e/real-adapter.spec.ts"
+@@ -85,9 +85,25 @@ test('real dashboard requests the selected trend range without writing business
+   })
+ 
+   await login(page)
+-  await page.goto('/dashboard')
++  const fullDashboardEndpoints = [
++    '/api/dashboard/summary',
++    '/api/dashboard/sales-trend',
++    '/api/dashboard/product-sales-ratio',
++    '/api/dashboard/todo-list',
++    '/api/dashboard/recent-documents',
++    '/api/dashboard/inventory-alerts',
++  ]
++  await expect.poll(() => fullDashboardEndpoints.every((endpoint) => dashboardRequests.some((url) => url.includes(endpoint)))).toBe(true)
++  await page.locator('.app-sidebar').getByRole('button', { name: '销售管理' }).click()
++  await expect(page).toHaveURL(/sales\/orders/)
++  await expect(page.getByText('销售订单', { exact: false }).first()).toBeVisible()
++
++  dashboardRequests.length = 0
++  await page.locator('.app-sidebar').getByRole('button', { name: '首页' }).click()
++  await expect(page).toHaveURL(/dashboard/)
+   await expect(page.getByText('销售额趋势', { exact: true })).toBeVisible()
+-  await expect.poll(() => dashboardRequests.some((url) => url.includes('/api/dashboard/sales-trend') && url.includes('range=6m'))).toBe(true)
++  await expect.poll(() => fullDashboardEndpoints.every((endpoint) => dashboardRequests.some((url) => url.includes(endpoint)))).toBe(true)
++  expect(dashboardRequests.some((url) => url.includes('/api/dashboard/sales-trend') && url.includes('range=6m'))).toBe(true)
+ 
+   dashboardRequests.length = 0
+   await page.locator('.trend-panel .el-select').click()
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/api/adapter.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/api/adapter.ts"
+index b5da674..0b0e386 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/api/adapter.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/api/adapter.ts"
+@@ -18,10 +18,6 @@ export interface DashboardData {
+   inventoryAlerts: InventoryAlert[]
+ }
+ 
+-type DashboardStaticData = Omit<DashboardData, 'months' | 'salesTrend'>
+-
+-let realDashboardStatic: DashboardStaticData | null = null
+-
+ const dashboardDefinitions = [
+   ['salesOrderAmount', '销售订单金额', 'salesMoM', 'salesMoMAvailable', 'ShoppingCart', '#4c8dff'],
+   ['purchaseOrderAmount', '采购订单金额', 'purchaseMoM', 'purchaseMoMAvailable', 'ShoppingBag', '#21b890'],
+@@ -44,6 +40,10 @@ const toDashboardSummary = (summary: DashboardSummary) => dashboardDefinitions.m
+ 
+ const loadDashboardTrend = (range: DashboardRange) => request.get<DashboardTrendPoint[], DashboardTrendPoint[]>('/dashboard/sales-trend', { params: { range } })
+ 
++const dashboardTrend = (range: DashboardRange): Promise<DashboardTrendPoint[]> => isMock
++  ? mockService.dashboardTrend(range)
++  : loadDashboardTrend(range)
++
+ const paths: Record<string, string> = {
+   sales: '/sales/orders',
+   purchase: '/purchase/orders',
+@@ -92,18 +92,22 @@ export const apiAdapter = {
+         : request.post(`${getPath(module)}/${id}/${action}`, payload ?? {}) as never,
+   dashboard: async (range: DashboardRange): Promise<DashboardData> => {
+     if (isMock) return mockService.dashboard(range)
+-    if (!realDashboardStatic) {
+-      const [summary, salesTrend, productRatio, todos, recentDocuments, inventoryAlerts] = await Promise.all([
++    const [summary, salesTrend, productRatio, todos, recentDocuments, inventoryAlerts] = await Promise.all([
+       request.get<DashboardSummary, DashboardSummary>('/dashboard/summary'), loadDashboardTrend(range),
+       request.get<ProductSalesRatio[], ProductSalesRatio[]>('/dashboard/product-sales-ratio'), request.get<DashboardTodo[], DashboardTodo[]>('/dashboard/todo-list'),
+       request.get<RecentDocument[], RecentDocument[]>('/dashboard/recent-documents'), request.get<InventoryAlert[], InventoryAlert[]>('/dashboard/inventory-alerts'),
+-      ])
+-      realDashboardStatic = { summary: toDashboardSummary(summary), productRatio, todos, recentDocuments, inventoryAlerts }
+-      return { ...realDashboardStatic, months: salesTrend.map((point) => point.month), salesTrend: salesTrend.map((point) => point.value) }
++    ])
++    return {
++      summary: toDashboardSummary(summary),
++      months: salesTrend.map((point) => point.month),
++      salesTrend: salesTrend.map((point) => point.value),
++      productRatio,
++      todos,
++      recentDocuments,
++      inventoryAlerts,
+     }
+-    const salesTrend = await loadDashboardTrend(range)
+-    return { ...realDashboardStatic, months: salesTrend.map((point) => point.month), salesTrend: salesTrend.map((point) => point.value) }
+   },
++  dashboardTrend,
+   report: async (query: Record<string, unknown>) => {
+     if (isMock) return mockService.report(query)
+     const params = normalizeQuery(query as PageQuery)
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/service.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/mock/service.ts"
+index 7e74f23..21bd294 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/mock/service.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/mock/service.ts"
+@@ -1,4 +1,5 @@
+ import type { BusinessRecord, LookupKey, OptionItem, PageQuery, PageResult } from '@/types/common'
++import type { DashboardRange } from '@/api/adapter'
+ import { allowsState, stateMatrix, type StateMatrixModule, workflowAction } from '@/utils/stateMatrix'
+ import { createSeedData, dashboardData, reportData } from './seed'
+ 
+@@ -10,6 +11,11 @@ export const resetMockData = () => {
+ 
+ const clone = <T>(value: T): T => structuredClone(value)
+ const wait = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), 120))
++const dashboardRanges: readonly DashboardRange[] = ['6m', '9m', '12m']
++const dashboardMonths = (range: DashboardRange) => {
++  if (!dashboardRanges.includes(range)) throw new Error('range 只允许 6m、9m 或 12m')
++  return Number.parseInt(range, 10)
++}
+ const getRows = (module: string) => {
+   const rows = database[module]
+   if (!rows) throw new Error(`未知业务模块：${module}`)
+@@ -284,12 +290,12 @@ export const mockService = {
+     return wait(commitRow(module, id, row))
+   },
+ 
+-  async dashboard(range: '6m' | '9m' | '12m') {
++  async dashboard(range: DashboardRange) {
+     const [sales, alerts] = await Promise.all([
+       this.list('sales', { page: 1, pageSize: 5 }),
+       this.list('inventory', { page: 1, pageSize: 5, status: 'WARNING' }),
+     ])
+-    const months = Number.parseInt(range, 10)
++    const months = dashboardMonths(range)
+     return wait({
+       ...dashboardData,
+       months: dashboardData.months.slice(-months),
+@@ -313,6 +319,11 @@ export const mockService = {
+     })
+   },
+ 
++  async dashboardTrend(range: DashboardRange) {
++    const dashboard = await this.dashboard(range)
++    return dashboard.months.map((month, index) => ({ month, value: dashboard.salesTrend[index] }))
++  },
++
+   async report(query: Record<string, unknown> = {}) {
+     const hasFilter = Object.values(query).some((value) => Array.isArray(value) ? value.length > 0 : value !== '' && value != null)
+     if (!hasFilter) return wait(reportData)
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/views/dashboard/index.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/views/dashboard/index.vue"
+index 634fe9c..a10ebe3 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/src/views/dashboard/index.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/src/views/dashboard/index.vue"
+@@ -13,6 +13,12 @@ const data = ref<DashboardData | null>(null)
+ const range = ref<DashboardRange>('6m')
+ const iconFor = (name: string) => Icons[name as keyof typeof Icons]
+ const salesOrderAmount = computed(() => data.value?.summary.find((item) => item.key === 'salesOrderAmount')?.value ?? 0)
++const momPresentation = (change: number) => {
++  const value = Math.abs(change).toFixed(1)
++  if (change > 0) return { className: 'up', text: `↑ ${value}%` }
++  if (change < 0) return { className: 'down', text: `↓ ${value}%` }
++  return { className: 'flat', text: `持平 ${value}%` }
++}
+ 
+ const trendOption = computed<EChartsOption>(() => ({
+   tooltip: { trigger: 'axis' },
+@@ -36,9 +42,22 @@ const load = async () => {
+   catch (exception) { error.value = exception instanceof Error ? exception.message : '加载失败' }
+   finally { loading.value = false }
+ }
+-const changeRange = (value: DashboardRange) => {
++const changeRange = async (value: DashboardRange) => {
+   range.value = value
+-  load()
++  if (!data.value) {
++    await load()
++    return
++  }
++  loading.value = true
++  error.value = ''
++  try {
++    const trend = await apiAdapter.dashboardTrend(value)
++    data.value = { ...data.value, months: trend.map((point) => point.month), salesTrend: trend.map((point) => point.value) }
++  } catch (exception) {
++    error.value = exception instanceof Error ? exception.message : '加载失败'
++  } finally {
++    loading.value = false
++  }
+ }
+ onMounted(load)
+ </script>
+@@ -64,7 +83,7 @@ onMounted(load)
+           <div>
+             <span>{{ item.label }}</span>
+             <strong>{{ item.count ? item.value : formatMoney(item.value) }}</strong>
+-            <small v-if="item.available">较上月 <b :class="item.change! >= 0 ? 'up' : 'down'">{{ item.change! >= 0 ? '↑' : '↓' }} {{ Math.abs(item.change!) }}%</b></small>
++            <small v-if="item.available">较上月 <b :class="momPresentation(item.change!).className">{{ momPresentation(item.change!).text }}</b></small>
+             <small v-else>暂无环比</small>
+           </div>
+         </article>
+@@ -118,7 +137,7 @@ onMounted(load)
+ .kpi-card span { color: var(--erp-secondary); font-size: 12px; white-space: nowrap; }
+ .kpi-card strong { margin: 7px 0 8px; color: #101828; font-size: 18px; font-weight: 650; white-space: nowrap; }
+ .kpi-card small { color: var(--erp-muted); font-size: 10px; white-space: nowrap; }
+-.kpi-card small b { margin-left: 5px; } .up { color: #ef4444; } .down { color: #22c55e; }
++.kpi-card small b { margin-left: 5px; } .up { color: #ef4444; } .down { color: #22c55e; } .flat { color: var(--erp-secondary); }
+ .chart-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .95fr) minmax(250px, .75fr); gap: 16px; margin-top: 16px; }
+ .bottom-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-top: 16px; }
+ .panel { min-width: 0; height: 284px; padding: 0 16px 14px; } .bottom-grid .panel { height: auto; min-height: 304px; }
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/tests/dashboard.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/tests/dashboard.test.ts"
+index 447661c..ee33802 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7/erp-web/tests/dashboard.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-7-fix-round-1/erp-web/tests/dashboard.test.ts"
+@@ -7,7 +7,9 @@ import { mockService, resetMockData } from '@/mock/service'
+ 
+ const dashboardData = {
+   summary: [
+-    { key: 'salesOrderAmount', label: '销售订单金额', value: 12345, change: 12.5, available: true, icon: 'ShoppingCart', color: '#4c8dff' },
++    { key: 'salesOrderAmount', label: '销售订单金额', value: 12345, change: 50, available: true, icon: 'ShoppingCart', color: '#4c8dff' },
++    { key: 'purchaseOrderAmount', label: '采购订单金额', value: 23456, change: -50, available: true, icon: 'ShoppingBag', color: '#21b890' },
++    { key: 'productionOrderCount', label: '生产订单数', value: 3, change: 0, available: true, icon: 'SetUp', color: '#6f9dfb', count: true },
+     { key: 'inventoryValue', label: '库存总价值', value: 23456, change: null, available: false, icon: 'Box', color: '#7c5cfc' },
+   ],
+   months: ['2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07'],
+@@ -23,7 +25,10 @@ const mountDashboard = () => mount(Dashboard, {
+ })
+ 
+ describe('dashboard', () => {
+-  afterEach(() => vi.restoreAllMocks())
++  afterEach(() => {
++    vi.restoreAllMocks()
++    delete (apiAdapter as { dashboardTrend?: unknown }).dashboardTrend
++  })
+ 
+   it('keeps Mock trend lengths aligned with every allowed dashboard range', async () => {
+     resetMockData()
+@@ -39,24 +44,52 @@ describe('dashboard', () => {
+     expect(sixMonths.salesTrend).toHaveLength(6)
+     expect(nineMonths.salesTrend).toHaveLength(9)
+     expect(twelveMonths.salesTrend).toHaveLength(12)
++    await expect(mockService.dashboard('7m' as never)).rejects.toThrow('range')
+   })
+ 
+-  it('defaults to 6m, displays unavailable changes, sends selected range, and formats the summary sales total in the chart center', async () => {
++  it('loads the full dashboard on mount, fetches only the selected trend, formats changes, and uses the summary sales total in the chart center', async () => {
+     const dashboard = vi.spyOn(apiAdapter, 'dashboard').mockResolvedValue(dashboardData)
++    const dashboardTrend = vi.fn().mockResolvedValue([
++      { month: '2024-07', value: 200 },
++      { month: '2024-08', value: 300 },
++    ])
++    Object.defineProperty(apiAdapter, 'dashboardTrend', { configurable: true, value: dashboardTrend })
+     const wrapper = mountDashboard()
+     await flushPromises()
+ 
+     expect(dashboard).toHaveBeenCalledWith('6m')
+     expect(wrapper.text()).toContain('暂无环比')
++    expect(wrapper.text()).toContain('↑ 50.0%')
++    expect(wrapper.text()).toContain('↓ 50.0%')
++    expect(wrapper.text()).toContain('持平 0.0%')
++    expect(wrapper.findAll('.kpi-card')[0].find('b').classes()).toContain('up')
++    expect(wrapper.findAll('.kpi-card')[1].find('b').classes()).toContain('down')
++    expect(wrapper.findAll('.kpi-card')[2].find('b').classes()).toContain('flat')
+     expect(wrapper.find('.ratio-total').text()).toContain('12,345.00')
+     expect(wrapper.find('.ratio-total').text()).not.toContain('1,234,567')
+ 
+     wrapper.findComponent({ name: 'ElSelect' }).vm.$emit('update:modelValue', '12m')
+     await flushPromises()
+-    expect(dashboard).toHaveBeenLastCalledWith('12m')
++    expect(dashboard).toHaveBeenCalledTimes(1)
++    expect(dashboardTrend).toHaveBeenLastCalledWith('12m')
+     wrapper.unmount()
+   })
+ 
++  it('requests a fresh complete dashboard after the page unmounts and remounts', async () => {
++    const dashboard = vi.spyOn(apiAdapter, 'dashboard').mockResolvedValue(dashboardData)
++    const first = mountDashboard()
++    await flushPromises()
++    first.unmount()
++
++    const second = mountDashboard()
++    await flushPromises()
++
++    expect(dashboard).toHaveBeenCalledTimes(2)
++    expect(dashboard).toHaveBeenNthCalledWith(1, '6m')
++    expect(dashboard).toHaveBeenNthCalledWith(2, '6m')
++    second.unmount()
++  })
++
+   it('keeps a visible loading state before data resolves and shows a retryable error when loading fails', async () => {
+     let rejectDashboard: (error: Error) => void = () => undefined
+     vi.spyOn(apiAdapter, 'dashboard').mockReturnValue(new Promise((_, reject) => { rejectDashboard = reject }))

@@ -1,0 +1,665 @@
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/src/components/common/BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/components/common/BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/src/utils/request.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/utils/request.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-9/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/e2e/real-adapter.spec.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/e2e/real-adapter.spec.ts"
+index 7452b4b..160389c 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/e2e/real-adapter.spec.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/e2e/real-adapter.spec.ts"
+@@ -174,14 +174,25 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
+   await expect(page.locator('.report-kpis > div')).toHaveCount(4)
+   await expect(page.locator('.report-table .el-table__body tr')).toHaveCount(1)
+ 
++  const exportRequests: string[] = []
++  page.on('request', (request) => {
++    if (request.method() === 'GET' && request.url().includes('/api/reports/sales/export')) exportRequests.push(request.url())
++  })
+   const downloadPromise = page.waitForEvent('download')
+-  await page.getByRole('button', { name: '导出' }).click()
++  const exportButton = page.getByRole('button', { name: '导出' })
++  await exportButton.evaluate((button: HTMLButtonElement) => {
++    button.click()
++    button.click()
++  })
++  await expect(exportButton).toBeDisabled()
+   const download = await downloadPromise
++  await expect(exportButton).toBeEnabled()
+   expect(download.suggestedFilename()).toBe('销售报表.xlsx')
+   const path = await download.path()
+   expect(path).not.toBeNull()
+   expect((await import('node:fs/promises')).stat(path!)).resolves.toMatchObject({ size: expect.any(Number) })
+   expect(reportRequests.some((url) => url.includes('/api/reports/sales/export'))).toBe(true)
++  expect(exportRequests).toHaveLength(1)
+   expect(issues).toEqual([])
+ })
+ 
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/api/adapter.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/api/adapter.ts"
+index 4dd3b2a..e5b810c 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/api/adapter.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/api/adapter.ts"
+@@ -2,8 +2,7 @@ import type { BusinessRecord, PageQuery, PageResult } from '@/types/common'
+ import type { DashboardSummary, DashboardTodo, DashboardTrendPoint, InventoryAlert, ProductSalesRatio, RecentDocument } from '@/types/dashboard'
+ import type { CategorySales, CustomerSalesRank, SalesReportDetail, SalesReportSummary, SalesTrendPoint } from '@/types/reports'
+ import { mockService } from '@/mock/service'
+-import request from '@/utils/request'
+-import axios from 'axios'
++import request, { requestBlob } from '@/utils/request'
+ 
+ const isMock = import.meta.env.VITE_USE_MOCK !== 'false'
+ 
+@@ -141,11 +140,10 @@ export const apiAdapter = {
+     return { summary, trend, category, customerTop, details }
+   },
+   export: async (module: string, query: Partial<PageQuery> | SalesReportQuery = {}) => {
+-    if (isMock) return null
+-    const token = localStorage.getItem('erp_token')
+-    const path = module === 'reports' ? '/api/reports/sales/export' : `/api/export/${module === 'receivables' ? 'receivables' : module}`
+-    const response = await axios.get(path, { params: normalizeQuery(query as Partial<PageQuery>), responseType: 'blob', headers: token ? { Authorization: `Bearer ${token}` } : undefined })
+-    return response.data as Blob
++    const params = normalizeQuery(query as Partial<PageQuery>)
++    if (isMock) return mockService.export(module, params)
++    const path = module === 'reports' ? '/reports/sales/export' : `/export/${module === 'receivables' ? 'receivables' : module}`
++    return requestBlob({ method: 'get', url: path, params })
+   },
+   receivableStatistics: () => apiAdapter.isMock ? mockService.receivableStatistics() : request.get('/finance/receivables/statistics') as never,
+   isMock,
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/components/common/BusinessTablePage.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/components/common/BusinessTablePage.vue"
+index 9b34a14..5c08a4f 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/components/common/BusinessTablePage.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/components/common/BusinessTablePage.vue"
+@@ -17,6 +17,7 @@ const query = reactive<Record<string, unknown>>({ page: 1, pageSize: 10 })
+ const rows = ref<BusinessRecord[]>([])
+ const total = ref(0)
+ const loading = ref(false)
++const exporting = ref(false)
+ const error = ref('')
+ const drawerOpen = ref(false)
+ const drawerMode = ref<'create' | 'edit' | 'view'>('create')
+@@ -55,12 +56,14 @@ const reset = () => {
+   query.page = 1; load()
+ }
+ const exportRows = async () => {
+-  if (apiAdapter.isMock) return downloadCsv(props.config.title, rows.value)
++  if (exporting.value) return
++  exporting.value = true
+   try {
+-    const blob = await apiAdapter.export(props.config.module, query as never)
+-    if (!blob) return
+-    downloadBlob(`${props.config.title}.xlsx`, blob)
++    const result = await apiAdapter.export(props.config.module, query as never)
++    if (apiAdapter.isMock) downloadCsv(`${props.config.title}-mock`, result as BusinessRecord[])
++    else downloadBlob(`${props.config.title}.xlsx`, result as Blob)
+   } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '导出失败') }
++  finally { exporting.value = false }
+ }
+ const openDrawer = async (mode: 'create' | 'edit' | 'view', row: BusinessRecord | null = null) => {
+   drawerMode.value = mode
+@@ -146,7 +149,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', syncViewport))
+           <el-button type="primary" :icon="Search" @click="query.page = 1; load()">查询</el-button>
+           <el-button :icon="Refresh" @click="reset">重置</el-button>
+           <el-button v-if="canCreate" type="primary" plain :icon="Plus" @click="openDrawer('create')">新增</el-button>
+-          <el-button v-if="canExport" :icon="Download" @click="exportRows">导出</el-button>
++          <el-button v-if="canExport" :icon="Download" :loading="exporting" :disabled="exporting" @click="exportRows">导出</el-button>
+         </el-form-item>
+       </el-form>
+     </div>
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/mock/service.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/mock/service.ts"
+index 8755bb2..8470579 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/mock/service.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/mock/service.ts"
+@@ -117,6 +117,45 @@ const exposedRecord = (module: string, row: BusinessRecord): BusinessRecord => [
+   ? { ...row, businessReferenceCount: referenceCount(module, row.id) }
+   : row
+ 
++const filterBusinessRows = (module: string, query: Partial<PageQuery>) => {
++  let rows = [...getRows(module)]
++  const excluded = new Set(['page', 'pageSize', 'keyword', 'status', 'startDate', 'endDate'])
++  if (query.keyword) rows = rows.filter((row) => containsKeyword(row, String(query.keyword)))
++  if (query.status) rows = rows.filter((row) => row.status === query.status)
++  if (query.startDate) rows = rows.filter((row) => rowDate(row) >= String(query.startDate))
++  if (query.endDate) rows = rows.filter((row) => rowDate(row) <= String(query.endDate))
++  Object.entries(query).forEach(([key, value]) => {
++    if (excluded.has(key) || value === '' || value == null) return
++    rows = rows.filter((row) => String(row[key] ?? '').toLowerCase().includes(String(value).toLowerCase()))
++  })
++  return rows
++}
++
++const filterSalesReportRows = (query: SalesReportMockQuery) => getRows('sales').filter((row) => {
++  if (query.startDate && String(row.orderDate) < query.startDate) return false
++  if (query.endDate && String(row.orderDate) > query.endDate) return false
++  if (query.customerId != null && Number(row.customerId) !== Number(query.customerId)) return false
++  if (query.customer && !String(row.customerName).includes(String(query.customer))) return false
++  if (query.category && row.category !== query.category) return false
++  if (query.salespersonId != null && Number(row.salespersonId) !== Number(query.salespersonId)) return false
++  if (query.salesperson && row.salesperson !== query.salesperson) return false
++  return true
++})
++
++const salesReportDetails = (rows: BusinessRecord[]) => {
++  const grouped = new Map<string, BusinessRecord[]>()
++  rows.forEach((row) => {
++    const month = String(row.orderDate).slice(0, 7)
++    grouped.set(month, [...(grouped.get(month) ?? []), row])
++  })
++  return [...grouped.entries()].sort(([left], [right]) => right.localeCompare(left)).map(([month, records]) => {
++    const salesAmount = records.reduce((sum, row) => sum + Number(row.totalAmount), 0)
++    const costAmount = Math.round(salesAmount * 0.64 * 100) / 100
++    const grossProfit = salesAmount - costAmount
++    return { month, orderCount: records.length, salesAmount, costAmount, grossProfit, grossMargin: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0 }
++  })
++}
++
+ const validateRecord = (module: string, row: BusinessRecord) => {
+   if (['customers', 'suppliers', 'users'].includes(module)) {
+     if (!isActiveStatus(row.status)) throw new Error('状态只允许 ACTIVE 或 DISABLED')
+@@ -195,22 +234,18 @@ export const mockService = {
+   },
+ 
+   async list(module: string, query: PageQuery): Promise<PageResult<BusinessRecord>> {
+-    let rows = [...getRows(module)]
+-    const excluded = new Set(['page', 'pageSize', 'keyword', 'status', 'startDate', 'endDate'])
+-    if (query.keyword) rows = rows.filter((row) => containsKeyword(row, String(query.keyword)))
+-    if (query.status) rows = rows.filter((row) => row.status === query.status)
+-    if (query.startDate) rows = rows.filter((row) => rowDate(row) >= String(query.startDate))
+-    if (query.endDate) rows = rows.filter((row) => rowDate(row) <= String(query.endDate))
+-    Object.entries(query).forEach(([key, value]) => {
+-      if (excluded.has(key) || value === '' || value == null) return
+-      rows = rows.filter((row) => String(row[key] ?? '').toLowerCase().includes(String(value).toLowerCase()))
+-    })
++    const rows = filterBusinessRows(module, query)
+     const page = Math.max(1, Number(query.page) || 1)
+     const pageSize = Math.max(1, Number(query.pageSize) || 10)
+     const start = (page - 1) * pageSize
+     return wait({ total: rows.length, page, pageSize, records: rows.slice(start, start + pageSize).map((row) => exposedRecord(module, row)) })
+   },
+ 
++  async export(module: string, query: Partial<PageQuery> | SalesReportMockQuery = {}) {
++    if (module === 'reports') return wait(salesReportDetails(filterSalesReportRows(query as SalesReportMockQuery)))
++    return wait(filterBusinessRows(module, query as Partial<PageQuery>).map((row) => exposedRecord(module, row)))
++  },
++
+   async get(module: string, id: number) {
+     const row = getRows(module).find((item) => item.id === id)
+     if (!row) throw new Error('记录不存在或已被删除')
+@@ -329,27 +364,8 @@ export const mockService = {
+   async report(query: SalesReportMockQuery = {}): Promise<SalesReportData> {
+     const page = Number(query.page ?? 1)
+     const pageSize = Number(query.pageSize ?? 10)
+-    const rows = getRows('sales').filter((row) => {
+-      if (query.startDate && String(row.orderDate) < query.startDate) return false
+-      if (query.endDate && String(row.orderDate) > query.endDate) return false
+-      if (query.customerId != null && Number(row.customerId) !== Number(query.customerId)) return false
+-      if (query.customer && !String(row.customerName).includes(String(query.customer))) return false
+-      if (query.category && row.category !== query.category) return false
+-      if (query.salespersonId != null && Number(row.salespersonId) !== Number(query.salespersonId)) return false
+-      if (query.salesperson && row.salesperson !== query.salesperson) return false
+-      return true
+-    })
+-    const grouped = new Map<string, BusinessRecord[]>()
+-    rows.forEach((row) => {
+-      const month = String(row.orderDate).slice(0, 7)
+-      grouped.set(month, [...(grouped.get(month) ?? []), row])
+-    })
+-    const details = [...grouped.entries()].sort(([left], [right]) => right.localeCompare(left)).map(([month, records]) => {
+-      const salesAmount = records.reduce((sum, row) => sum + Number(row.totalAmount), 0)
+-      const costAmount = Math.round(salesAmount * 0.64 * 100) / 100
+-      const grossProfit = salesAmount - costAmount
+-      return { month, orderCount: records.length, salesAmount, costAmount, grossProfit, grossMargin: salesAmount ? Number((grossProfit * 100 / salesAmount).toFixed(2)) : 0 }
+-    })
++    const rows = filterSalesReportRows(query)
++    const details = salesReportDetails(rows)
+     const chronological = [...details].reverse()
+     const aggregate = (key: 'category' | 'customerName') => [...rows.reduce((result, row) => {
+       const name = String(row[key])
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/utils/request.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/utils/request.ts"
+index 7342f34..8f97789 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/utils/request.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/utils/request.ts"
+@@ -1,7 +1,9 @@
+ import axios from 'axios'
+-import type { AxiosError, AxiosResponse } from 'axios'
++import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
+ import { ElMessage } from 'element-plus'
+ import type { ApiResult } from '@/types/common'
++import { pinia } from '@/stores'
++import { useAuthStore } from '@/stores/auth'
+ 
+ const service = axios.create({ baseURL: '/api', timeout: 15000 })
+ 
+@@ -11,21 +13,71 @@ service.interceptors.request.use((config) => {
+   return config
+ })
+ 
++const blobText = (blob: Blob) => {
++  if (typeof blob.text === 'function') return blob.text()
++  return new Promise<string>((resolve, reject) => {
++    const reader = new FileReader()
++    reader.onload = () => resolve(String(reader.result ?? ''))
++    reader.onerror = () => reject(reader.error)
++    reader.readAsText(blob)
++  })
++}
++
++const jsonMessage = (value: unknown) => {
++  if (!value || typeof value !== 'object') return ''
++  return typeof (value as { message?: unknown }).message === 'string'
++    ? (value as { message: string }).message
++    : ''
++}
++
++const errorMessage = async (error: AxiosError<{ message?: string } | Blob>) => {
++  if (error.code === 'ECONNABORTED') return '请求超时，请稍后重试'
++  const data = error.response?.data
++  if (data instanceof Blob) {
++    const contentType = String(error.response?.headers?.['content-type'] ?? data.type).toLowerCase()
++    if (contentType.includes('json')) {
++      try { return jsonMessage(JSON.parse(await blobText(data))) || error.message || '网络请求失败' }
++      catch { return error.message || '网络请求失败' }
++    }
++  }
++  return jsonMessage(data) || error.message || '网络请求失败'
++}
++
++const clearAuthentication = () => {
++  try { useAuthStore(pinia).logout() }
++  catch {
++    localStorage.removeItem('erp_token')
++    localStorage.removeItem('erp_user')
++    localStorage.removeItem('erp_must_change_password')
++  }
++}
++
++const redirectToLogin = () => {
++  if (window.location.pathname === '/login') return
++  window.history.replaceState(window.history.state, '', '/login')
++  window.dispatchEvent(new PopStateEvent('popstate'))
++}
++
+ service.interceptors.response.use(
+   ((response: AxiosResponse) => {
++    if (response.config.responseType === 'blob') return response.data
+     const result = response.data as ApiResult<unknown>
+     if (result.code !== 200) return Promise.reject(new Error(result.message || '请求失败'))
+     return result.data
+   }) as never,
+-  ((error: AxiosError<{ message?: string }>) => {
+-    const message = error.response?.data?.message || error.message || '网络请求失败'
++  (async (error: AxiosError<{ message?: string } | Blob>) => {
++    const message = await errorMessage(error)
+     ElMessage.error(message)
+     if (error.response?.status === 401) {
+-      localStorage.removeItem('erp_token')
+-      window.location.href = '/login'
++      clearAuthentication()
++      redirectToLogin()
+     }
+     return Promise.reject(new Error(message))
+   }) as never,
+ )
+ 
++export async function requestBlob(config: AxiosRequestConfig): Promise<Blob> {
++  return service.request<Blob, Blob>({ ...config, responseType: 'blob' })
++}
++
+ export default service
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/views/reports/sales.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/views/reports/sales.vue"
+index add3684..8260515 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/src/views/reports/sales.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/views/reports/sales.vue"
+@@ -88,25 +88,13 @@ const changePageSize = (pageSize: number) => {
+   query.pageSize = pageSize
+   void load(true)
+ }
+-const allMockDetailRecords = async () => {
+-  const records: SalesReportData['details']['records'] = []
+-  let page = 1
+-  while (true) {
+-    const report = await apiAdapter.report({ ...reportQuery(), page, pageSize: 100 })
+-    records.push(...report.details.records)
+-    if (records.length >= report.details.total || report.details.records.length === 0) return records
+-    page += 1
+-  }
+-}
+ const exportReport = async () => {
+-  if (apiAdapter.isMock) {
+-    const records = await allMockDetailRecords()
+-    return downloadCsv('销售报表', records.map((record): Record<string, unknown> => ({ ...record })))
+-  }
++  if (exporting.value) return
+   exporting.value = true
+   try {
+-    const blob = await apiAdapter.export('reports', reportQuery())
+-    if (blob) downloadBlob('销售报表.xlsx', blob)
++    const result = await apiAdapter.export('reports', reportQuery())
++    if (apiAdapter.isMock) downloadCsv('销售报表-mock', result as Record<string, unknown>[])
++    else downloadBlob('销售报表.xlsx', result as Blob)
+   } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败') }
+   finally { exporting.value = false }
+ }
+@@ -152,7 +140,7 @@ onMounted(() => {
+       <div class="lookup-filter"><el-autocomplete v-model="customerText" :fetch-suggestions="loadCustomers" value-key="label" placeholder="客户名称" clearable :loading="lookupLoading.customers" @input="onCustomerInput" @select="selectCustomer" /><div v-if="lookupError.customers" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryCustomers">重试</el-button></div></div>
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/export.test.ts', LF will be replaced by CRLF the next time Git touches it
+       <div class="lookup-filter"><el-select v-model="query.category" aria-label="产品分类" placeholder="产品分类" clearable :loading="lookupLoading.categories"><el-option v-for="category in categoryOptions" :key="category.value" :label="category.label" :value="category.value" :disabled="category.disabled" /></el-select><div v-if="lookupError.categories" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('categories')">重试</el-button></div></div>
+       <div class="lookup-filter"><el-select v-model="query.salespersonId" aria-label="销售人员" placeholder="销售人员" clearable :loading="lookupLoading.salespersons"><el-option v-for="salesperson in salespersonOptions" :key="salesperson.value" :label="salesperson.label" :value="salesperson.value" :disabled="salesperson.disabled" /></el-select><div v-if="lookupError.salespersons" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('salespersons')">重试</el-button></div></div>
+-      <el-button type="primary" :icon="Search" :loading="loading" @click="load(true)">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" @click="exportReport">导出</el-button>
++      <el-button type="primary" :icon="Search" :loading="loading" @click="load(true)">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" :disabled="exporting" @click="exportReport">导出</el-button>
+     </div>
+     <el-alert v-if="error" class="report-error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
+     <template v-if="data">
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/export.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/export.test.ts"
+new file mode 100644
+index 0000000..91f369f
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/export.test.ts"
+@@ -0,0 +1,163 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { flushPromises, mount } from '@vue/test-utils'
++import { createPinia } from 'pinia'
++import ElementPlus from 'element-plus'
++import BusinessTablePage from '@/components/common/BusinessTablePage.vue'
++import SalesReport from '@/views/reports/sales.vue'
++import { apiAdapter } from '@/api/adapter'
++import { mockService, resetMockData } from '@/mock/service'
++import type { BusinessPageConfig, BusinessRecord, PageResult } from '@/types/common'
++
++const formatMocks = vi.hoisted(() => ({ downloadBlob: vi.fn(), downloadCsv: vi.fn() }))
++
++vi.mock('@/api/lookups', () => ({ loadLookup: vi.fn().mockResolvedValue([]) }))
++vi.mock('@/utils/format', () => ({
++  downloadBlob: formatMocks.downloadBlob,
++  downloadCsv: formatMocks.downloadCsv,
++  formatMoney: (value: number) => String(value),
++  formatNumber: (value: number) => String(value),
++}))
++
++const config: BusinessPageConfig = {
++  module: 'customers',
++  title: '客户列表',
++  searchFields: [{ key: 'customerName', label: '客户名称' }],
++  columns: [{ key: 'customerName', label: '客户名称' }],
++  formFields: [],
++  canCreate: false,
++  canEdit: false,
++  canDelete: false,
++}
++
++const rows = Array.from({ length: 205 }, (_, index): BusinessRecord => ({
++  id: index + 1,
++  customerName: `匹配客户 ${String(index + 1).padStart(3, '0')}`,
++  status: 'ACTIVE',
++}))
++
++const report = {
++  summary: { salesAmount: 100, costAmount: 60, grossProfit: 40, grossMargin: 40, orderCount: 1, averageOrderValue: 100 },
++  trend: [{ month: '2024-06', orderCount: 1, salesAmount: 100, costAmount: 60 }],
++  category: [{ name: '电子产品', value: 100 }],
++  customerTop: [{ name: '客户 A', value: 100 }],
++  details: { total: 1, page: 1, pageSize: 10, records: [{ month: '2024-06', orderCount: 1, salesAmount: 100, costAmount: 60, grossProfit: 40, grossMargin: 40 }] },
++}
++
++describe('Mock export lifecycle', () => {
++  beforeEach(() => {
++    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
++    vi.stubGlobal('ResizeObserver', class {
++      observe() {}
++      unobserve() {}
++      disconnect() {}
++    })
++    vi.spyOn(apiAdapter, 'list').mockImplementation(async (_module, query) => {
++      const filtered = rows.filter((row) => !query.customerName || String(row.customerName).includes(String(query.customerName)))
++      const start = (query.page - 1) * query.pageSize
++      return { total: filtered.length, page: query.page, pageSize: query.pageSize, records: filtered.slice(start, start + query.pageSize) } as PageResult<BusinessRecord>
++    })
++    vi.spyOn(apiAdapter, 'report').mockResolvedValue(report)
++  })
++
++  afterEach(() => {
++    resetMockData()
++    vi.useRealTimers()
++    vi.restoreAllMocks()
++    vi.unstubAllGlobals()
++    formatMocks.downloadBlob.mockReset()
++    formatMocks.downloadCsv.mockReset()
++    document.body.replaceChildren()
++  })
++
++  it('exports all 205 matching Mock service rows without applying the page size', async () => {
++    vi.useFakeTimers()
++    const creates = Array.from({ length: 205 }, (_, index) => mockService.create('customers', {
++      customerName: `Task 9 export match ${String(index + 1).padStart(3, '0')}`,
++      status: 'ACTIVE',
++    }))
++    await vi.runAllTimersAsync()
++    await Promise.all(creates)
++
++    const pending = mockService.export('customers', {
++      page: 1,
++      pageSize: 10,
++      customerName: 'Task 9 export match',
++    })
++    await vi.runAllTimersAsync()
++    const exported = await pending
++    const customerRows = exported as BusinessRecord[]
++
++    expect(customerRows).toHaveLength(205)
++    expect(customerRows.every((row) => String(row.customerName).includes('Task 9 export match'))).toBe(true)
++  })
++
++  it('exports all 205 filtered business rows instead of the visible page and keeps the filter', async () => {
++    vi.spyOn(apiAdapter, 'export').mockImplementation(async (_module, query = {}) => rows.filter((row) =>
++      !('customerName' in query) || !query.customerName || String(row.customerName).includes(String(query.customerName)),
++    ))
++    const wrapper = mount(BusinessTablePage, {
++      attachTo: document.body,
++      props: { config },
++      global: { plugins: [createPinia(), ElementPlus] },
++    })
++    await flushPromises()
++    const input = wrapper.findComponent({ name: 'ElInput' })
++    input.vm.$emit('update:modelValue', '匹配客户')
++    await wrapper.vm.$nextTick()
++    await wrapper.findAll('button').find((button) => button.text() === '查询')!.trigger('click')
++    await flushPromises()
++    expect(wrapper.findAll('.el-table__body tr')).toHaveLength(10)
++
++    await wrapper.findAll('button').find((button) => button.text() === '导出')!.trigger('click')
++    await flushPromises()
++
++    expect(apiAdapter.export).toHaveBeenCalledWith('customers', expect.objectContaining({ customerName: '匹配客户', page: 1, pageSize: 10 }))
++    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('客户列表-mock', rows)
++    wrapper.unmount()
++  })
++
++  it('blocks duplicate business exports and restores the button after completion', async () => {
++    let resolveExport!: (records: BusinessRecord[]) => void
++    const exportRequest = vi.spyOn(apiAdapter, 'export').mockImplementation(() => new Promise((resolve) => { resolveExport = resolve }) as never)
++    const wrapper = mount(BusinessTablePage, {
++      attachTo: document.body,
++      props: { config },
++      global: { plugins: [createPinia(), ElementPlus] },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await exportButton.trigger('click')
++    expect(exportRequest).toHaveBeenCalledTimes(1)
++    expect(exportButton.attributes('disabled')).toBeDefined()
++    expect(exportButton.find('.is-loading').exists() || exportButton.classes().includes('is-loading')).toBe(true)
++
++    resolveExport(rows)
++    await flushPromises()
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/request.test.ts', LF will be replaced by CRLF the next time Git touches it
++    expect(exportButton.attributes('disabled')).toBeUndefined()
++    wrapper.unmount()
++  })
++
++  it('blocks duplicate report exports and restores the button after completion', async () => {
++    let resolveExport!: (records: typeof report.details.records) => void
++    const exportRequest = vi.spyOn(apiAdapter, 'export').mockImplementation(() => new Promise((resolve) => { resolveExport = resolve }) as never)
++    const wrapper = mount(SalesReport, {
++      attachTo: document.body,
++      global: { plugins: [ElementPlus], stubs: { EChart: true } },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await exportButton.trigger('click')
++    expect(exportRequest).toHaveBeenCalledTimes(1)
++    expect(exportButton.attributes('disabled')).toBeDefined()
++
++    resolveExport(report.details.records)
++    await flushPromises()
++    expect(exportButton.attributes('disabled')).toBeUndefined()
++    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售报表-mock', report.details.records)
++    wrapper.unmount()
++  })
++})
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/request.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/request.test.ts"
+new file mode 100644
+index 0000000..8bae23f
+--- /dev/null
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/request.test.ts"
+@@ -0,0 +1,99 @@
++import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
++import { AxiosError, AxiosHeaders } from 'axios'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { setActivePinia } from 'pinia'
++import request, { requestBlob } from '@/utils/request'
++import { pinia } from '@/stores'
++import { useAuthStore } from '@/stores/auth'
++
++const response = (config: InternalAxiosRequestConfig, data: unknown, status = 200, headers: Record<string, string> = {}): AxiosResponse => ({
++  config,
++  data,
++  headers,
++  status,
++  statusText: status === 200 ? 'OK' : 'Error',
++})
++
++const rejectResponse = (config: InternalAxiosRequestConfig, data: unknown, status: number, headers: Record<string, string> = {}) =>
++  Promise.reject(new AxiosError(
++    `Request failed with status code ${status}`,
++    AxiosError.ERR_BAD_RESPONSE,
++    config,
++    undefined,
++    response(config, data, status, headers),
++  ))
++
++describe('requestBlob', () => {
++  const originalAdapter = request.defaults.adapter
++
++  beforeEach(() => {
++    localStorage.clear()
++    window.history.replaceState({}, '', '/')
++    setActivePinia(pinia)
++  })
++
++  afterEach(() => {
++    request.defaults.adapter = originalAdapter
++    vi.restoreAllMocks()
++  })
++
++  it('reuses the shared base URL, timeout and bearer token while returning a Blob', async () => {
++    localStorage.setItem('erp_token', 'shared-token')
++    const blob = new Blob(['workbook'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
++    const adapter = vi.fn<AxiosAdapter>(async (config) => response(config, blob))
++    request.defaults.adapter = adapter
++
++    await expect(requestBlob({ method: 'get', url: '/export/customers' })).resolves.toBe(blob)
++    expect(adapter).toHaveBeenCalledTimes(1)
++    const config = adapter.mock.calls[0][0]
++    expect(config.baseURL).toBe('/api')
++    expect(config.timeout).toBe(15000)
++    expect(config.responseType).toBe('blob')
++    expect(AxiosHeaders.from(config.headers).get('Authorization')).toBe('Bearer shared-token')
++  })
++
++  it('extracts the backend message from a JSON error Blob', async () => {
++    const adapter: AxiosAdapter = (config) => rejectResponse(
++      config,
++      new Blob([JSON.stringify({ message: '导出条件无效' })], { type: 'application/json' }),
++      400,
++      { 'content-type': 'application/json;charset=UTF-8' },
++    )
++    request.defaults.adapter = adapter
++
++    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('导出条件无效')
++  })
++
++  it('normalizes timeout failures', async () => {
++    request.defaults.adapter = (config) => Promise.reject(new AxiosError(
++      'timeout of 15000ms exceeded',
++      AxiosError.ECONNABORTED,
++      config,
++    ))
++
++    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('请求超时，请稍后重试')
++  })
++
++  it('clears the auth store and redirects to login after a 401 Blob response', async () => {
++    const auth = useAuthStore(pinia)
++    auth.token = 'expired-token'
++    auth.user = { id: 1, username: 'admin', realName: '管理员', roles: ['SUPER_ADMIN'], permissions: [] }
++    localStorage.setItem('erp_token', auth.token)
++    localStorage.setItem('erp_user', JSON.stringify(auth.user))
++    localStorage.setItem('erp_must_change_password', 'true')
++    request.defaults.adapter = ((config: AxiosRequestConfig) => rejectResponse(
++      config as InternalAxiosRequestConfig,
++      new Blob([JSON.stringify({ message: '登录已过期' })], { type: 'application/json' }),
++      401,
++      { 'content-type': 'application/json' },
++    )) as AxiosAdapter
++
++    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('登录已过期')
++    expect(auth.isAuthenticated).toBe(false)
++    expect(auth.user).toBeNull()
++    expect(localStorage.getItem('erp_token')).toBeNull()
++    expect(localStorage.getItem('erp_user')).toBeNull()
++    expect(localStorage.getItem('erp_must_change_password')).toBeNull()
++    expect(window.location.pathname).toBe('/login')
++  })
++})
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/tests/sales-report.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/sales-report.test.ts"
+index 2e6f787..c9d5fc9 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-9/erp-web/tests/sales-report.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/sales-report.test.ts"
+@@ -95,15 +95,7 @@ describe('sales report lookup filters', () => {
+       grossProfit: 0,
+       grossMargin: 0,
+     }))
+-    vi.mocked(apiAdapter.report).mockImplementation(async (query) => ({
+-      ...report,
+-      details: {
+-        total: allDetails.length,
+-        page: query.page,
+-        pageSize: query.pageSize,
+-        records: allDetails.slice((query.page - 1) * query.pageSize, query.page * query.pageSize),
+-      },
+-    }))
++    vi.spyOn(apiAdapter, 'export').mockResolvedValue(allDetails)
+     const wrapper = mount(SalesReport, {
+       global: { plugins: [ElementPlus], stubs: { EChart: true } },
+     })
+@@ -116,7 +108,8 @@ describe('sales report lookup filters', () => {
+     await flushPromises()
+ 
+     expect(pagination.props('currentPage')).toBe(2)
+-    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售报表', allDetails)
++    expect(apiAdapter.export).toHaveBeenCalledWith('reports', expect.objectContaining({ page: 2, pageSize: 10 }))
++    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售报表-mock', allDetails)
+     wrapper.unmount()
+   })
+ })

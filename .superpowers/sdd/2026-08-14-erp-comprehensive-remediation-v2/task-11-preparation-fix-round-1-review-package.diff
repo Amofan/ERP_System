@@ -1,0 +1,142 @@
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+index e8ba27a..cfeb4d9 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/erp-server/src/test/java/com/example/erp/migration/FlywayMigrationMySqlTest.java"
+@@ -5,6 +5,7 @@ import org.flywaydb.core.api.MigrationVersion;
+ import org.flywaydb.core.api.output.MigrateResult;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.core.io.ClassPathResource;
++import org.springframework.core.io.FileSystemResource;
+ import org.springframework.jdbc.datasource.init.ScriptUtils;
+ import org.testcontainers.containers.MySQLContainer;
+ 
+@@ -15,6 +16,8 @@ import java.sql.ResultSet;
+ import java.sql.SQLException;
+ import java.sql.Statement;
+ import java.time.LocalDateTime;
++import java.nio.file.Files;
++import java.nio.file.Path;
+ 
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotNull;
+@@ -70,6 +73,19 @@ class FlywayMigrationMySqlTest {
+         }
+     }
+ 
++    @Test
++    void freshComposeSchemaAndSeedUseParentOrderTimestamps() throws Exception {
++        try (MySQLContainer<?> mysql = newDisposableMySql()) {
++            mysql.start();
++            executeComposeSql(mysql, "schema.sql");
++            executeComposeSql(mysql, "permission.sql");
++            executeComposeSql(mysql, "data.sql");
++
++            assertEquals(7, countSeededOrderItems(mysql));
++            assertEquals(0, countSeededOrderItemTimestampMismatches(mysql));
++        }
++    }
++
+     private static MySQLContainer<?> newDisposableMySql() {
+         return new MySQLContainer<>(MYSQL_IMAGE)
+             .withDatabaseName("erp")
+@@ -106,6 +122,20 @@ class FlywayMigrationMySqlTest {
+         }
+     }
+ 
++    private static void executeComposeSql(MySQLContainer<?> mysql, String filename) throws SQLException {
++        Path script = composeSqlPath(filename);
++        try (Connection connection = rootConnection(mysql)) {
++            ScriptUtils.executeSqlScript(connection, new FileSystemResource(script));
++        }
++    }
++
++    private static Path composeSqlPath(String filename) {
++        Path module = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
++        Path script = module.resolve("..").resolve("sql").resolve(filename).normalize();
++        assertTrue(Files.isRegularFile(script), () -> "Compose SQL script must exist: " + script);
++        return script;
++    }
++
+     private static long insertOrder(
+         MySQLContainer<?> mysql,
+         LocalDateTime createdAt,
+@@ -254,10 +284,39 @@ class FlywayMigrationMySqlTest {
+         }
+     }
+ 
++    private static int countSeededOrderItems(MySQLContainer<?> mysql) throws SQLException {
++        return queryCount(mysql, "SELECT COUNT(*) FROM sales_order_item");
++    }
++
++    private static int countSeededOrderItemTimestampMismatches(MySQLContainer<?> mysql) throws SQLException {
++        return queryCount(mysql, """
++            SELECT COUNT(*)
++            FROM sales_order_item soi
++            JOIN sales_order so ON so.id = soi.order_id
++            WHERE soi.created_at IS NULL
++               OR soi.updated_at IS NULL
++               OR soi.created_at <> so.created_at
++               OR soi.updated_at <> so.updated_at
++            """);
++    }
++
++    private static int queryCount(MySQLContainer<?> mysql, String sql) throws SQLException {
++        try (Connection connection = connection(mysql);
++             PreparedStatement statement = connection.prepareStatement(sql);
++             ResultSet result = statement.executeQuery()) {
++            assertTrue(result.next());
++            return result.getInt(1);
++        }
++    }
++
+     private static Connection connection(MySQLContainer<?> mysql) throws SQLException {
+         return DriverManager.getConnection(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword());
+     }
+ 
++    private static Connection rootConnection(MySQLContainer<?> mysql) throws SQLException {
++        return DriverManager.getConnection(mysql.getJdbcUrl(), "root", mysql.getPassword());
++    }
++
+     private static void execute(
+         Connection connection,
+         String sql,
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/snapshot-manifest.txt" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/snapshot-manifest.txt"
+index 15a3138..5b56e7f 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/snapshot-manifest.txt"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/snapshot-manifest.txt"
+@@ -4,9 +4,9 @@ PRESENT	FBCE597479A747AE78BA799B5501FA232090EEA8D9380653753BDBA78949F74E	erp-ser
+ PRESENT	7ED741DC41E0EC44DC039B6AA54DA5DCD43FB4B0F15FC7597C42BCF26C257E79	erp-server\src\main\resources\db\migration\V1__baseline_schema.sql
+ PRESENT	2A3EF21D4F1F61F9C621AF43A715150F0FCD5078B4DF6697D5E3DD46B1435596	erp-server\src\main\resources\db\migration\V2__sales_order_item_timestamps.sql
+ PRESENT	9646AD2E6DF49CDFC261322601705CA01827F73EB6CBA57EDB19A588A118E415	erp-server\src\main\java\com\example\erp\sales\entity\SalesOrderItem.java
+-PRESENT	FA6DBA846E53D441C0B27B2FF10DF4C4800651F69EE44857401A6432E57A129B	erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
++PRESENT	388F3F8C9DAEDEB3663A7443255FEEAA1C9BD76B788482E0F89DCCB735AE8158	erp-server\src\test\java\com\example\erp\migration\FlywayMigrationMySqlTest.java
+ PRESENT	35C95E8037AB5EFF4D3673D5BEBAD3D66939D1DAF71667E061D0A120E14ABAE4	sql\schema.sql
+-PRESENT	7E816D6BC2C30C39A720CF00C509BC25EFC43CB5418BC28DB84A0B0A73A85E3B	sql\data.sql
++PRESENT	A71CBEF192F53F307AE647B45705510AEB8E1F196D08ED40A20E7C3C49D11C50	sql\data.sql
+ PRESENT	80E2DEE45402C6F46D9629595AC3B1BC3ACE92A27DA0141139DE1721EA6A31E8	docker-compose.yml
+ PRESENT	3A1E9ADE7A064C18E233BA823E86C55C826FC0EB0554EB505980A8DA32D17630	.env.example
+ PRESENT	CE6B43A805C2D2CA847B7C3B556681B4820ADA3AE7761824FF4977796D2121F5	README.md
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/sql/data.sql" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/sql/data.sql"
+index 285af3c..bd8fdd0 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-11-preparation-fix-round-1/sql/data.sql"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-11-preparation-fix-round-1/sql/data.sql"
+@@ -10,7 +10,18 @@ INSERT IGNORE INTO inventory_item(id,sku,product_name,category,specification,uni
+ (1,'P1001','电子元器件A','电子产品','型号A-01','个',120.00,45,40,45,'WARNING',NOW(),NOW()),(2,'P1002','机械零部件B','机械设备','型号B-02','个',260.00,68,65,70,'WARNING',NOW(),NOW()),(3,'P1003','办公用品C','办公用品','型号C-03','盒',38.00,120,115,20,'NORMAL',NOW(),NOW()),(4,'P1004','原材料D','原材料','型号D-04','吨',6800.00,30,25,20,'NORMAL',NOW(),NOW()),(5,'P1005','电子元器件E','电子产品','型号E-05','个',190.00,25,20,25,'WARNING',NOW(),NOW());
+ INSERT IGNORE INTO sales_order(id,order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES
+ (1,'SO2024060001',1,23456.00,'2024-06-01','2024-06-15','PENDING_REVIEW','',1,NOW(),NOW()),(2,'SO2024060002',2,45678.00,'2024-06-02','2024-06-20','PENDING_SHIP','',1,NOW(),NOW()),(3,'SO2024060003',3,12345.00,'2024-06-03','2024-06-18','SHIPPED','',1,NOW(),NOW()),(4,'SO2024060004',4,67890.00,'2024-06-04','2024-06-10','COMPLETED','',1,NOW(),NOW()),(5,'SO2024060005',5,34567.00,'2024-06-05','2024-06-12','APPROVED','',1,NOW(),NOW());
+-INSERT IGNORE INTO sales_order_item(order_id,item_id,quantity,unit_price,discount,amount) VALUES (1,1,20,680,100,13600),(1,3,10,985.6,100,9856),(2,2,30,1200,100,36000),(2,5,12,806.5,100,9678),(3,4,2,6172.5,100,12345),(4,1,50,800,100,40000),(4,2,20,1394.5,100,27890);
++INSERT IGNORE INTO sales_order_item(order_id,item_id,quantity,unit_price,discount,amount,created_at,updated_at)
++SELECT seed.order_id,seed.item_id,seed.quantity,seed.unit_price,seed.discount,seed.amount,so.created_at,so.updated_at
++FROM (
++  SELECT 1 AS order_id,1 AS item_id,20 AS quantity,680 AS unit_price,100 AS discount,13600 AS amount
++  UNION ALL SELECT 1,3,10,985.6,100,9856
++  UNION ALL SELECT 2,2,30,1200,100,36000
++  UNION ALL SELECT 2,5,12,806.5,100,9678
++  UNION ALL SELECT 3,4,2,6172.5,100,12345
++  UNION ALL SELECT 4,1,50,800,100,40000
++  UNION ALL SELECT 4,2,20,1394.5,100,27890
++) seed
++JOIN sales_order so ON so.id=seed.order_id;
+ INSERT IGNORE INTO purchase_order(id,order_no,supplier_id,total_amount,order_date,expected_arrival_date,status,remark,created_by,created_at,updated_at) VALUES (1,'PO2024060001',1,34567.00,'2024-06-01','2024-06-10','PENDING_REVIEW','',1,NOW(),NOW()),(2,'PO2024060002',2,56789.00,'2024-06-02','2024-06-12','PENDING_RECEIVE','',1,NOW(),NOW()),(3,'PO2024060003',3,23456.00,'2024-06-03','2024-06-08','RECEIVED','',1,NOW(),NOW());
+ INSERT IGNORE INTO production_order(id,order_no,product_name,planned_quantity,planned_start_date,planned_end_date,status,remark,created_by,created_at,updated_at) VALUES (1,'MO2024060001','产品A',1000,'2024-06-01','2024-06-10','PENDING','',1,NOW(),NOW()),(2,'MO2024060002','产品B',2000,'2024-06-01','2024-06-12','IN_PROGRESS','',1,NOW(),NOW()),(3,'MO2024060003','产品C',1500,'2024-05-31','2024-06-10','COMPLETED','',1,NOW(),NOW());
+ INSERT IGNORE INTO receivable(id,bill_no,customer_id,receivable_amount,received_amount,outstanding_amount,due_date,status,created_at,updated_at) VALUES (1,'AR2024060001',1,23456,0,23456,'2024-06-20','UNPAID',NOW(),NOW()),(2,'AR2024060002',2,45678,22000,23678,'2024-06-25','PARTIAL',NOW(),NOW()),(3,'AR2024060003',3,12345,12345,0,'2024-06-18','PAID',NOW(),NOW());

@@ -1,0 +1,551 @@
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditAction.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditAction.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java"
+index a854bb5..a1a55e6 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditContext.java"
+@@ -13,6 +13,14 @@ public final class AuditContext {
+         return STATE.get().targetId;
+     }
+ 
++    public static void setAction(AuditAction action) {
++        STATE.get().action = action;
++    }
++
++    public static AuditAction getAction() {
++        return STATE.get().action;
++    }
++
+     public static void setFailure(String exceptionCategory, Integer businessCode) {
+         State state = STATE.get();
+         state.exceptionCategory = exceptionCategory;
+@@ -32,6 +40,7 @@ public final class AuditContext {
+ 
+     private static final class State {
+         private Long targetId;
++        private AuditAction action;
+         private String exceptionCategory;
+         private Integer businessCode;
+     }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
+index 70b4ab9..f43f594 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
+@@ -57,13 +57,17 @@ public class AuditLogFilter extends OncePerRequestFilter {
+         }
+         Long contextTargetId = AuditContext.getTargetId();
+         Long targetId = contextTargetId == null ? resolved.targetId() : contextTargetId;
++        AuditAction contextAction = AuditContext.getAction();
++        AuditAction action = contextAction == null ? resolved.action() : contextAction;
++        int status = response.getStatus();
++        if (originalFailure != null && status < 400) status = 500;
+         try {
+-            writer.write(currentUserId(), resolved.action(), targetId, request.getMethod(),
+-                request.getRequestURI(), clientIp(request), response.getStatus(), exceptionCategory,
++            writer.write(currentUserId(), action, targetId, request.getMethod(),
++                request.getRequestURI(), clientIp(request), status, exceptionCategory,
+                 contextFailure.businessCode());
+         } catch (RuntimeException auditFailure) {
+             log.warn("Audit persistence failed for action={} status={} error={}",
+-                resolved.action().code(), response.getStatus(), auditFailure.getClass().getSimpleName());
++                action.code(), status, auditFailure.getClass().getSimpleName());
+         }
+     }
+ 
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
+index 808ad44..27b3741 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
+@@ -46,7 +46,8 @@ public class CustomerServiceImpl implements CustomerService {
+         customer.setCustomerName(request.customerName()); customer.setCustomerType(request.customerType());
+         customer.setContactName(request.contactName()); customer.setPhone(request.phone());
+         customer.setAddress(request.address()); customer.setRemark(request.remark());
+-        customer.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
++        if (request.status() != null) customer.setStatus(request.status().name());
++        else if (creating) customer.setStatus(ActiveStatus.ACTIVE.name());
+     }
+     private Customer required(Long id) { Customer value = mapper.selectById(id); if (value == null) throw new BusinessException("客户不存在"); return value; }
+     private boolean has(String value) { return value != null && !value.isBlank(); }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
+index ee125f6..ebfcf30 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
+@@ -45,7 +45,8 @@ public class SupplierServiceImpl implements SupplierService {
+         supplier.setSupplierName(request.supplierName()); supplier.setSupplierType(request.supplierType());
+         supplier.setContactName(request.contactName()); supplier.setPhone(request.phone());
+         supplier.setAddress(request.address()); supplier.setRemark(request.remark());
+-        supplier.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
++        if (request.status() != null) supplier.setStatus(request.status().name());
++        else if (creating) supplier.setStatus(ActiveStatus.ACTIVE.name());
+     }
+     private Supplier required(Long id) { Supplier value = mapper.selectById(id); if (value == null) throw new BusinessException("供应商不存在"); return value; }
+     private boolean has(String value) { return value != null && !value.isBlank(); }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
+index 6cb2b83..6c2c10f 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
+@@ -1,4 +1,89 @@
+ package com.example.erp.system.controller;
+-import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.common.validation.ActiveStatus; import com.example.erp.system.dto.SysUserRequest; import com.example.erp.system.service.SysUserService; import com.example.erp.system.vo.SysUserVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
+-@Validated @RestController @RequestMapping("/api/system/users") @RequiredArgsConstructor
+-public class SysUserController { private final SysUserService service; @GetMapping @PreAuthorize("hasAuthority('system:user:list')") public Result<PageResult<SysUserVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('system:user:list')") public Result<SysUserVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('system:user:create')") public Result<SysUserVO> create(@Valid @RequestBody SysUserRequest r){SysUserVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);} @PutMapping("/{id}") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> update(@PathVariable Long id,@Valid @RequestBody SysUserRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('system:user:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.ACTIVE.name()));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.DISABLED.name()));} @PostMapping("/{id}/reset-password") @PreAuthorize("hasAuthority('system:user:reset-password')") public Result<Void> reset(@PathVariable Long id){service.resetPassword(id);return Result.success();} }
++
++import com.example.erp.audit.AuditAction;
++import com.example.erp.audit.AuditContext;
++import com.example.erp.common.PageQuery;
++import com.example.erp.common.PageResult;
++import com.example.erp.common.Result;
++import com.example.erp.common.validation.ActiveStatus;
++import com.example.erp.system.dto.SysUserRequest;
++import com.example.erp.system.service.SysUserService;
++import com.example.erp.system.vo.SysUserVO;
++import jakarta.validation.Valid;
++import lombok.RequiredArgsConstructor;
++import org.springframework.security.access.prepost.PreAuthorize;
++import org.springframework.validation.annotation.Validated;
++import org.springframework.web.bind.annotation.DeleteMapping;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.PutMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.Objects;
++
++@Validated
++@RestController
++@RequestMapping("/api/system/users")
++@RequiredArgsConstructor
++public class SysUserController {
++    private final SysUserService service;
++
++    @GetMapping
++    @PreAuthorize("hasAuthority('system:user:list')")
++    public Result<PageResult<SysUserVO>> list(@Valid PageQuery query) {
++        return Result.success(service.list(query));
++    }
++
++    @GetMapping("/{id}")
++    @PreAuthorize("hasAuthority('system:user:list')")
++    public Result<SysUserVO> get(@PathVariable Long id) {
++        return Result.success(service.get(id));
++    }
++
++    @PostMapping
++    @PreAuthorize("hasAuthority('system:user:create')")
++    public Result<SysUserVO> create(@Valid @RequestBody SysUserRequest request) {
++        SysUserVO created = service.create(request);
++        AuditContext.setTargetId(created.id());
++        return Result.success(created);
++    }
++
++    @PutMapping("/{id}")
++    @PreAuthorize("hasAuthority('system:user:update')")
++    public Result<SysUserVO> update(@PathVariable Long id, @Valid @RequestBody SysUserRequest request) {
++        SysUserVO existing = service.get(id);
++        if (!Objects.equals(existing.roleId(), request.roleId())) {
++            AuditContext.setAction(AuditAction.USER_ROLE_CHANGE);
++        }
++        return Result.success(service.update(id, request));
++    }
++
++    @DeleteMapping("/{id}")
++    @PreAuthorize("hasAuthority('system:user:delete')")
++    public Result<Void> delete(@PathVariable Long id) {
++        service.delete(id);
++        return Result.success();
++    }
++
++    @PostMapping("/{id}/enable")
++    @PreAuthorize("hasAuthority('system:user:update')")
++    public Result<SysUserVO> enable(@PathVariable Long id) {
++        return Result.success(service.setStatus(id, ActiveStatus.ACTIVE.name()));
++    }
++
++    @PostMapping("/{id}/disable")
++    @PreAuthorize("hasAuthority('system:user:update')")
++    public Result<SysUserVO> disable(@PathVariable Long id) {
++        return Result.success(service.setStatus(id, ActiveStatus.DISABLED.name()));
++    }
++
++    @PostMapping("/{id}/reset-password")
++    @PreAuthorize("hasAuthority('system:user:reset-password')")
++    public Result<Void> reset(@PathVariable Long id) {
++        service.resetPassword(id);
++        return Result.success();
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
+index 4c35dd5..847930e 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
+@@ -62,7 +62,7 @@ public class SysUserServiceImpl implements SysUserService {
+         user.setUsername(request.username());
+         user.setRealName(request.realName());
+         user.setPhone(request.phone());
+-        user.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
++        if (request.status() != null) user.setStatus(request.status().name());
+         Long departmentId = jdbc.query(
+             "SELECT id FROM sys_department WHERE id=?",
+             resultSet -> resultSet.next() ? resultSet.getLong(1) : null,
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java"
+index 3f82dc6..912eee1 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java"
+@@ -199,6 +199,65 @@ class AuditAndStatusIntegrationTest {
+         assertSafeDetail(audit.get("detail"), 401);
+     }
+ 
++    @Test
++    void omittedUpdateStatusPreservesDisabledMasterData() throws Exception {
++        String authorization = authorization("admin", "123456");
++        jdbc.update("UPDATE customer SET status='DISABLED' WHERE id=1");
++        jdbc.update("UPDATE supplier SET status='DISABLED' WHERE id=1");
++        jdbc.update("UPDATE sys_user SET status='DISABLED' WHERE id=2");
++
++        mvc.perform(put("/api/customers/1").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C0001", "保留停用客户", "13800001001", null)))
++            .andExpect(status().isOk());
++        mvc.perform(put("/api/suppliers/1").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(supplierPayload("S0001", "保留停用供应商", "13600002001", null)))
++            .andExpect(status().isOk());
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditLogFilterTest.java', LF will be replaced by CRLF the next time Git touches it
++        mvc.perform(put("/api/system/users/2").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("report_viewer", "保留停用用户", "13800000001", null, 2L)))
++            .andExpect(status().isOk());
++
++        assertThat(jdbc.queryForObject("SELECT status FROM customer WHERE id=1", String.class)).isEqualTo("DISABLED");
++        assertThat(jdbc.queryForObject("SELECT status FROM supplier WHERE id=1", String.class)).isEqualTo("DISABLED");
++        assertThat(jdbc.queryForObject("SELECT status FROM sys_user WHERE id=2", String.class)).isEqualTo("DISABLED");
++    }
++
++    @Test
++    void userUpdateDistinguishesProfileAndRoleChangeActions() throws Exception {
++        String authorization = authorization("admin", "123456");
++
++        mvc.perform(put("/api/system/users/2").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("report_viewer", "普通资料更新", "13800000001", null, 2L)))
++            .andExpect(status().isOk());
++
++        Map<String, Object> updateAudit = singleAudit("user.update");
++        assertThat(((Number) updateAudit.get("target_id")).longValue()).isEqualTo(2L);
++
++        mvc.perform(put("/api/system/users/2").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("report_viewer", "角色变更", "13800000001", null, 1L)))
++            .andExpect(status().isOk());
++
++        Map<String, Object> roleAudit = singleAudit("user.role_change");
++        assertThat(((Number) roleAudit.get("target_id")).longValue()).isEqualTo(2L);
++    }
++
++    @Test
++    void inventoryAuditUsesReturnedItemId() throws Exception {
++        String authorization = authorization("admin", "123456");
++
++        mvc.perform(post("/api/inventory/stock-in").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"itemId\":1,\"quantity\":1}"))
++            .andExpect(status().isOk());
++
++        Map<String, Object> audit = singleAudit("inventory.stock_in");
++        assertThat(((Number) audit.get("target_id")).longValue()).isEqualTo(1L);
++    }
++
+     private String authorization(String username, String password) throws Exception {
+         MvcResult result = mvc.perform(post("/api/auth/login")
+                 .contentType(MediaType.APPLICATION_JSON)
+@@ -246,9 +305,13 @@ class AuditAndStatusIntegrationTest {
+     }
+ 
+     private String userPayload(String username, String realName, String phone, String status) throws Exception {
++        return userPayload(username, realName, phone, status, 1L);
++    }
++
++    private String userPayload(String username, String realName, String phone, String status, Long roleId) throws Exception {
+         return objectMapper.writeValueAsString(payload(
+             "username", username, "realName", realName, "phone", phone,
+-            "departmentId", 2L, "roleId", 1L, "status", status));
++            "departmentId", 2L, "roleId", roleId, "status", status));
+     }
+ 
+     private Map<String, Object> payload(Object... values) {
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditLogFilterTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditLogFilterTest.java"
+new file mode 100644
+index 0000000..f1af6af
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditLogFilterTest.java"
+@@ -0,0 +1,108 @@
++package com.example.erp.audit;
++
++import jakarta.servlet.ServletException;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.mock.web.MockHttpServletRequest;
++import org.springframework.mock.web.MockHttpServletResponse;
++import org.springframework.security.core.context.SecurityContextHolder;
++
++import java.util.Optional;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyInt;
++import static org.mockito.ArgumentMatchers.anyString;
++import static org.mockito.ArgumentMatchers.eq;
++import static org.mockito.ArgumentMatchers.isNull;
++import static org.mockito.Mockito.doThrow;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++class AuditLogFilterTest {
++    @AfterEach
++    void clearContext() {
++        AuditContext.clear();
++        SecurityContextHolder.clearContext();
++    }
++
++    @Test
++    void escapingFailureIsRethrownAndAuditedAs500EvenWhenWriterAlsoFails() {
++        AuditTargetResolver resolver = mock(AuditTargetResolver.class);
++        AuditLogWriter writer = mock(AuditLogWriter.class);
++        AuditLogFilter filter = new AuditLogFilter(resolver, writer);
++        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/customers");
++        MockHttpServletResponse response = new MockHttpServletResponse();
++        ServletException original = new ServletException("downstream failed");
++        when(resolver.resolve(request)).thenReturn(Optional.of(
++            new AuditTargetResolver.ResolvedAudit(AuditAction.CUSTOMER_CREATE, null)));
++        doThrow(new IllegalStateException("audit unavailable")).when(writer).write(
++            any(), any(), any(), anyString(), anyString(), anyString(), anyInt(), any(), any());
++
++        assertThatThrownBy(() -> filter.doFilter(request, response, (ignoredRequest, ignoredResponse) -> {
++            throw original;
++        })).isSameAs(original);
++
++        verify(writer).write(isNull(), eq(AuditAction.CUSTOMER_CREATE), isNull(), eq("POST"),
++            eq("/api/customers"), anyString(), eq(500), eq("request_failure"), isNull());
++        assertContextCleared();
++    }
++
++    @Test
++    void writerFailureDoesNotReplaceSuccessfulBusinessResponse() throws Exception {
++        AuditTargetResolver resolver = mock(AuditTargetResolver.class);
++        AuditLogWriter writer = mock(AuditLogWriter.class);
++        AuditLogFilter filter = new AuditLogFilter(resolver, writer);
++        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/system/users/7");
++        MockHttpServletResponse response = new MockHttpServletResponse();
++        when(resolver.resolve(request)).thenReturn(Optional.of(
++            new AuditTargetResolver.ResolvedAudit(AuditAction.USER_UPDATE, 7L)));
++        doThrow(new IllegalStateException("audit unavailable")).when(writer).write(
++            any(), any(), any(), anyString(), anyString(), anyString(), anyInt(), any(), any());
++
++        filter.doFilter(request, response, (ignoredRequest, ignoredResponse) -> {
++            AuditContext.setAction(AuditAction.USER_ROLE_CHANGE);
++            response.setStatus(202);
++        });
++
++        assertThat(response.getStatus()).isEqualTo(202);
++        verify(writer).write(isNull(), eq(AuditAction.USER_ROLE_CHANGE), eq(7L), eq("PUT"),
++            eq("/api/system/users/7"), anyString(), eq(202), isNull(), isNull());
++        assertContextCleared();
++    }
++
++    @Test
++    void targetAndActionOverridesDoNotLeakToTheNextInvocation() throws Exception {
++        AuditTargetResolver resolver = mock(AuditTargetResolver.class);
++        AuditLogWriter writer = mock(AuditLogWriter.class);
++        AuditLogFilter filter = new AuditLogFilter(resolver, writer);
++        MockHttpServletRequest first = new MockHttpServletRequest("PUT", "/api/system/users/7");
++        MockHttpServletRequest second = new MockHttpServletRequest("POST", "/api/customers");
++        when(resolver.resolve(first)).thenReturn(Optional.of(
++            new AuditTargetResolver.ResolvedAudit(AuditAction.USER_UPDATE, 7L)));
++        when(resolver.resolve(second)).thenReturn(Optional.of(
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditTargetResolverTest.java', LF will be replaced by CRLF the next time Git touches it
++            new AuditTargetResolver.ResolvedAudit(AuditAction.CUSTOMER_CREATE, null)));
++
++        filter.doFilter(first, new MockHttpServletResponse(), (ignoredRequest, ignoredResponse) -> {
++            AuditContext.setTargetId(99L);
++            AuditContext.setAction(AuditAction.USER_ROLE_CHANGE);
++            AuditContext.setFailure("business", 409);
++        });
++        filter.doFilter(second, new MockHttpServletResponse(), (ignoredRequest, ignoredResponse) -> {});
++
++        verify(writer).write(isNull(), eq(AuditAction.USER_ROLE_CHANGE), eq(99L), eq("PUT"),
++            eq("/api/system/users/7"), anyString(), eq(200), eq("business"), eq(409));
++        verify(writer).write(isNull(), eq(AuditAction.CUSTOMER_CREATE), isNull(), eq("POST"),
++            eq("/api/customers"), anyString(), eq(200), isNull(), isNull());
++        assertContextCleared();
++    }
++
++    private void assertContextCleared() {
++        assertThat(AuditContext.getTargetId()).isNull();
++        assertThat(AuditContext.getAction()).isNull();
++        assertThat(AuditContext.getFailure().exceptionCategory()).isNull();
++        assertThat(AuditContext.getFailure().businessCode()).isNull();
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditTargetResolverTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditTargetResolverTest.java"
+new file mode 100644
+index 0000000..916dbb1
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/erp-server/src/test/java/com/example/erp/audit/AuditTargetResolverTest.java"
+@@ -0,0 +1,72 @@
++package com.example.erp.audit;
++
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.Arguments;
++import org.junit.jupiter.params.provider.MethodSource;
++import org.springframework.mock.web.MockHttpServletRequest;
++
++import java.util.stream.Stream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class AuditTargetResolverTest {
++    private final AuditTargetResolver resolver = new AuditTargetResolver();
++
++    @ParameterizedTest(name = "{0} {1} -> {2}")
++    @MethodSource("routes")
++    void resolvesEveryCurrentWriteRoute(String method, String path, AuditAction action, Long targetId) {
++        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
++
++        AuditTargetResolver.ResolvedAudit resolved = resolver.resolve(request).orElseThrow();
++
++        assertThat(resolved.action()).isEqualTo(action);
++        assertThat(resolved.targetId()).isEqualTo(targetId);
++    }
++
++    private static Stream<Arguments> routes() {
++        return Stream.of(
++            route("POST", "/api/sales/orders", AuditAction.SALES_CREATE, null),
++            route("PUT", "/api/sales/orders/11", AuditAction.SALES_UPDATE, 11L),
++            route("DELETE", "/api/sales/orders/11", AuditAction.SALES_DELETE, 11L),
++            route("POST", "/api/sales/orders/11/approve", AuditAction.SALES_APPROVE, 11L),
++            route("POST", "/api/sales/orders/11/ship", AuditAction.SALES_SHIP, 11L),
++            route("POST", "/api/purchase/orders", AuditAction.PURCHASE_CREATE, null),
++            route("PUT", "/api/purchase/orders/12", AuditAction.PURCHASE_UPDATE, 12L),
++            route("DELETE", "/api/purchase/orders/12", AuditAction.PURCHASE_DELETE, 12L),
++            route("POST", "/api/purchase/orders/12/approve", AuditAction.PURCHASE_APPROVE, 12L),
++            route("POST", "/api/purchase/orders/12/receive", AuditAction.PURCHASE_RECEIVE, 12L),
++            route("POST", "/api/inventory/stock-in", AuditAction.INVENTORY_STOCK_IN, null),
++            route("POST", "/api/inventory/stock-out", AuditAction.INVENTORY_STOCK_OUT, null),
++            route("POST", "/api/production/orders", AuditAction.PRODUCTION_CREATE, null),
++            route("PUT", "/api/production/orders/13", AuditAction.PRODUCTION_UPDATE, 13L),
++            route("DELETE", "/api/production/orders/13", AuditAction.PRODUCTION_DELETE, 13L),
++            route("POST", "/api/production/orders/13/release", AuditAction.PRODUCTION_RELEASE, 13L),
++            route("POST", "/api/production/orders/13/start", AuditAction.PRODUCTION_START, 13L),
++            route("POST", "/api/production/orders/13/pause", AuditAction.PRODUCTION_PAUSE, 13L),
++            route("POST", "/api/production/orders/13/complete", AuditAction.PRODUCTION_COMPLETE, 13L),
++            route("POST", "/api/finance/receivables/14/receive", AuditAction.FINANCE_RECEIVE, 14L),
++            route("POST", "/api/customers", AuditAction.CUSTOMER_CREATE, null),
++            route("PUT", "/api/customers/15", AuditAction.CUSTOMER_UPDATE, 15L),
++            route("DELETE", "/api/customers/15", AuditAction.CUSTOMER_DELETE, 15L),
++            route("POST", "/api/customers/15/enable", AuditAction.CUSTOMER_STATUS_CHANGE, 15L),
++            route("POST", "/api/customers/15/disable", AuditAction.CUSTOMER_STATUS_CHANGE, 15L),
++            route("POST", "/api/suppliers", AuditAction.SUPPLIER_CREATE, null),
++            route("PUT", "/api/suppliers/16", AuditAction.SUPPLIER_UPDATE, 16L),
++            route("DELETE", "/api/suppliers/16", AuditAction.SUPPLIER_DELETE, 16L),
++            route("POST", "/api/suppliers/16/enable", AuditAction.SUPPLIER_STATUS_CHANGE, 16L),
++            route("POST", "/api/suppliers/16/disable", AuditAction.SUPPLIER_STATUS_CHANGE, 16L),
++            route("POST", "/api/system/users", AuditAction.USER_CREATE, null),
++            route("PUT", "/api/system/users/17", AuditAction.USER_UPDATE, 17L),
++            route("DELETE", "/api/system/users/17", AuditAction.USER_DELETE, 17L),
++            route("POST", "/api/system/users/17/enable", AuditAction.USER_STATUS_CHANGE, 17L),
++            route("POST", "/api/system/users/17/disable", AuditAction.USER_STATUS_CHANGE, 17L),
++            route("POST", "/api/system/users/17/reset-password", AuditAction.USER_PASSWORD_RESET, 17L),
++            route("POST", "/api/auth/login", AuditAction.AUTH_LOGIN, null),
++            route("POST", "/api/auth/change-password", AuditAction.AUTH_CHANGE_PASSWORD, null)
++        );
++    }
++
++    private static Arguments route(String method, String path, AuditAction action, Long targetId) {
++        return Arguments.of(method, path, action, targetId);
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/snapshot-manifest.txt" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/snapshot-manifest.txt"
+index 0c6355a..aed033d 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10-fix-round-1/snapshot-manifest.txt"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10-fix-round-1/snapshot-manifest.txt"
+@@ -1,24 +1,24 @@
+ PRESENT	1E5E05A3F5709F65B0E7F9FFAEB55C062011153F1E433BE280E938621A639369	erp-server\src\main\java\com\example\erp\customer\dto\CustomerRequest.java
+ PRESENT	E17FB2391AA9614507338FA2C6B0178922986D94DFA1031234930EB3ABA00054	erp-server\src\main\java\com\example\erp\supplier\dto\SupplierRequest.java
+ PRESENT	FDF414BC222252FAEC8CE69C2B3FF8313ABDAA43A96945F56A701B71CEB3F837	erp-server\src\main\java\com\example\erp\system\dto\SysUserRequest.java
+-PRESENT	A057ABC8A3401AA670252A30742300EE8F985B06C685C5ABC4AAE7BDBED2B32E	erp-server\src\main\java\com\example\erp\customer\service\impl\CustomerServiceImpl.java
+-PRESENT	F429FB0EEAC09B2C987598446C097C923EAE00040EBFF3B1BDBF1892666A3EB9	erp-server\src\main\java\com\example\erp\supplier\service\impl\SupplierServiceImpl.java
+-PRESENT	9D5CDDBD692795C8123B0AD403ACAEE4F2C20B7E052021D48D8EDF814EC5E3D2	erp-server\src\main\java\com\example\erp\system\service\impl\SysUserServiceImpl.java
++PRESENT	FE49311BD07A2E63CEA88A18092F85BD81E1A543224281A142E11EEE12F32EF7	erp-server\src\main\java\com\example\erp\customer\service\impl\CustomerServiceImpl.java
++PRESENT	C6BCEB89A6BD2EB659D6E75AEE9A267F61983BEC35A6E8D3F4DB48C6DE1BFF46	erp-server\src\main\java\com\example\erp\supplier\service\impl\SupplierServiceImpl.java
++PRESENT	ECDFCD89967032A3B1020CBB07819027A468283BC94466C069A6E599C6878199	erp-server\src\main\java\com\example\erp\system\service\impl\SysUserServiceImpl.java
+ PRESENT	91047A46496958A9A342B4D7FFA81DED76B39A8816025FA8AE31A12ADDCF7325	erp-server\src\main\java\com\example\erp\customer\controller\CustomerController.java
+ PRESENT	0B9DCDAA89F0D1D9DD765CBF435E359170078A3537E2C9F44A40E1969105A9FE	erp-server\src\main\java\com\example\erp\supplier\controller\SupplierController.java
+-PRESENT	496BEDC361D756272CBFD7EBC5B8189657DFF0F3CEFE0F65AA5E0F08A4F578E7	erp-server\src\main\java\com\example\erp\system\controller\SysUserController.java
++PRESENT	964A33B511ABC5C567536C1A1A93CA474D8E462DE5150B5D158FEB0BCC76BD0E	erp-server\src\main\java\com\example\erp\system\controller\SysUserController.java
+ PRESENT	0210B7EE8F40156A86BC2B765B1A95AC94EC49D904F905E875CA0F19E2B52BFA	erp-server\src\main\java\com\example\erp\sales\controller\SalesOrderController.java
+ PRESENT	5AE7247B616BBF0DBF1067B69A257569C63012CBE03BA546410588647FD06810	erp-server\src\main\java\com\example\erp\purchase\controller\PurchaseOrderController.java
+ PRESENT	79E24D5E2AB3F935DBEB0AE3B5FB27D67CE557A0339FA3F00BAC3BAF56CC3CDD	erp-server\src\main\java\com\example\erp\production\controller\ProductionOrderController.java
+ PRESENT	6B708D2884B2545E1E86E8EE48E77D1C40A2EE456FB3C0798960B385129720B0	erp-server\src\main\java\com\example\erp\inventory\controller\InventoryController.java
+ PRESENT	CF4F3834F8CA7050E4B4C4B40833D7F5A93E210CC604F0CF13E84ACD4FDDAFA6	erp-server\src\main\java\com\example\erp\audit\AuditAction.java
+ PRESENT	F6AD7B41EF834AAF07B614CA33FB446AFC173B3BA214A7A119E95AD0C4249D9E	erp-server\src\main\java\com\example\erp\audit\AuditTargetResolver.java
+-PRESENT	E7F58B6915A8C18EE3AA29C136DB00DD4B9CC0D2FA8BAD119830008C04D35113	erp-server\src\main\java\com\example\erp\audit\AuditContext.java
++PRESENT	1BE34D8086070D019D8BAFAD00D5170EF8AD19B2663999710041E5906A0F3776	erp-server\src\main\java\com\example\erp\audit\AuditContext.java
+ PRESENT	CEEB6EBBDCD8FF285C460068DD89FBA043C01010C7E77CBD78D425517E8B9EB8	erp-server\src\main\java\com\example\erp\audit\AuditLogWriter.java
+-PRESENT	7341DA00883D2677A524E662D7F96662DF66E9A7ACA24EA6574061BA7188500A	erp-server\src\main\java\com\example\erp\audit\AuditLogFilter.java
++PRESENT	7C0A50C26273E409D7992816A5ECFBD212EB78D27AE08D7209876F0940DEBDCF	erp-server\src\main\java\com\example\erp\audit\AuditLogFilter.java
+ PRESENT	FBC0585E344A1A5A3AFFC4139A77AC5F4E192108E7DE4F177E72AD519647B99F	erp-server\src\main\java\com\example\erp\config\SecurityConfig.java
+ PRESENT	1657344DA9E99A30227092A5EC572F63D0ECB3DDCD5FCA58493FE919C1ED7331	erp-server\src\main\java\com\example\erp\common\GlobalExceptionHandler.java
+-PRESENT	C56982B2E683A7858FCF093E4D2421304E5D26808FD50636EDEDE4F9045F42D6	erp-server\src\test\java\com\example\erp\audit\AuditAndStatusIntegrationTest.java
++PRESENT	EC72DCFADF849023A1047D0DA8CDEE59DA1741B96FE980EDEBB8A777ABF50FAC	erp-server\src\test\java\com\example\erp\audit\AuditAndStatusIntegrationTest.java
++PRESENT	B6939573E109060387173566F156846BEF449FF984C85CE3FB21FC7E36897958	erp-server\src\test\java\com\example\erp\audit\AuditTargetResolverTest.java
++PRESENT	F9A3DF4247BDD788E0AB94F7F48D2A92D335B08396A3A9D562A08CD153C5C2CD	erp-server\src\test\java\com\example\erp\audit\AuditLogFilterTest.java
+ PRESENT	7320F2FC876EECE37C72C4E76F8E51E5C69C7C3D3ACBC5ACF146CD3C2A8E7EF8	erp-server\src\test\java\com\example\erp\ErpApiIntegrationTest.java
+-MISSING`t-`terp-server\src\test\java\com\example\erp\audit\AuditTargetResolverTest.java
+-MISSING`t-`terp-server\src\test\java\com\example\erp\audit\AuditLogFilterTest.java

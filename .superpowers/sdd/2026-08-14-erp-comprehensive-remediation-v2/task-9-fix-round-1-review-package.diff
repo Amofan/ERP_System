@@ -1,0 +1,324 @@
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/e2e/real-adapter.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/src/api/adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/components/common/BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/src/components/common/BusinessTablePage.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/src/mock/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/utils/request.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/src/utils/request.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/src/views/reports/sales.vue', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/export.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/tests/export.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/request.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/tests/request.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'E:\erp-houtai-management-system\.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-9-fix-round-1/erp-web/tests/sales-report.test.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/components/common/BusinessTablePage.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/components/common/BusinessTablePage.vue"
+index 5c08a4f..538e62d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/components/common/BusinessTablePage.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/components/common/BusinessTablePage.vue"
+@@ -4,6 +4,7 @@ import { Download, Plus, Search, Refresh } from '@element-plus/icons-vue'
+ import { ElMessage, ElMessageBox } from 'element-plus'
+ import type { BusinessPageConfig, BusinessRecord, FieldConfig, RowAction } from '@/types/common'
+ import { apiAdapter } from '@/api/adapter'
++import { wasRequestErrorNotified } from '@/utils/request'
+ import { downloadBlob, downloadCsv, formatMoney, formatNumber } from '@/utils/format'
+ import { hasAllowedPrecision } from '@/utils/validation'
+ import { useAuthStore } from '@/stores/auth'
+@@ -62,7 +63,9 @@ const exportRows = async () => {
+     const result = await apiAdapter.export(props.config.module, query as never)
+     if (apiAdapter.isMock) downloadCsv(`${props.config.title}-mock`, result as BusinessRecord[])
+     else downloadBlob(`${props.config.title}.xlsx`, result as Blob)
+-  } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '导出失败') }
++  } catch (exception) {
++    if (!wasRequestErrorNotified(exception)) ElMessage.error(exception instanceof Error ? exception.message : '导出失败')
++  }
+   finally { exporting.value = false }
+ }
+ const openDrawer = async (mode: 'create' | 'edit' | 'view', row: BusinessRecord | null = null) => {
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/utils/request.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/utils/request.ts"
+index 8f97789..24b113b 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/utils/request.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/utils/request.ts"
+@@ -6,6 +6,10 @@ import { pinia } from '@/stores'
+ import { useAuthStore } from '@/stores/auth'
+ 
+ const service = axios.create({ baseURL: '/api', timeout: 15000 })
++const notifiedRequestErrors = new WeakSet<object>()
++
++export const wasRequestErrorNotified = (error: unknown) =>
++  typeof error === 'object' && error !== null && notifiedRequestErrors.has(error)
+ 
+ service.interceptors.request.use((config) => {
+   const token = localStorage.getItem('erp_token')
+@@ -67,12 +71,14 @@ service.interceptors.response.use(
+   }) as never,
+   (async (error: AxiosError<{ message?: string } | Blob>) => {
+     const message = await errorMessage(error)
++    error.message = message
++    notifiedRequestErrors.add(error)
+     ElMessage.error(message)
+     if (error.response?.status === 401) {
+       clearAuthentication()
+       redirectToLogin()
+     }
+-    return Promise.reject(new Error(message))
++    return Promise.reject(error)
+   }) as never,
+ )
+ 
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/views/reports/sales.vue" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/views/reports/sales.vue"
+index 8260515..2742501 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/src/views/reports/sales.vue"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/src/views/reports/sales.vue"
+@@ -8,6 +8,7 @@ import { loadLookup } from '@/api/lookups'
+ import EmptyState from '@/components/common/EmptyState.vue'
+ import type { OptionItem } from '@/types/common'
+ import { downloadBlob, downloadCsv, formatMoney } from '@/utils/format'
++import { wasRequestErrorNotified } from '@/utils/request'
+ import EChart from '@/components/charts/EChart.vue'
+ 
+ const query = reactive<SalesReportQuery>({ page: 1, pageSize: 10, customer: '', category: '' })
+@@ -95,7 +96,9 @@ const exportReport = async () => {
+     const result = await apiAdapter.export('reports', reportQuery())
+     if (apiAdapter.isMock) downloadCsv('销售报表-mock', result as Record<string, unknown>[])
+     else downloadBlob('销售报表.xlsx', result as Blob)
+-  } catch (exception) { ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败') }
++  } catch (exception) {
++    if (!wasRequestErrorNotified(exception)) ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败')
++  }
+   finally { exporting.value = false }
+ }
+ const kpis = computed(() => data.value ? [
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/export.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/tests/export.test.ts"
+index 91f369f..63b0630 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/export.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/tests/export.test.ts"
+@@ -1,11 +1,14 @@
++import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
++import { AxiosError } from 'axios'
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+ import { flushPromises, mount } from '@vue/test-utils'
+ import { createPinia } from 'pinia'
+-import ElementPlus from 'element-plus'
++import ElementPlus, { ElMessage } from 'element-plus'
+ import BusinessTablePage from '@/components/common/BusinessTablePage.vue'
+ import SalesReport from '@/views/reports/sales.vue'
+ import { apiAdapter } from '@/api/adapter'
+ import { mockService, resetMockData } from '@/mock/service'
++import request, { requestBlob } from '@/utils/request'
+ import type { BusinessPageConfig, BusinessRecord, PageResult } from '@/types/common'
+ 
+ const formatMocks = vi.hoisted(() => ({ downloadBlob: vi.fn(), downloadCsv: vi.fn() }))
+@@ -43,8 +46,28 @@ const report = {
+   details: { total: 1, page: 1, pageSize: 10, records: [{ month: '2024-06', orderCount: 1, salesAmount: 100, costAmount: 60, grossProfit: 40, grossMargin: 40 }] },
+ }
+ 
++const axiosResponse = (config: InternalAxiosRequestConfig, data: unknown, status: number, headers: Record<string, string> = {}): AxiosResponse => ({
++  config,
++  data,
++  headers,
++  status,
++  statusText: 'Error',
++})
++
++const rejectBlob = (message: string, status = 400): AxiosAdapter => (config) => Promise.reject(new AxiosError(
++  `Request failed with status code ${status}`,
++  AxiosError.ERR_BAD_RESPONSE,
++  config,
++  undefined,
++  axiosResponse(config, new Blob([JSON.stringify({ message })], { type: 'application/json' }), status, { 'content-type': 'application/json' }),
++))
++
+ describe('Mock export lifecycle', () => {
++  const originalAdapter = request.defaults.adapter
++
+   beforeEach(() => {
++    localStorage.clear()
++    window.history.replaceState({}, '', '/')
+     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+     vi.stubGlobal('ResizeObserver', class {
+       observe() {}
+@@ -60,6 +83,7 @@ describe('Mock export lifecycle', () => {
+   })
+ 
+   afterEach(() => {
++    request.defaults.adapter = originalAdapter
+     resetMockData()
+     vi.useRealTimers()
+     vi.restoreAllMocks()
+@@ -160,4 +184,87 @@ describe('Mock export lifecycle', () => {
+     expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售报表-mock', report.details.records)
+     wrapper.unmount()
+   })
++
++  it('shows one message and restores busy after a rejected real business export', async () => {
++    request.defaults.adapter = rejectBlob('客户导出失败')
++    vi.spyOn(apiAdapter, 'export').mockImplementation(() => requestBlob({ method: 'get', url: '/export/customers' }) as never)
++    const message = vi.spyOn(ElMessage, 'error')
++    const wrapper = mount(BusinessTablePage, {
++      attachTo: document.body,
++      props: { config },
++      global: { plugins: [createPinia(), ElementPlus] },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await vi.waitFor(() => expect(exportButton.attributes('disabled')).toBeUndefined())
++
++    expect(message).toHaveBeenCalledTimes(1)
++    expect(message).toHaveBeenCalledWith('客户导出失败')
++    wrapper.unmount()
++  })
++
++  it('shows one timeout message and restores busy after a rejected real report export', async () => {
++    request.defaults.adapter = (config) => Promise.reject(new AxiosError(
++      'timeout of 15000ms exceeded',
++      AxiosError.ECONNABORTED,
++      config,
++    ))
++    vi.spyOn(apiAdapter, 'export').mockImplementation(() => requestBlob({ method: 'get', url: '/reports/sales/export' }) as never)
++    const message = vi.spyOn(ElMessage, 'error')
++    const wrapper = mount(SalesReport, {
++      attachTo: document.body,
++      global: { plugins: [ElementPlus], stubs: { EChart: true } },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await vi.waitFor(() => expect(exportButton.attributes('disabled')).toBeUndefined())
++
++    expect(message).toHaveBeenCalledTimes(1)
++    expect(message).toHaveBeenCalledWith('请求超时，请稍后重试')
++    wrapper.unmount()
++  })
++
++  it('shows one message, redirects and restores busy after a rejected real 401 export', async () => {
++    request.defaults.adapter = rejectBlob('登录已过期', 401)
++    vi.spyOn(apiAdapter, 'export').mockImplementation(() => requestBlob({ method: 'get', url: '/export/customers' }) as never)
++    const message = vi.spyOn(ElMessage, 'error')
++    const wrapper = mount(BusinessTablePage, {
++      attachTo: document.body,
++      props: { config },
++      global: { plugins: [createPinia(), ElementPlus] },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await vi.waitFor(() => expect(exportButton.attributes('disabled')).toBeUndefined())
++
++    expect(message).toHaveBeenCalledTimes(1)
++    expect(message).toHaveBeenCalledWith('登录已过期')
++    expect(window.location.pathname).toBe('/login')
++    wrapper.unmount()
++  })
++
++  it('keeps one page-owned message and restores busy for a rejected Mock export', async () => {
++    vi.spyOn(apiAdapter, 'export').mockRejectedValue(new Error('Mock 导出失败'))
++    const message = vi.spyOn(ElMessage, 'error')
++    const wrapper = mount(BusinessTablePage, {
++      attachTo: document.body,
++      props: { config },
++      global: { plugins: [createPinia(), ElementPlus] },
++    })
++    await flushPromises()
++    const exportButton = wrapper.findAll('button').find((button) => button.text() === '导出')!
++
++    await exportButton.trigger('click')
++    await vi.waitFor(() => expect(exportButton.attributes('disabled')).toBeUndefined())
++
++    expect(message).toHaveBeenCalledTimes(1)
++    expect(message).toHaveBeenCalledWith('Mock 导出失败')
++    wrapper.unmount()
++  })
+ })
+diff --git "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/request.test.ts" "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/tests/request.test.ts"
+index 8bae23f..2c2fa3d 100644
+--- "a/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9/erp-web/tests/request.test.ts"
++++ "b/E:\\erp-houtai-management-system\\.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-9-fix-round-1/erp-web/tests/request.test.ts"
+@@ -53,25 +53,54 @@ describe('requestBlob', () => {
+   })
+ 
+   it('extracts the backend message from a JSON error Blob', async () => {
+-    const adapter: AxiosAdapter = (config) => rejectResponse(
+-      config,
+-      new Blob([JSON.stringify({ message: '导出条件无效' })], { type: 'application/json' }),
+-      400,
+-      { 'content-type': 'application/json;charset=UTF-8' },
+-    )
++    let originalError!: AxiosError
++    const adapter: AxiosAdapter = (config) => {
++      originalError = new AxiosError(
++        'Request failed with status code 400',
++        AxiosError.ERR_BAD_RESPONSE,
++        config,
++        undefined,
++        response(
++          config,
++          new Blob([JSON.stringify({ message: '导出条件无效' })], { type: 'application/json' }),
++          400,
++          { 'content-type': 'application/json;charset=UTF-8' },
++        ),
++      )
++      return Promise.reject(originalError)
++    }
+     request.defaults.adapter = adapter
+ 
+-    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('导出条件无效')
++    const caught = await requestBlob({ method: 'get', url: '/export/customers' }).catch((error: unknown) => error)
++    expect(caught).toBe(originalError)
++    expect(caught).toMatchObject({ message: '导出条件无效', code: AxiosError.ERR_BAD_RESPONSE })
++    expect((caught as AxiosError).response?.status).toBe(400)
+   })
+ 
+   it('normalizes timeout failures', async () => {
+-    request.defaults.adapter = (config) => Promise.reject(new AxiosError(
+-      'timeout of 15000ms exceeded',
+-      AxiosError.ECONNABORTED,
+-      config,
+-    ))
++    let originalError!: AxiosError
++    request.defaults.adapter = (config) => {
++      originalError = new AxiosError('timeout of 15000ms exceeded', AxiosError.ECONNABORTED, config)
++      return Promise.reject(originalError)
++    }
+ 
+-    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('请求超时，请稍后重试')
++    const caught = await requestBlob({ method: 'get', url: '/export/customers' }).catch((error: unknown) => error)
++    expect(caught).toBe(originalError)
++    expect(caught).toMatchObject({ message: '请求超时，请稍后重试', code: AxiosError.ECONNABORTED })
++  })
++
++  it('preserves a normal network Axios error while normalizing its user-facing message', async () => {
++    const cause = new TypeError('socket closed')
++    let originalError!: AxiosError
++    request.defaults.adapter = (config) => {
++      originalError = new AxiosError('Network Error', AxiosError.ERR_NETWORK, config, undefined, undefined)
++      originalError.cause = cause
++      return Promise.reject(originalError)
++    }
++
++    const caught = await requestBlob({ method: 'get', url: '/export/customers' }).catch((error: unknown) => error)
++    expect(caught).toBe(originalError)
++    expect(caught).toMatchObject({ message: 'Network Error', code: AxiosError.ERR_NETWORK, cause })
+   })
+ 
+   it('clears the auth store and redirects to login after a 401 Blob response', async () => {
+@@ -88,7 +117,10 @@ describe('requestBlob', () => {
+       { 'content-type': 'application/json' },
+     )) as AxiosAdapter
+ 
+-    await expect(requestBlob({ method: 'get', url: '/export/customers' })).rejects.toThrow('登录已过期')
++    const caught = await requestBlob({ method: 'get', url: '/export/customers' }).catch((error: unknown) => error)
++    expect(caught).toBeInstanceOf(AxiosError)
++    expect(caught).toMatchObject({ message: '登录已过期', code: AxiosError.ERR_BAD_RESPONSE })
++    expect((caught as AxiosError).response?.status).toBe(401)
+     expect(auth.isAuthenticated).toBe(false)
+     expect(auth.user).toBeNull()
+     expect(localStorage.getItem('erp_token')).toBeNull()

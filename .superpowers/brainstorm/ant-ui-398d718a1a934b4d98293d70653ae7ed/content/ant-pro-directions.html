@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP UI 方向</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: #1f2937; background: #f5f7fa; }
+    header { padding: 32px max(24px, calc((100vw - 1280px) / 2)); background: #fff; border-bottom: 1px solid #e5e7eb; }
+    h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: 0; }
+    header p { margin: 8px 0 0; color: #667085; font-size: 14px; }
+    main { max-width: 1280px; margin: 28px auto; padding: 0 24px 40px; }
+    .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .option { border: 1px solid #d9e1ea; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; box-shadow: 0 1px 2px rgba(16,24,40,.04); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .option:hover, .option.selected { border-color: #1677ff; box-shadow: 0 10px 26px rgba(22,119,255,.14); transform: translateY(-2px); }
+    .preview { height: 285px; overflow: hidden; background: #f7f9fc; }
+    .meta { padding: 17px 18px 19px; }
+    .meta h2 { margin: 0 0 7px; font-size: 16px; }
+    .meta p { min-height: 40px; margin: 0; color: #667085; font-size: 13px; line-height: 1.55; }
+    .tag { display: inline-flex; margin-top: 12px; padding: 3px 8px; border-radius: 4px; color: #0f5fd7; background: #e6f4ff; font-size: 12px; }
+    .shell { display: grid; grid-template-columns: 74px 1fr; height: 100%; }
+    .side { padding: 15px 9px; background: #001529; color: #b9c6d4; }
+    .brand { width: 26px; height: 26px; margin: 0 auto 20px; display: grid; place-items: center; border-radius: 6px; color: #fff; background: #1677ff; font-size: 15px; font-weight: 700; }
+    .nav { height: 29px; margin: 8px 0; border-radius: 4px; }
+    .nav.active { background: #1677ff; }
+    .content { min-width: 0; background: #f5f7fa; }
+    .top { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #526071; background: #fff; border-bottom: 1px solid #eef0f3; font-size: 9px; }
+    .crumb { font-weight: 600; color: #344054; }
+    .dots { letter-spacing: 3px; color: #98a2b3; }
+    .workspace { padding: 13px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr 58px; gap: 7px; padding: 10px; background: #fff; border: 1px solid #edf0f3; border-radius: 7px 7px 0 0; }
+    .input { height: 25px; border: 1px solid #d9e1ea; border-radius: 4px; background: #fff; }
+    .button { display: grid; place-items: center; border-radius: 4px; color: #fff; background: #1677ff; font-size: 9px; }
+    .table { padding: 10px; background: #fff; border: 1px solid #edf0f3; border-top: 0; }
+    .thead, .row { display: grid; grid-template-columns: 1.2fr 1.6fr .8fr .8fr; align-items: center; column-gap: 7px; }
+    .thead { height: 29px; padding: 0 8px; color: #526071; background: #fafafa; font-size: 8px; font-weight: 600; }
+    .row { height: 34px; padding: 0 8px; border-bottom: 1px solid #f0f2f5; color: #667085; font-size: 8px; }
+    .pill { width: 23px; height: 12px; border-radius: 3px; background: #f6ffed; }
+    .density .side { background: #132238; }
+    .density .nav { margin: 5px 0; height: 25px; }
+    .density .top { height: 42px; }
+    .density .workspace { padding: 9px; }
+    .density .filters { grid-template-columns: 1fr 1fr 1fr 54px; padding: 8px; border-radius: 4px 4px 0 0; }
+    .density .input { height: 22px; }
+    .density .thead { height: 25px; }
+    .density .row { height: 27px; }
+    .density .table { padding: 8px; }
+    .density .button { background: #0969da; }
+    .soft .side { background: linear-gradient(#102a43, #183b56); }
+    .soft .brand { border-radius: 50%; background: #2563eb; }
+    .soft .content { background: #f6f8fb; }
+    .soft .top { height: 50px; }
+    .soft .workspace { padding: 14px; }
+    .soft .filters { display: flex; padding: 11px; border-radius: 10px; box-shadow: 0 5px 14px rgba(15,23,42,.04); }
+    .soft .input { flex: 1; height: 26px; }
+    .soft .button { width: 54px; background: #2f80ed; }
+    .soft .table { margin-top: 10px; border-radius: 10px; border-top: 1px solid #edf0f3; box-shadow: 0 5px 14px rgba(15,23,42,.035); }
+    .soft .thead { background: #f4f7fb; }
+    @media (max-width: 860px) { .options { grid-template-columns: 1fr; } .preview { height: 250px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>选择统一的 ERP 视觉方向</h1>
+    <p>三种方案都保留截图中的深色导航与蓝色主操作；差别在于信息密度、卡片边界和空间节奏。</p>
+  </header>
+  <main>
+    <div class="options">
+      <article class="option" data-choice="pro-standard" onclick="toggleSelect(this)">
+        <div class="preview"><div class="shell"><aside class="side"><div class="brand">E</div><div class="nav active"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div></aside><div class="content"><div class="top"><span class="crumb">客户管理 / 客户列表</span><span class="dots">···</span></div><div class="workspace"><div class="filters"><div class="input"></div><div class="input"></div><div class="button">查询</div></div><div class="table"><div class="thead"><span>客户编码</span><span>客户名称</span><span>状态</span><span>操作</span></div><div class="row"><span>C0001</span><span>北京科技有限公司</span><i class="pill"></i><span>查看 编辑</span></div><div class="row"><span>C0002</span><span>上海贸易有限公司</span><i class="pill"></i><span>查看 编辑</span></div><div class="row"><span>C0003</span><span>广州电子有限公司</span><i class="pill"></i><span>查看 编辑</span></div></div></div></div></div></div>
+        <div class="meta"><h2>A. Ant Design Pro 标准</h2><p>推荐。8px 卡片、清晰分区、标准表格密度，最接近你给的参考图，也适合长期扩展。</p><span class="tag">推荐采用</span></div>
+      </article>
+      <article class="option" data-choice="pro-dense" onclick="toggleSelect(this)">
+        <div class="preview"><div class="shell density"><aside class="side"><div class="brand">E</div><div class="nav active"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div></aside><div class="content"><div class="top"><span class="crumb">采购管理 / 采购订单</span><span class="dots">···</span></div><div class="workspace"><div class="filters"><div class="input"></div><div class="input"></div><div class="input"></div><div class="button">查询</div></div><div class="table"><div class="thead"><span>订单编号</span><span>供应商</span><span>状态</span><span>操作</span></div><div class="row"><span>PO240601</span><span>广州恒源贸易</span><i class="pill"></i><span>查看</span></div><div class="row"><span>PO240602</span><span>深圳协创物料</span><i class="pill"></i><span>查看</span></div><div class="row"><span>PO240603</span><span>上海华信贸易</span><i class="pill"></i><span>查看</span></div><div class="row"><span>PO240604</span><span>北京金象有限公司</span><i class="pill"></i><span>查看</span></div></div></div></div></div></div>
+        <div class="meta"><h2>B. 高密度业务台</h2><p>减少内边距和行高，单屏可看到更多订单。适合重度录入，但视觉呼吸感会更弱。</p><span class="tag">效率优先</span></div>
+      </article>
+      <article class="option" data-choice="pro-soft" onclick="toggleSelect(this)">
+        <div class="preview"><div class="shell soft"><aside class="side"><div class="brand">E</div><div class="nav active"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div><div class="nav"></div></aside><div class="content"><div class="top"><span class="crumb">报表中心 / 销售报表</span><span class="dots">···</span></div><div class="workspace"><div class="filters"><div class="input"></div><div class="input"></div><div class="button">查询</div></div><div class="table"><div class="thead"><span>月份</span><span>销售金额</span><span>毛利率</span><span>操作</span></div><div class="row"><span>2024-06</span><span>¥186,200</span><i class="pill"></i><span>查看</span></div><div class="row"><span>2024-05</span><span>¥154,600</span><i class="pill"></i><span>查看</span></div><div class="row"><span>2024-04</span><span>¥143,800</span><i class="pill"></i><span>查看</span></div></div></div></div></div></div>
+        <div class="meta"><h2>C. 柔和数据看板</h2><p>卡片阴影和更圆的视觉会让报表更轻松，但和截图中的操作后台气质略有偏离。</p><span class="tag">展示优先</span></div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

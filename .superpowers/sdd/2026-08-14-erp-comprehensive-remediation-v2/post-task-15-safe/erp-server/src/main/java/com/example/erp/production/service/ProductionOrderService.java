@@ -1,0 +1,3 @@
+package com.example.erp.production.service;
+import com.example.erp.common.PageQuery; import com.example.erp.common.PageResult; import com.example.erp.production.dto.ProductionOrderRequest; import com.example.erp.production.vo.ProductionOrderVO;
+public interface ProductionOrderService { PageResult<ProductionOrderVO> list(PageQuery query); ProductionOrderVO get(Long id); ProductionOrderVO create(ProductionOrderRequest request); ProductionOrderVO update(Long id, ProductionOrderRequest request); void delete(Long id); ProductionOrderVO release(Long id); ProductionOrderVO start(Long id); ProductionOrderVO pause(Long id); ProductionOrderVO complete(Long id); }

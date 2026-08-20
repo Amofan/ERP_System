@@ -1,0 +1,203 @@
+import type { BusinessRecord } from '@/types/common'
+
+const customers = [
+  '北京科技有限公司',
+  '上海贸易有限公司',
+  '广州电子有限公司',
+  '深圳创新科技有限公司',
+  '杭州软件有限公司',
+  '南京智能装备有限公司',
+  '苏州精密制造有限公司',
+]
+
+const suppliers = [
+  '广州恒源贸易有限公司',
+  '深圳协创物料有限公司',
+  '上海华信贸易有限公司',
+  '北京金象有限公司',
+  '杭州新材料有限公司',
+  '苏州精工科技有限公司',
+  '青岛海联供应链有限公司',
+]
+
+const products = [
+  ['电子元器件A', '电子元器件', '型号A-01', '个'],
+  ['机械零部件B', '机械零件', '型号B-02', '个'],
+  ['办公用品C', '办公用品', '型号C-03', '盒'],
+  ['原材料D', '原材料', '型号D-04', '吨'],
+  ['电子元器件E', '电子元器件', '型号E-05', '个'],
+  ['包装材料F', '包装材料', '型号F-06', '箱'],
+  ['机械零部件G', '机械零件', '型号G-07', '个'],
+]
+
+const contacts = ['张三', '李四', '王五', '赵六', '孙七', '周八', '吴九']
+const roles = ['销售经理', '销售主管', '采购经理', '仓库主管', '生产主管', '财务主管', '系统管理员']
+const departments = ['销售部', '采购部', '仓储部', '生产部', '财务部', '管理部']
+const isoDate = (offset: number) => `2024-${String(6 - Math.floor(offset / 26)).padStart(2, '0')}-${String(1 + (offset % 26)).padStart(2, '0')}`
+
+export const createSeedData = (): Record<string, BusinessRecord[]> => {
+  const salesStatuses = ['PENDING_REVIEW', 'APPROVED', 'PENDING_SHIP', 'SHIPPED', 'COMPLETED', 'CANCELLED']
+  const purchaseStatuses = ['PENDING_REVIEW', 'APPROVED', 'PENDING_RECEIVE', 'RECEIVED', 'COMPLETED']
+  const productionStatuses = ['PENDING', 'IN_PROGRESS', 'PAUSED', 'COMPLETED', 'CANCELLED']
+  const receivableStatuses = ['UNPAID', 'PARTIAL', 'PAID', 'OVERDUE']
+
+  return {
+    sales: Array.from({ length: 42 }, (_, i) => ({
+      id: i + 1,
+      orderNo: `SO202406${String(i + 1).padStart(4, '0')}`,
+      customerId: (i % customers.length) + 1,
+      customerName: customers[i % customers.length],
+      totalAmount: [23456, 45678, 12345, 67890, 34567, 56789, 78901][i % 7] + i * 18,
+      orderDate: isoDate(i),
+      deliveryDate: isoDate(i + 9),
+      status: salesStatuses[i % salesStatuses.length],
+      productName: products[i % products.length][0],
+      category: products[i % products.length][1],
+      salesperson: i % 3 === 0 ? '张管理员' : i % 3 === 1 ? '张三' : '李四',
+      quantity: 20 + i,
+      unitPrice: 680 + i * 5,
+      discount: 100,
+      remark: i % 3 === 0 ? '优先安排交付' : '',
+    })),
+    purchase: Array.from({ length: 37 }, (_, i) => ({
+      id: i + 1,
+      orderNo: `PO202406${String(i + 1).padStart(4, '0')}`,
+      supplierId: (i % suppliers.length) + 1,
+      supplierName: suppliers[i % suppliers.length],
+      totalAmount: [34567, 56789, 23456, 78901, 12345, 45678, 67890][i % 7] + i * 24,
+      orderDate: isoDate(i),
+      expectedArrivalDate: isoDate(i + 10),
+      status: purchaseStatuses[i % purchaseStatuses.length],
+      remark: i % 4 === 0 ? '到货前联系仓库' : '',
+    })),
+    inventory: Array.from({ length: 50 }, (_, i) => {
+      const quantity = [45, 68, 120, 30, 25, 200, 55][i % 7]
+      const availableQuantity = [40, 65, 115, 25, 20, 198, 50][i % 7]
+      const warningThreshold = i % 5 === 0 ? 45 : i % 5 === 1 ? 70 : 20
+      return {
+        id: i + 1,
+        sku: `P${String(i + 1001)}`,
+        productName: products[i % products.length][0],
+        category: products[i % products.length][1],
+        specification: products[i % products.length][2],
+        unit: products[i % products.length][3],
+        quantity,
+        availableQuantity,
+        warningThreshold,
+        status: availableQuantity <= 0 ? 'OUT_OF_STOCK' : availableQuantity <= warningThreshold ? 'WARNING' : 'NORMAL',
+      }
+    }),
+    production: Array.from({ length: 28 }, (_, i) => ({
+      id: i + 1,
+      orderNo: `MO202406${String(i + 1).padStart(4, '0')}`,
+      productName: `产品${String.fromCharCode(65 + (i % 7))}`,
+      plannedQuantity: [1000, 2000, 1500, 800, 1200, 600, 300][i % 7],
+      plannedStartDate: isoDate(i),
+      plannedEndDate: isoDate(i + 8),
+      status: productionStatuses[i % productionStatuses.length],
+      remark: '',
+    })),
+    receivables: Array.from({ length: 33 }, (_, i) => {
+      const receivableAmount = [23456, 45678, 12345, 67890, 34567, 56789, 78901][i % 7]
+      const status = receivableStatuses[i % receivableStatuses.length]
+      const receivedAmount = status === 'PAID' ? receivableAmount : status === 'PARTIAL' ? Math.round(receivableAmount * 0.55) : 0
+      return {
+        id: i + 1,
+        billNo: `AR202406${String(i + 1).padStart(4, '0')}`,
+        customerId: (i % customers.length) + 1,
+        customerName: customers[i % customers.length],
+        receivableAmount,
+        receivedAmount,
+        outstandingAmount: receivableAmount - receivedAmount,
+        dueDate: isoDate(i + 8),
+        status,
+      }
+    }),
+    customers: Array.from({ length: 42 }, (_, i) => ({
+      id: i + 1,
+      customerCode: `C${String(i + 1).padStart(4, '0')}`,
+      customerName: customers[i % customers.length],
+      customerType: ['制造企业', '贸易企业', '科技企业'][i % 3],
+      contactName: contacts[i % contacts.length],
+      phone: `138${String(10000000 + i * 7919).slice(-8)}`,
+      status: i % 9 === 8 ? 'DISABLED' : 'ACTIVE',
+      address: ['北京市海淀区', '上海市浦东新区', '广州市天河区'][i % 3],
+      remark: '',
+    })),
+    suppliers: Array.from({ length: 35 }, (_, i) => ({
+      id: i + 1,
+      supplierCode: `S${String(i + 1).padStart(4, '0')}`,
+      supplierName: suppliers[i % suppliers.length],
+      supplierType: ['原材料供应商', '设备供应商', '服务供应商'][i % 3],
+      contactName: contacts[(i + 2) % contacts.length],
+      phone: `136${String(20000000 + i * 6151).slice(-8)}`,
+      status: i % 11 === 10 ? 'DISABLED' : 'ACTIVE',
+      address: ['广州市白云区', '深圳市南山区', '苏州市工业园区'][i % 3],
+      remark: '',
+    })),
+    users: Array.from({ length: 36 }, (_, i) => ({
+      id: i + 1,
+      username: i === 0 ? 'admin' : ['zhangsan', 'lisi', 'wangwu', 'zhaoliu', 'sunqi', 'zhouba'][i % 6] + (i > 6 ? i : ''),
+      realName: i === 0 ? '张管理员' : contacts[i % contacts.length],
+      role: i === 0 ? '系统管理员' : roles[i % roles.length],
+      phone: `138${String(30000000 + i * 3571).slice(-8)}`,
+      department: departments[i % departments.length],
+      deptId: (i % departments.length) + 1,
+      status: i % 12 === 11 ? 'DISABLED' : 'ACTIVE',
+      lastLoginAt: `2024-06-${String(1 + (i % 26)).padStart(2, '0')} 09:30:00`,
+    })),
+  }
+}
+
+export const dashboardData = {
+  summary: [
+    { key: 'salesOrderAmount', label: '销售订单金额', value: 1234567, change: 12.5, icon: 'ShoppingCart', color: '#4c8dff' },
+    { key: 'purchaseOrderAmount', label: '采购订单金额', value: 890123, change: -3.2, icon: 'ShoppingBag', color: '#21b890' },
+    { key: 'inventoryValue', label: '库存总价值', value: 2345678, change: 8.1, icon: 'Box', color: '#7c5cfc' },
+    { key: 'receivableAmount', label: '应收账款', value: 456789, change: 15.3, icon: 'Wallet', color: '#f59e0b' },
+    { key: 'payableAmount', label: '应付账款', value: 321456, change: -2.1, icon: 'CreditCard', color: '#ef5b63' },
+    { key: 'productionOrderCount', label: '生产订单数', value: 156, change: -5.4, icon: 'SetUp', color: '#6f9dfb', count: true },
+  ],
+  salesTrend: [560000, 730000, 910000, 810000, 780000, 920000, 850000, 860000, 930000],
+  months: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09'],
+  productRatio: [
+    { name: '电子产品', value: 26 },
+    { name: '机械设备', value: 20.7 },
+    { name: '办公用品', value: 16.4 },
+    { name: '原材料', value: 12.3 },
+    { name: '其他', value: 24.6 },
+  ],
+  todos: [
+    { label: '待审核销售订单', count: 12, color: '#ef4444' },
+    { label: '待审核采购订单', count: 6, color: '#f59e0b' },
+    { label: '库存预警', count: 5, color: '#ef4444' },
+    { label: '待处理生产任务', count: 7, color: '#7c5cfc' },
+    { label: '待收款账款', count: 9, color: '#21b890' },
+  ],
+}
+
+export const reportData = {
+  summary: [
+    { label: '销售总额', value: 1234567, format: 'money' },
+    { label: '销售成本', value: 789123, format: 'money' },
+    { label: '毛利额', value: 445444, format: 'money' },
+    { label: '毛利率', value: 36.11, format: 'percent' },
+  ],
+  months: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'],
+  sales: [128000, 176000, 138000, 169000, 165000, 218000],
+  costs: [82000, 110000, 93000, 106000, 111000, 145000],
+  categories: [
+    { name: '电子产品', value: 26 },
+    { name: '机械设备', value: 20.7 },
+    { name: '办公用品', value: 16.4 },
+    { name: '原材料', value: 12.3 },
+    { name: '其他', value: 24.6 },
+  ],
+  customerTop: customers.slice(0, 6).map((name, index) => ({ name, value: 260000 - index * 28000 })),
+  details: ['2024-06','2024-05','2024-04','2024-03','2024-02','2024-01'].map((month, index) => {
+    const salesAmount = [218000,165000,169000,138000,176000,128000][index]
+    const costAmount = [145000,111000,106000,93000,110000,82000][index]
+    const grossProfit = salesAmount - costAmount
+    return { month, orderCount: [38,31,30,26,33,25][index], salesAmount, costAmount, grossProfit, grossMargin: Number((grossProfit / salesAmount * 100).toFixed(2)) }
+  }),
+}

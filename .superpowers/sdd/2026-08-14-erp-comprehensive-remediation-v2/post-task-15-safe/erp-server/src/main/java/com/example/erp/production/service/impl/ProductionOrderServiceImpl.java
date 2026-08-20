@@ -1,0 +1,22 @@
+package com.example.erp.production.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper; import com.baomidou.mybatisplus.extension.plugins.pagination.Page; import com.example.erp.common.BusinessException; import com.example.erp.common.OrderNumbers; import com.example.erp.common.PageQuery; import com.example.erp.common.PageResult; import com.example.erp.common.vo.PageVOMapper; import com.example.erp.production.dto.ProductionOrderRequest; import com.example.erp.production.entity.ProductionOrder; import com.example.erp.production.mapper.ProductionOrderMapper; import com.example.erp.production.service.ProductionOrderService; import com.example.erp.production.vo.ProductionOrderVO; import com.example.erp.production.vo.ProductionOrderVOAssembler; import lombok.RequiredArgsConstructor; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional;
+import com.example.erp.common.CurrentUser;
+
+@Service @RequiredArgsConstructor
+public class ProductionOrderServiceImpl implements ProductionOrderService {
+    private final ProductionOrderMapper mapper;
+    public PageResult<ProductionOrderVO> list(PageQuery q){LambdaQueryWrapper<ProductionOrder>w=new LambdaQueryWrapper<>();w.like(has(q.getOrderNo()),ProductionOrder::getOrderNo,q.getOrderNo()).like(has(q.getProductName()),ProductionOrder::getProductName,q.getProductName()).like(has(q.getKeyword()),ProductionOrder::getProductName,q.getKeyword()).eq(has(q.getStatus()),ProductionOrder::getStatus,q.getStatus()).ge(q.getStartDate()!=null,ProductionOrder::getPlannedStartDate,q.getStartDate()).le(q.getEndDate()!=null,ProductionOrder::getPlannedEndDate,q.getEndDate()).orderByDesc(ProductionOrder::getId);return PageVOMapper.map(PageResult.of(mapper.selectPage(new Page<>(q.getPage(),q.getPageSize()),w)),ProductionOrderVOAssembler::from);}
+    public ProductionOrderVO get(Long id){return ProductionOrderVOAssembler.from(required(id));}
+    @Transactional public ProductionOrderVO create(ProductionOrderRequest r){validate(r);ProductionOrder o=new ProductionOrder();apply(o,r);o.setOrderNo(OrderNumbers.next("MO"));o.setStatus("PENDING");o.setCreatedBy(CurrentUser.id());mapper.insert(o);return ProductionOrderVOAssembler.from(o);}
+    @Transactional public ProductionOrderVO update(Long id,ProductionOrderRequest r){ProductionOrder o=required(id);if(!java.util.List.of("PENDING","RELEASED","PAUSED").contains(o.getStatus()))throw new BusinessException("当前状态不能编辑");validate(r);apply(o,r);mapper.updateById(o);return ProductionOrderVOAssembler.from(o);}
+    @Transactional public void delete(Long id){ProductionOrder o=required(id);if(!java.util.List.of("PENDING","CANCELLED").contains(o.getStatus()))throw new BusinessException("仅待下达或已取消订单可删除");mapper.deleteById(id);}
+    @Transactional public ProductionOrderVO release(Long id){transition(id,"PENDING","RELEASED","当前状态不能下达");return get(id);}
+    @Transactional public ProductionOrderVO start(Long id){ProductionOrder o=required(id);if(!java.util.List.of("RELEASED","PAUSED").contains(o.getStatus()))throw new BusinessException("当前状态不能开始生产");transition(id,o.getStatus(),"IN_PROGRESS","状态已变化，请刷新后重试");return get(id);}
+    @Transactional public ProductionOrderVO pause(Long id){transition(id,"IN_PROGRESS","PAUSED","仅生产中订单可暂停");return get(id);}
+    @Transactional public ProductionOrderVO complete(Long id){transition(id,"IN_PROGRESS","COMPLETED","仅生产中订单可完成");return get(id);}
+    private void transition(Long id,String from,String to,String error){int n=mapper.update(null,new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<ProductionOrder>().eq(ProductionOrder::getId,id).eq(ProductionOrder::getStatus,from).set(ProductionOrder::getStatus,to));if(n!=1){required(id);throw new BusinessException(error);}}
+    private ProductionOrder required(Long id){ProductionOrder o=mapper.selectById(id);if(o==null)throw new BusinessException("生产订单不存在");return o;} private boolean has(String s){return s!=null&&!s.isBlank();}
+    private void validate(ProductionOrderRequest r){if(r.plannedEndDate().isBefore(r.plannedStartDate()))throw new BusinessException("计划结束日期不能早于开始日期");}
+    private void apply(ProductionOrder o,ProductionOrderRequest r){o.setProductName(r.productName());o.setPlannedQuantity(r.plannedQuantity());o.setPlannedStartDate(r.plannedStartDate());o.setPlannedEndDate(r.plannedEndDate());o.setRemark(r.remark());}
+}

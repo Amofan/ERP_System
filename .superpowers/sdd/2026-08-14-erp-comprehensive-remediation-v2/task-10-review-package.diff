@@ -1,0 +1,1555 @@
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\pre-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditAction.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditContext.java', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditAction.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditAction.java"
+new file mode 100644
+index 0000000..faba95e
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditAction.java"
+@@ -0,0 +1,54 @@
++package com.example.erp.audit;
++
++public enum AuditAction {
++    SALES_CREATE("sales.create"),
++    SALES_UPDATE("sales.update"),
++    SALES_DELETE("sales.delete"),
++    SALES_APPROVE("sales.approve"),
++    SALES_SHIP("sales.ship"),
++    PURCHASE_CREATE("purchase.create"),
++    PURCHASE_UPDATE("purchase.update"),
++    PURCHASE_DELETE("purchase.delete"),
++    PURCHASE_APPROVE("purchase.approve"),
++    PURCHASE_RECEIVE("purchase.receive"),
++    INVENTORY_STOCK_IN("inventory.stock_in"),
++    INVENTORY_STOCK_OUT("inventory.stock_out"),
++    PRODUCTION_CREATE("production.create"),
++    PRODUCTION_UPDATE("production.update"),
++    PRODUCTION_DELETE("production.delete"),
++    PRODUCTION_RELEASE("production.release"),
++    PRODUCTION_START("production.start"),
++    PRODUCTION_PAUSE("production.pause"),
++    PRODUCTION_COMPLETE("production.complete"),
++    FINANCE_RECEIVE("finance.receive"),
++    CUSTOMER_CREATE("customer.create"),
++    CUSTOMER_UPDATE("customer.update"),
++    CUSTOMER_DELETE("customer.delete"),
++    CUSTOMER_STATUS_CHANGE("customer.status_change"),
++    SUPPLIER_CREATE("supplier.create"),
++    SUPPLIER_UPDATE("supplier.update"),
++    SUPPLIER_DELETE("supplier.delete"),
++    SUPPLIER_STATUS_CHANGE("supplier.status_change"),
++    USER_CREATE("user.create"),
++    USER_UPDATE("user.update"),
++    USER_DELETE("user.delete"),
++    USER_STATUS_CHANGE("user.status_change"),
++    USER_ROLE_CHANGE("user.role_change"),
++    USER_PASSWORD_RESET("user.password_reset"),
++    AUTH_LOGIN("auth.login"),
++    AUTH_CHANGE_PASSWORD("auth.change_password");
++
++    private final String code;
++
++    AuditAction(String code) {
++        this.code = code;
++    }
++
++    public String code() {
++        return code;
++    }
++
++    public String module() {
++        return code.substring(0, code.indexOf('.'));
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditContext.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditContext.java"
+new file mode 100644
+index 0000000..a854bb5
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditContext.java"
+@@ -0,0 +1,38 @@
++package com.example.erp.audit;
++
++public final class AuditContext {
++    private static final ThreadLocal<State> STATE = ThreadLocal.withInitial(State::new);
++
++    private AuditContext() {}
++
++    public static void setTargetId(Long targetId) {
++        STATE.get().targetId = targetId;
++    }
++
++    public static Long getTargetId() {
++        return STATE.get().targetId;
++    }
++
++    public static void setFailure(String exceptionCategory, Integer businessCode) {
++        State state = STATE.get();
++        state.exceptionCategory = exceptionCategory;
++        state.businessCode = businessCode;
++    }
++
++    static Failure getFailure() {
++        State state = STATE.get();
++        return new Failure(state.exceptionCategory, state.businessCode);
++    }
++
++    public static void clear() {
++        STATE.remove();
++    }
++
++    record Failure(String exceptionCategory, Integer businessCode) {}
++
++    private static final class State {
++        private Long targetId;
++        private String exceptionCategory;
++        private Integer businessCode;
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
+index 8d90d1f..70b4ab9 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogFilter.java"
+@@ -1,45 +1,84 @@
+ package com.example.erp.audit;
+ 
++import com.example.erp.security.ErpUserPrincipal;
+ import jakarta.servlet.FilterChain;
+ import jakarta.servlet.ServletException;
+ import jakarta.servlet.http.HttpServletRequest;
+ import jakarta.servlet.http.HttpServletResponse;
+ import lombok.RequiredArgsConstructor;
+ import lombok.extern.slf4j.Slf4j;
+-import org.springframework.jdbc.core.JdbcTemplate;
+ import org.springframework.security.core.Authentication;
+ import org.springframework.security.core.context.SecurityContextHolder;
+ import org.springframework.stereotype.Component;
+ import org.springframework.web.filter.OncePerRequestFilter;
++
+ import java.io.IOException;
+-import java.time.LocalDateTime;
+-import java.util.Set;
++import java.util.Optional;
+ 
+ @Slf4j
+ @Component
+ @RequiredArgsConstructor
+ public class AuditLogFilter extends OncePerRequestFilter {
+-    private static final Set<String> READ_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+-    private final JdbcTemplate jdbcTemplate;
++    private final AuditTargetResolver targetResolver;
++    private final AuditLogWriter writer;
+ 
+     @Override
+-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+-        chain.doFilter(request, response);
+-        if (!request.getRequestURI().startsWith("/api/") || READ_METHODS.contains(request.getMethod())) return;
++    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
++                                    FilterChain chain) throws ServletException, IOException {
++        AuditContext.clear();
++        Optional<AuditTargetResolver.ResolvedAudit> resolved = Optional.empty();
++        Throwable originalFailure = null;
+         try {
+-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+-            String username = auth == null ? null : auth.getName();
+-            Long userId = username == null ? null : jdbcTemplate.query("SELECT id FROM sys_user WHERE username=?", rs -> rs.next() ? rs.getLong(1) : null, username);
+-            String module = request.getRequestURI().split("/").length > 2 ? request.getRequestURI().split("/")[2] : "unknown";
+-            jdbcTemplate.update("INSERT INTO sys_audit_log(user_id,module,action,target_id,request_method,request_uri,ip,detail,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+-                userId, module, request.getMethod() + " " + request.getRequestURI(), null, request.getMethod(), request.getRequestURI(), clientIp(request), "HTTP " + response.getStatus(), LocalDateTime.now());
+-        } catch (Exception exception) {
+-            log.warn("Failed to persist audit log for {} {}", request.getMethod(), request.getRequestURI(), exception);
++            resolved = targetResolver.resolve(request);
++            chain.doFilter(request, response);
++        } catch (ServletException | IOException | RuntimeException exception) {
++            originalFailure = exception;
++            throw exception;
++        } catch (Error error) {
++            originalFailure = error;
++            throw error;
++        } finally {
++            try {
++                if (resolved.isPresent()) {
++                    persist(request, response, resolved.get(), originalFailure);
++                }
++            } finally {
++                AuditContext.clear();
++            }
++        }
++    }
++
++    private void persist(HttpServletRequest request, HttpServletResponse response,
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java', LF will be replaced by CRLF the next time Git touches it
++                         AuditTargetResolver.ResolvedAudit resolved, Throwable originalFailure) {
++        AuditContext.Failure contextFailure = AuditContext.getFailure();
++        String exceptionCategory = contextFailure.exceptionCategory();
++        if (exceptionCategory == null && originalFailure != null) {
++            exceptionCategory = "request_failure";
++        }
++        Long contextTargetId = AuditContext.getTargetId();
++        Long targetId = contextTargetId == null ? resolved.targetId() : contextTargetId;
++        try {
++            writer.write(currentUserId(), resolved.action(), targetId, request.getMethod(),
++                request.getRequestURI(), clientIp(request), response.getStatus(), exceptionCategory,
++                contextFailure.businessCode());
++        } catch (RuntimeException auditFailure) {
++            log.warn("Audit persistence failed for action={} status={} error={}",
++                resolved.action().code(), response.getStatus(), auditFailure.getClass().getSimpleName());
++        }
++    }
++
++    private Long currentUserId() {
++        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
++        if (authentication != null && authentication.getPrincipal() instanceof ErpUserPrincipal principal) {
++            return principal.id();
+         }
++        return null;
+     }
+ 
+     private String clientIp(HttpServletRequest request) {
+         String forwarded = request.getHeader("X-Forwarded-For");
+-        return forwarded == null || forwarded.isBlank() ? request.getRemoteAddr() : forwarded.split(",")[0].trim();
++        return forwarded == null || forwarded.isBlank()
++            ? request.getRemoteAddr()
++            : forwarded.split(",", 2)[0].trim();
+     }
+ }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java"
+new file mode 100644
+index 0000000..e2b4155
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditLogWriter.java"
+@@ -0,0 +1,35 @@
++package com.example.erp.audit;
++
++import lombok.RequiredArgsConstructor;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.stereotype.Component;
++import org.springframework.transaction.annotation.Propagation;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.time.LocalDateTime;
++
++@Component
++@RequiredArgsConstructor
++public class AuditLogWriter {
++    private final JdbcTemplate jdbcTemplate;
++
++    @Transactional(propagation = Propagation.REQUIRES_NEW)
++    public void write(Long userId, AuditAction action, Long targetId, String requestMethod,
++                      String requestUri, String ip, int status, String exceptionCategory,
++                      Integer businessCode) {
++        String detail = detail(status, exceptionCategory, businessCode);
++        jdbcTemplate.update("""
++            INSERT INTO sys_audit_log(
++                user_id, module, action, target_id, request_method, request_uri, ip, detail, created_at
++            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
++            """, userId, action.module(), action.code(), targetId, requestMethod, requestUri,
++            ip, detail, LocalDateTime.now());
++    }
++
++    private String detail(int status, String exceptionCategory, Integer businessCode) {
++        StringBuilder detail = new StringBuilder("status=").append(status)
++            .append(";exception=").append(exceptionCategory == null ? "none" : exceptionCategory);
++        if (businessCode != null) detail.append(";business_code=").append(businessCode);
++        return detail.toString();
++    }
++}
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java"
+new file mode 100644
+index 0000000..0ed2129
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/audit/AuditTargetResolver.java"
+@@ -0,0 +1,88 @@
++package com.example.erp.audit;
++
++import jakarta.servlet.http.HttpServletRequest;
++import org.springframework.http.HttpMethod;
++import org.springframework.http.server.PathContainer;
++import org.springframework.stereotype.Component;
++import org.springframework.web.util.pattern.PathPattern;
++import org.springframework.web.util.pattern.PathPatternParser;
++
++import java.util.List;
++import java.util.Optional;
++
++import static com.example.erp.audit.AuditAction.*;
++
++@Component
++public class AuditTargetResolver {
++    private static final PathPatternParser PARSER = new PathPatternParser();
++    private static final List<Route> ROUTES = List.of(
++        route(HttpMethod.POST, "/api/sales/orders", SALES_CREATE),
++        route(HttpMethod.PUT, "/api/sales/orders/{id}", SALES_UPDATE),
++        route(HttpMethod.DELETE, "/api/sales/orders/{id}", SALES_DELETE),
++        route(HttpMethod.POST, "/api/sales/orders/{id}/approve", SALES_APPROVE),
++        route(HttpMethod.POST, "/api/sales/orders/{id}/ship", SALES_SHIP),
++        route(HttpMethod.POST, "/api/purchase/orders", PURCHASE_CREATE),
++        route(HttpMethod.PUT, "/api/purchase/orders/{id}", PURCHASE_UPDATE),
++        route(HttpMethod.DELETE, "/api/purchase/orders/{id}", PURCHASE_DELETE),
++        route(HttpMethod.POST, "/api/purchase/orders/{id}/approve", PURCHASE_APPROVE),
++        route(HttpMethod.POST, "/api/purchase/orders/{id}/receive", PURCHASE_RECEIVE),
++        route(HttpMethod.POST, "/api/inventory/stock-in", INVENTORY_STOCK_IN),
++        route(HttpMethod.POST, "/api/inventory/stock-out", INVENTORY_STOCK_OUT),
++        route(HttpMethod.POST, "/api/production/orders", PRODUCTION_CREATE),
++        route(HttpMethod.PUT, "/api/production/orders/{id}", PRODUCTION_UPDATE),
++        route(HttpMethod.DELETE, "/api/production/orders/{id}", PRODUCTION_DELETE),
++        route(HttpMethod.POST, "/api/production/orders/{id}/release", PRODUCTION_RELEASE),
++        route(HttpMethod.POST, "/api/production/orders/{id}/start", PRODUCTION_START),
++        route(HttpMethod.POST, "/api/production/orders/{id}/pause", PRODUCTION_PAUSE),
++        route(HttpMethod.POST, "/api/production/orders/{id}/complete", PRODUCTION_COMPLETE),
++        route(HttpMethod.POST, "/api/finance/receivables/{id}/receive", FINANCE_RECEIVE),
++        route(HttpMethod.POST, "/api/customers", CUSTOMER_CREATE),
++        route(HttpMethod.PUT, "/api/customers/{id}", CUSTOMER_UPDATE),
++        route(HttpMethod.DELETE, "/api/customers/{id}", CUSTOMER_DELETE),
++        route(HttpMethod.POST, "/api/customers/{id}/enable", CUSTOMER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/customers/{id}/disable", CUSTOMER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/suppliers", SUPPLIER_CREATE),
++        route(HttpMethod.PUT, "/api/suppliers/{id}", SUPPLIER_UPDATE),
++        route(HttpMethod.DELETE, "/api/suppliers/{id}", SUPPLIER_DELETE),
++        route(HttpMethod.POST, "/api/suppliers/{id}/enable", SUPPLIER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/suppliers/{id}/disable", SUPPLIER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/system/users", USER_CREATE),
++        route(HttpMethod.PUT, "/api/system/users/{id}", USER_UPDATE),
++        route(HttpMethod.DELETE, "/api/system/users/{id}", USER_DELETE),
++        route(HttpMethod.POST, "/api/system/users/{id}/enable", USER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/system/users/{id}/disable", USER_STATUS_CHANGE),
++        route(HttpMethod.POST, "/api/system/users/{id}/reset-password", USER_PASSWORD_RESET),
++        route(HttpMethod.POST, "/api/auth/login", AUTH_LOGIN),
++        route(HttpMethod.POST, "/api/auth/change-password", AUTH_CHANGE_PASSWORD)
++    );
++
++    public Optional<ResolvedAudit> resolve(HttpServletRequest request) {
++        HttpMethod method = HttpMethod.valueOf(request.getMethod());
++        PathContainer path = PathContainer.parsePath(request.getRequestURI());
++        for (Route route : ROUTES) {
++            if (route.method() != method) continue;
++            PathPattern.PathMatchInfo match = route.pattern().matchAndExtract(path);
++            if (match == null) continue;
++            return Optional.of(new ResolvedAudit(route.action(), parseId(match)));
++        }
++        return Optional.empty();
++    }
++
++    private static Long parseId(PathPattern.PathMatchInfo match) {
++        String value = match.getUriVariables().get("id");
++        if (value == null) return null;
++        try {
++            return Long.valueOf(value);
++        } catch (NumberFormatException ignored) {
++            return null;
++        }
++    }
++
++    private static Route route(HttpMethod method, String path, AuditAction action) {
++        return new Route(method, PARSER.parse(path), action);
++    }
++
++    public record ResolvedAudit(AuditAction action, Long targetId) {}
++
++    private record Route(HttpMethod method, PathPattern pattern, AuditAction action) {}
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java"
+index acafbbe..1bde592 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/common/GlobalExceptionHandler.java"
+@@ -1,10 +1,14 @@
+ package com.example.erp.common;
+ 
++import com.example.erp.audit.AuditContext;
++import com.example.erp.common.validation.ActiveStatus;
++import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+ import jakarta.validation.ConstraintViolationException;
+ import lombok.extern.slf4j.Slf4j;
+ import org.springframework.dao.DataIntegrityViolationException;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.ResponseEntity;
++import org.springframework.http.converter.HttpMessageNotReadableException;
+ import org.springframework.security.access.AccessDeniedException;
+ import org.springframework.security.core.AuthenticationException;
+ import org.springframework.web.bind.MethodArgumentNotValidException;
+@@ -25,16 +29,32 @@ public class GlobalExceptionHandler {
+     @ExceptionHandler(MethodArgumentNotValidException.class)
+     @ResponseStatus(HttpStatus.BAD_REQUEST)
+     public Result<Void> handleValidation(MethodArgumentNotValidException exception) {
++        AuditContext.setFailure("validation", 400);
+         String message = exception.getBindingResult().getFieldErrors().stream().map(error -> error.getField() + "：" + error.getDefaultMessage()).collect(Collectors.joining("；"));
+         return Result.error(400, message);
+     }
+ 
++    @ExceptionHandler(HttpMessageNotReadableException.class)
++    @ResponseStatus(HttpStatus.BAD_REQUEST)
++    public Result<Void> handleNotReadable(HttpMessageNotReadableException exception) {
++        AuditContext.setFailure("malformed_request", 400);
++        InvalidFormatException invalidFormat = findCause(exception, InvalidFormatException.class);
++        if (invalidFormat != null && invalidFormat.getTargetType() == ActiveStatus.class) {
++            return Result.error(400, "状态值无效，允许值：ACTIVE, DISABLED");
++        }
++        return Result.error(400, "请求体格式错误");
++    }
++
+     @ExceptionHandler(ConstraintViolationException.class)
+     @ResponseStatus(HttpStatus.BAD_REQUEST)
+-    public Result<Void> handleConstraint(ConstraintViolationException exception) { return Result.error(400, exception.getMessage()); }
++    public Result<Void> handleConstraint(ConstraintViolationException exception) {
++        AuditContext.setFailure("constraint_violation", 400);
++        return Result.error(400, exception.getMessage());
++    }
+ 
+     @ExceptionHandler(BusinessException.class)
+     public ResponseEntity<Result<Void>> handleBusiness(BusinessException exception) {
++        AuditContext.setFailure("business", exception.status());
+         return ResponseEntity.status(exception.status()).body(Result.error(exception.status(), exception.getMessage()));
+     }
+ 
+@@ -44,10 +64,12 @@ public class GlobalExceptionHandler {
+         String sqlState = sqlException == null ? null : sqlException.getSQLState();
+         int errorCode = sqlException == null ? 0 : sqlException.getErrorCode();
+         if (CONFLICT_ERROR_CODES.contains(errorCode) || sqlState != null && CONFLICT_SQL_STATES.contains(sqlState)) {
++            AuditContext.setFailure("data_integrity", 409);
+             log.warn("Database uniqueness or reference conflict (sqlState={}, errorCode={})", sqlState, errorCode);
+             return ResponseEntity.status(HttpStatus.CONFLICT)
+                 .body(Result.error(HttpStatus.CONFLICT.value(), "数据冲突，请检查唯一字段或关联数据"));
+         }
++        AuditContext.setFailure("data_integrity", 500);
+         log.error("Unexpected database integrity failure (sqlState={}, errorCode={})", sqlState, errorCode);
+         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+             .body(Result.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), "服务器内部错误"));
+@@ -64,16 +86,32 @@ public class GlobalExceptionHandler {
+ 
+     @ExceptionHandler(AccessDeniedException.class)
+     @ResponseStatus(HttpStatus.FORBIDDEN)
+-    public Result<Void> handleForbidden() { return Result.error(403, "无权执行当前操作"); }
++    public Result<Void> handleForbidden(AccessDeniedException exception) {
++        AuditContext.setFailure("access_denied", 403);
++        return Result.error(403, "无权执行当前操作");
++    }
+ 
+     @ExceptionHandler(AuthenticationException.class)
+     @ResponseStatus(HttpStatus.UNAUTHORIZED)
+-    public Result<Void> handleAuthentication() { return Result.error(401, "用户名或密码错误"); }
++    public Result<Void> handleAuthentication(AuthenticationException exception) {
++        AuditContext.setFailure("authentication", 401);
++        return Result.error(401, "用户名或密码错误");
++    }
+ 
+     @ExceptionHandler(Exception.class)
+     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+     public Result<Void> handleException(Exception exception) {
++        AuditContext.setFailure("server_error", 500);
+         log.error("Unhandled server error", exception);
+         return Result.error(500, "服务器内部错误");
+     }
++
++    private <T extends Throwable> T findCause(Throwable exception, Class<T> type) {
++        Throwable current = exception;
++        while (current != null) {
++            if (type.isInstance(current)) return type.cast(current);
++            current = current.getCause();
++        }
++        return null;
++    }
+ }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java"
+index c390f6f..c10b4d7 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/config/SecurityConfig.java"
+@@ -3,6 +3,7 @@ package com.example.erp.config;
+ import com.example.erp.common.Result;
+ import com.example.erp.security.JwtAuthenticationFilter;
+ import com.example.erp.audit.AuditLogFilter;
++import com.example.erp.audit.AuditContext;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.beans.factory.annotation.Value;
+@@ -39,10 +40,16 @@ public class SecurityConfig {
+             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+             .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/login", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/actuator/health").permitAll().requestMatchers(HttpMethod.OPTIONS, "/**").permitAll().anyRequest().authenticated())
+             .exceptionHandling(errors -> errors
+-                .authenticationEntryPoint((request, response, exception) -> writeError(response, 401, "登录已失效，请重新登录"))
+-                .accessDeniedHandler((request, response, exception) -> writeError(response, 403, "无权执行当前操作")))
++                .authenticationEntryPoint((request, response, exception) -> {
++                    AuditContext.setFailure("authentication", 401);
++                    writeError(response, 401, "登录已失效，请重新登录");
++                })
++                .accessDeniedHandler((request, response, exception) -> {
++                    AuditContext.setFailure("access_denied", 403);
++                    writeError(response, 403, "无权执行当前操作");
++                }))
+             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+-            .addFilterAfter(auditLogFilter, JwtAuthenticationFilter.class).build();
++            .addFilterBefore(auditLogFilter, JwtAuthenticationFilter.class).build();
+     }
+ 
+     private void writeError(jakarta.servlet.http.HttpServletResponse response, int code, String message) throws java.io.IOException {
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java"
+index 7af732f..3b1fde7 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/controller/CustomerController.java"
+@@ -1,4 +1,4 @@
+ package com.example.erp.customer.controller;
+-import com.example.erp.common.*; import com.example.erp.customer.dto.CustomerRequest; import com.example.erp.customer.service.CustomerService; import com.example.erp.customer.vo.CustomerVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
++import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.common.validation.ActiveStatus; import com.example.erp.customer.dto.CustomerRequest; import com.example.erp.customer.service.CustomerService; import com.example.erp.customer.vo.CustomerVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
+ @Validated @RestController @RequestMapping("/api/customers") @RequiredArgsConstructor
+-public class CustomerController { private final CustomerService service; @GetMapping @PreAuthorize("hasAuthority('customer:list')") public Result<PageResult<CustomerVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('customer:list')") public Result<CustomerVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('customer:create')") public Result<CustomerVO> create(@Valid @RequestBody CustomerRequest r){return Result.success(service.create(r));} @PutMapping("/{id}") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> update(@PathVariable Long id,@Valid @RequestBody CustomerRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('customer:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,"ACTIVE"));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,"DISABLED"));} }
++public class CustomerController { private final CustomerService service; @GetMapping @PreAuthorize("hasAuthority('customer:list')") public Result<PageResult<CustomerVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('customer:list')") public Result<CustomerVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('customer:create')") public Result<CustomerVO> create(@Valid @RequestBody CustomerRequest r){CustomerVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);} @PutMapping("/{id}") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> update(@PathVariable Long id,@Valid @RequestBody CustomerRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('customer:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.ACTIVE.name()));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('customer:update')") public Result<CustomerVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.DISABLED.name()));} }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java"
+index 8d99e78..4c9d1fb 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/dto/CustomerRequest.java"
+@@ -1,12 +1,15 @@
+ package com.example.erp.customer.dto;
+ 
++import com.example.erp.common.validation.ActiveStatus;
+ import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.Pattern;
+ 
+ public record CustomerRequest(
+     String customerCode,
+     @NotBlank(message = "客户名称不能为空") String customerName,
+     String customerType,
+     @NotBlank(message = "联系人不能为空") String contactName,
+-    @NotBlank(message = "联系电话不能为空") String phone,
+-    String status, String address, String remark
++    @NotBlank(message = "联系电话不能为空")
++    @Pattern(regexp = "^(1[3-9]\\d{9}|0\\d{2,3}-?\\d{7,8})$", message = "联系电话格式不正确") String phone,
++    ActiveStatus status, String address, String remark
+ ) {}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
+index 9325a80..808ad44 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java', LF will be replaced by CRLF the next time Git touches it
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/customer/service/impl/CustomerServiceImpl.java"
+@@ -7,6 +7,7 @@ import com.example.erp.common.OrderNumbers;
+ import com.example.erp.common.PageQuery;
+ import com.example.erp.common.PageResult;
+ import com.example.erp.common.vo.PageVOMapper;
++import com.example.erp.common.validation.ActiveStatus;
+ import com.example.erp.customer.dto.CustomerRequest;
+ import com.example.erp.customer.entity.Customer;
+ import com.example.erp.customer.mapper.CustomerMapper;
+@@ -45,7 +46,7 @@ public class CustomerServiceImpl implements CustomerService {
+         customer.setCustomerName(request.customerName()); customer.setCustomerType(request.customerType());
+         customer.setContactName(request.contactName()); customer.setPhone(request.phone());
+         customer.setAddress(request.address()); customer.setRemark(request.remark());
+-        customer.setStatus(has(request.status()) ? request.status() : "ACTIVE");
++        customer.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
+     }
+     private Customer required(Long id) { Customer value = mapper.selectById(id); if (value == null) throw new BusinessException("客户不存在"); return value; }
+     private boolean has(String value) { return value != null && !value.isBlank(); }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java"
+new file mode 100644
+index 0000000..40f0692
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/inventory/controller/InventoryController.java"
+@@ -0,0 +1,4 @@
++package com.example.erp.inventory.controller;
++import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.inventory.dto.StockOperationRequest; import com.example.erp.inventory.service.InventoryService; import com.example.erp.inventory.vo.InventoryItemVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
++@Validated @RestController @RequestMapping("/api/inventory") @RequiredArgsConstructor
++public class InventoryController { private final InventoryService service; @GetMapping("/items") @PreAuthorize("hasAuthority('inventory:item:list')") public Result<PageResult<InventoryItemVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/items/{id}") @PreAuthorize("hasAuthority('inventory:item:list')") public Result<InventoryItemVO> get(@PathVariable Long id){return Result.success(service.get(id));} @GetMapping("/alerts") @PreAuthorize("hasAuthority('inventory:item:list')") public Result<PageResult<InventoryItemVO>> alerts(@Valid PageQuery q){return Result.success(service.alerts(q));} @PostMapping("/stock-in") @PreAuthorize("hasAuthority('inventory:stock:in')") public Result<InventoryItemVO> stockIn(@Valid @RequestBody StockOperationRequest r){InventoryItemVO item=service.stockIn(r);AuditContext.setTargetId(item.id());return Result.success(item);} @PostMapping("/stock-out") @PreAuthorize("hasAuthority('inventory:stock:out')") public Result<InventoryItemVO> stockOut(@Valid @RequestBody StockOperationRequest r){InventoryItemVO item=service.stockOut(r);AuditContext.setTargetId(item.id());return Result.success(item);} }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java"
+index e0075dc..99d32b1 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/production/controller/ProductionOrderController.java"
+@@ -1,4 +1,4 @@
+ package com.example.erp.production.controller;
+-import com.example.erp.common.*; import com.example.erp.production.dto.ProductionOrderRequest; import com.example.erp.production.service.ProductionOrderService; import com.example.erp.production.vo.ProductionOrderVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
++import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.production.dto.ProductionOrderRequest; import com.example.erp.production.service.ProductionOrderService; import com.example.erp.production.vo.ProductionOrderVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
+ @Validated @RestController @RequestMapping("/api/production/orders") @RequiredArgsConstructor
+-public class ProductionOrderController { private final ProductionOrderService service; @GetMapping @PreAuthorize("hasAuthority('production:order:list')") public Result<PageResult<ProductionOrderVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('production:order:list')") public Result<ProductionOrderVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('production:order:create')") public Result<ProductionOrderVO> create(@Valid @RequestBody ProductionOrderRequest r){return Result.success(service.create(r));} @PutMapping("/{id}") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> update(@PathVariable Long id,@Valid @RequestBody ProductionOrderRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('production:order:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/release") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> release(@PathVariable Long id){return Result.success(service.release(id));} @PostMapping("/{id}/start") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> start(@PathVariable Long id){return Result.success(service.start(id));} @PostMapping("/{id}/pause") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> pause(@PathVariable Long id){return Result.success(service.pause(id));} @PostMapping("/{id}/complete") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> complete(@PathVariable Long id){return Result.success(service.complete(id));} }
++public class ProductionOrderController { private final ProductionOrderService service; @GetMapping @PreAuthorize("hasAuthority('production:order:list')") public Result<PageResult<ProductionOrderVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('production:order:list')") public Result<ProductionOrderVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('production:order:create')") public Result<ProductionOrderVO> create(@Valid @RequestBody ProductionOrderRequest r){ProductionOrderVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);} @PutMapping("/{id}") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> update(@PathVariable Long id,@Valid @RequestBody ProductionOrderRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('production:order:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/release") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> release(@PathVariable Long id){return Result.success(service.release(id));} @PostMapping("/{id}/start") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> start(@PathVariable Long id){return Result.success(service.start(id));} @PostMapping("/{id}/pause") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> pause(@PathVariable Long id){return Result.success(service.pause(id));} @PostMapping("/{id}/complete") @PreAuthorize("hasAuthority('production:order:update')") public Result<ProductionOrderVO> complete(@PathVariable Long id){return Result.success(service.complete(id));} }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java"
+index 20bce82..2d13a63 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/purchase/controller/PurchaseOrderController.java"
+@@ -1,5 +1,6 @@
+ package com.example.erp.purchase.controller;
+ 
++import com.example.erp.audit.AuditContext;
+ import com.example.erp.common.*;
+ import com.example.erp.purchase.dto.PurchaseOrderRequest;
+ import com.example.erp.purchase.service.PurchaseOrderService;
+@@ -15,7 +16,7 @@ public class PurchaseOrderController {
+     private final PurchaseOrderService service;
+     @GetMapping @PreAuthorize("hasAuthority('purchase:order:list')") public Result<PageResult<PurchaseOrderVO>> list(@Valid PageQuery q){return Result.success(service.list(q));}
+     @GetMapping("/{id}") @PreAuthorize("hasAuthority('purchase:order:list')") public Result<PurchaseOrderVO> get(@PathVariable Long id){return Result.success(service.get(id));}
+-    @PostMapping @PreAuthorize("hasAuthority('purchase:order:create')") public Result<PurchaseOrderVO> create(@Valid @RequestBody PurchaseOrderRequest r){return Result.success(service.create(r));}
++    @PostMapping @PreAuthorize("hasAuthority('purchase:order:create')") public Result<PurchaseOrderVO> create(@Valid @RequestBody PurchaseOrderRequest r){PurchaseOrderVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);}
+     @PutMapping("/{id}") @PreAuthorize("hasAuthority('purchase:order:update')") public Result<PurchaseOrderVO> update(@PathVariable Long id,@Valid @RequestBody PurchaseOrderRequest r){return Result.success(service.update(id,r));}
+     @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('purchase:order:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();}
+     @PostMapping("/{id}/approve") @PreAuthorize("hasAuthority('purchase:order:approve')") public Result<PurchaseOrderVO> approve(@PathVariable Long id){return Result.success(service.approve(id));}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java"
+index 9b8caba..a3615ba 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/sales/controller/SalesOrderController.java"
+@@ -1,5 +1,6 @@
+ package com.example.erp.sales.controller;
+ 
++import com.example.erp.audit.AuditContext;
+ import com.example.erp.common.PageQuery;
+ import com.example.erp.common.PageResult;
+ import com.example.erp.common.Result;
+@@ -29,7 +30,11 @@ public class SalesOrderController {
+ 
+     @PostMapping
+     @PreAuthorize("hasAuthority('sales:order:create')")
+-    public Result<SalesOrderVO> create(@Valid @RequestBody SalesOrderRequest r) { return Result.success(service.create(r)); }
++    public Result<SalesOrderVO> create(@Valid @RequestBody SalesOrderRequest r) {
++        SalesOrderVO created = service.create(r);
++        AuditContext.setTargetId(created.id());
++        return Result.success(created);
++    }
+ 
+     @PutMapping("/{id}")
+     @PreAuthorize("hasAuthority('sales:order:update')")
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java"
+index c3c0135..c252c46 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/controller/SupplierController.java"
+@@ -1,4 +1,4 @@
+ package com.example.erp.supplier.controller;
+-import com.example.erp.common.*; import com.example.erp.supplier.dto.SupplierRequest; import com.example.erp.supplier.service.SupplierService; import com.example.erp.supplier.vo.SupplierVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
++import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.common.validation.ActiveStatus; import com.example.erp.supplier.dto.SupplierRequest; import com.example.erp.supplier.service.SupplierService; import com.example.erp.supplier.vo.SupplierVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
+ @Validated @RestController @RequestMapping("/api/suppliers") @RequiredArgsConstructor
+-public class SupplierController { private final SupplierService service; @GetMapping @PreAuthorize("hasAuthority('supplier:list')") public Result<PageResult<SupplierVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('supplier:list')") public Result<SupplierVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('supplier:create')") public Result<SupplierVO> create(@Valid @RequestBody SupplierRequest r){return Result.success(service.create(r));} @PutMapping("/{id}") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> update(@PathVariable Long id,@Valid @RequestBody SupplierRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('supplier:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,"ACTIVE"));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,"DISABLED"));} }
++public class SupplierController { private final SupplierService service; @GetMapping @PreAuthorize("hasAuthority('supplier:list')") public Result<PageResult<SupplierVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('supplier:list')") public Result<SupplierVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('supplier:create')") public Result<SupplierVO> create(@Valid @RequestBody SupplierRequest r){SupplierVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);} @PutMapping("/{id}") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> update(@PathVariable Long id,@Valid @RequestBody SupplierRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('supplier:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.ACTIVE.name()));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('supplier:update')") public Result<SupplierVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.DISABLED.name()));} }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java"
+index d51f8cd..9db2ed7 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/dto/SupplierRequest.java"
+@@ -1,12 +1,15 @@
+ package com.example.erp.supplier.dto;
+ 
++import com.example.erp.common.validation.ActiveStatus;
+ import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.Pattern;
+ 
+ public record SupplierRequest(
+     String supplierCode,
+     @NotBlank(message = "供应商名称不能为空") String supplierName,
+     String supplierType,
+     @NotBlank(message = "联系人不能为空") String contactName,
+-    @NotBlank(message = "联系电话不能为空") String phone,
+-    String status, String address, String remark
++    @NotBlank(message = "联系电话不能为空")
++    @Pattern(regexp = "^(1[3-9]\\d{9}|0\\d{2,3}-?\\d{7,8})$", message = "联系电话格式不正确") String phone,
++    ActiveStatus status, String address, String remark
+ ) {}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
+index cdebc6b..ee125f6 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/supplier/service/impl/SupplierServiceImpl.java"
+@@ -7,6 +7,7 @@ import com.example.erp.common.OrderNumbers;
+ import com.example.erp.common.PageQuery;
+ import com.example.erp.common.PageResult;
+ import com.example.erp.common.vo.PageVOMapper;
++import com.example.erp.common.validation.ActiveStatus;
+ import com.example.erp.supplier.dto.SupplierRequest;
+ import com.example.erp.supplier.entity.Supplier;
+ import com.example.erp.supplier.mapper.SupplierMapper;
+@@ -44,7 +45,7 @@ public class SupplierServiceImpl implements SupplierService {
+         supplier.setSupplierName(request.supplierName()); supplier.setSupplierType(request.supplierType());
+         supplier.setContactName(request.contactName()); supplier.setPhone(request.phone());
+         supplier.setAddress(request.address()); supplier.setRemark(request.remark());
+-        supplier.setStatus(has(request.status()) ? request.status() : "ACTIVE");
++        supplier.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
+     }
+     private Supplier required(Long id) { Supplier value = mapper.selectById(id); if (value == null) throw new BusinessException("供应商不存在"); return value; }
+     private boolean has(String value) { return value != null && !value.isBlank(); }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
+index 6bf6e3b..6cb2b83 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/controller/SysUserController.java"
+@@ -1,4 +1,4 @@
+ package com.example.erp.system.controller;
+-import com.example.erp.common.*; import com.example.erp.system.dto.SysUserRequest; import com.example.erp.system.service.SysUserService; import com.example.erp.system.vo.SysUserVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
++import com.example.erp.audit.AuditContext; import com.example.erp.common.*; import com.example.erp.common.validation.ActiveStatus; import com.example.erp.system.dto.SysUserRequest; import com.example.erp.system.service.SysUserService; import com.example.erp.system.vo.SysUserVO; import jakarta.validation.Valid; import lombok.RequiredArgsConstructor; import org.springframework.security.access.prepost.PreAuthorize; import org.springframework.validation.annotation.Validated; import org.springframework.web.bind.annotation.*;
+ @Validated @RestController @RequestMapping("/api/system/users") @RequiredArgsConstructor
+-public class SysUserController { private final SysUserService service; @GetMapping @PreAuthorize("hasAuthority('system:user:list')") public Result<PageResult<SysUserVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('system:user:list')") public Result<SysUserVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('system:user:create')") public Result<SysUserVO> create(@Valid @RequestBody SysUserRequest r){return Result.success(service.create(r));} @PutMapping("/{id}") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> update(@PathVariable Long id,@Valid @RequestBody SysUserRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('system:user:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,"ACTIVE"));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,"DISABLED"));} @PostMapping("/{id}/reset-password") @PreAuthorize("hasAuthority('system:user:reset-password')") public Result<Void> reset(@PathVariable Long id){service.resetPassword(id);return Result.success();} }
++public class SysUserController { private final SysUserService service; @GetMapping @PreAuthorize("hasAuthority('system:user:list')") public Result<PageResult<SysUserVO>> list(@Valid PageQuery q){return Result.success(service.list(q));} @GetMapping("/{id}") @PreAuthorize("hasAuthority('system:user:list')") public Result<SysUserVO> get(@PathVariable Long id){return Result.success(service.get(id));} @PostMapping @PreAuthorize("hasAuthority('system:user:create')") public Result<SysUserVO> create(@Valid @RequestBody SysUserRequest r){SysUserVO created=service.create(r);AuditContext.setTargetId(created.id());return Result.success(created);} @PutMapping("/{id}") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> update(@PathVariable Long id,@Valid @RequestBody SysUserRequest r){return Result.success(service.update(id,r));} @DeleteMapping("/{id}") @PreAuthorize("hasAuthority('system:user:delete')") public Result<Void> delete(@PathVariable Long id){service.delete(id);return Result.success();} @PostMapping("/{id}/enable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> enable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.ACTIVE.name()));} @PostMapping("/{id}/disable") @PreAuthorize("hasAuthority('system:user:update')") public Result<SysUserVO> disable(@PathVariable Long id){return Result.success(service.setStatus(id,ActiveStatus.DISABLED.name()));} @PostMapping("/{id}/reset-password") @PreAuthorize("hasAuthority('system:user:reset-password')") public Result<Void> reset(@PathVariable Long id){service.resetPassword(id);return Result.success();} }
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java"
+index ec84e60..0290a20 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/dto/SysUserRequest.java"
+@@ -3,11 +3,13 @@ package com.example.erp.system.dto;
+ import com.example.erp.common.validation.ActiveStatus;
+ import jakarta.validation.constraints.NotBlank;
+ import jakarta.validation.constraints.NotNull;
++import jakarta.validation.constraints.Pattern;
+ 
+ public record SysUserRequest(
+     @NotBlank(message = "用户名不能为空") String username,
+     @NotBlank(message = "姓名不能为空") String realName,
+-    @NotBlank(message = "手机号不能为空") String phone,
++    @NotBlank(message = "手机号不能为空")
++    @Pattern(regexp = "^(1[3-9]\\d{9}|0\\d{2,3}-?\\d{7,8})$", message = "手机号格式不正确") String phone,
+     @NotNull(message = "部门不能为空") Long departmentId,
+     @NotNull(message = "角色不能为空") Long roleId,
+     ActiveStatus status
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
+index 847930e..4c35dd5 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/main/java/com/example/erp/system/service/impl/SysUserServiceImpl.java"
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
+@@ -62,7 +62,7 @@ public class SysUserServiceImpl implements SysUserService {
+         user.setUsername(request.username());
+         user.setRealName(request.realName());
+         user.setPhone(request.phone());
+-        if (request.status() != null) user.setStatus(request.status().name());
++        user.setStatus((request.status() == null ? ActiveStatus.ACTIVE : request.status()).name());
+         Long departmentId = jdbc.query(
+             "SELECT id FROM sys_department WHERE id=?",
+             resultSet -> resultSet.next() ? resultSet.getLong(1) : null,
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java"
+new file mode 100644
+index 0000000..d790650
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/ErpApiIntegrationTest.java"
+@@ -0,0 +1,504 @@
++package com.example.erp;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.apache.poi.xssf.usermodel.XSSFWorkbook;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.BeforeEach;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++import org.springframework.test.context.jdbc.Sql;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.cache.CacheManager;
++import java.io.ByteArrayInputStream;
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
++
++@SpringBootTest
++@AutoConfigureMockMvc
++@Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
++class ErpApiIntegrationTest {
++    @Autowired MockMvc mvc; @Autowired ObjectMapper objectMapper; @Autowired JdbcTemplate jdbc; @Autowired CacheManager cacheManager;
++
++    @BeforeEach void clearCaches() {
++        cacheManager.getCacheNames().forEach(name -> {
++            var cache = cacheManager.getCache(name);
++            if (cache != null) cache.clear();
++        });
++    }
++
++    @Test void loginReturnsJwtAndPermissions() throws Exception {
++        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"username\":\"admin\",\"password\":\"123456\"}"))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(200)).andExpect(jsonPath("$.data.token").isNotEmpty()).andExpect(jsonPath("$.data.user.roles[0]").value("SUPER_ADMIN"));
++    }
++
++    @Test void browserOriginCanLoginThroughCorsConfiguration() throws Exception {
++        mvc.perform(post("/api/auth/login")
++                .header("Origin", "http://127.0.0.1:5174")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"admin\",\"password\":\"123456\"}"))
++            .andExpect(status().isOk())
++            .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:5174"))
++            .andExpect(jsonPath("$.data.token").isNotEmpty());
++    }
++
++    @Test void protectedApiRejectsAnonymousRequests() throws Exception { mvc.perform(get("/api/sales/orders")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value(401)); }
++
++    @Test void salesWorkflowIsStatefulAndRejectsDuplicateApproval() throws Exception {
++        String token=token();
++        mvc.perform(post("/api/sales/orders/1/approve").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING_SHIP"));
++        mvc.perform(post("/api/sales/orders/1/approve").header("Authorization","Bearer "+token)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("当前状态不能审核"));
++    }
++
++    @Test void approvedOrdersCanContinueToShippingAndReceiving() throws Exception {
++        String authorization = "Bearer " + token();
++        jdbc.update("UPDATE sales_order SET status='APPROVED' WHERE id=2");
++        mvc.perform(post("/api/sales/orders/2/ship").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.status").value("SHIPPED"));
++
++        jdbc.update("UPDATE purchase_order SET status='APPROVED' WHERE id=1");
++        mvc.perform(post("/api/purchase/orders/1/receive").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.status").value("RECEIVED"));
++    }
++
++    @Test void stockOutIsTransactionalAndChecksAvailableQuantity() throws Exception {
++        String token=token();
++        mvc.perform(post("/api/inventory/stock-out").header("Authorization","Bearer "+token).contentType(MediaType.APPLICATION_JSON).content("{\"itemId\":1,\"quantity\":100}"))
++            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("出库数量不能超过可用库存"));
++        mvc.perform(get("/api/inventory/items/1").header("Authorization","Bearer "+token)).andExpect(jsonPath("$.data.availableQuantity").value(40));
++    }
++
++    @Test void concurrentStockOutNeverOversellsOrCreatesExtraTransactions() throws Exception {
++        String authorization = "Bearer " + token();
++        List<Integer> statuses = runConcurrently(8, () -> mvc.perform(post("/api/inventory/stock-out")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"itemId\":1,\"quantity\":10}"))
++            .andReturn().getResponse().getStatus());
++
++        assertThat(statuses).filteredOn(status -> status == 200).hasSize(4);
++        assertThat(statuses).filteredOn(status -> status == 400).hasSize(4);
++        assertThat(jdbc.queryForObject("SELECT available_quantity FROM inventory_item WHERE id=1", Integer.class)).isZero();
++        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM inventory_transaction WHERE sku='P1001' AND type='OUT'", Integer.class)).isEqualTo(4);
++    }
++
++    @Test void inventoryAlertsIncludeOutOfStockItems() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(post("/api/inventory/stock-out").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON).content("{\"itemId\":1,\"quantity\":40}"))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.status").value("OUT_OF_STOCK"));
++        mvc.perform(get("/api/inventory/alerts").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.total").value(1))
++            .andExpect(jsonPath("$.data.records[0].status").value("OUT_OF_STOCK"));
++    }
++
++    @Test void purchaseProductionAndReceivableWorkflowsReachTheirExpectedStates() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(post("/api/purchase/orders/1/approve").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING_RECEIVE"));
++        mvc.perform(post("/api/purchase/orders/1/receive").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("RECEIVED"));
++
++        mvc.perform(post("/api/production/orders/1/release").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("RELEASED"));
++        mvc.perform(post("/api/production/orders/1/start").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("IN_PROGRESS"));
++        mvc.perform(post("/api/production/orders/1/pause").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAUSED"));
++        mvc.perform(post("/api/production/orders/1/start").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("IN_PROGRESS"));
++        mvc.perform(post("/api/production/orders/1/complete").header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"));
++
++        mvc.perform(post("/api/finance/receivables/1/receive").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":456}"))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.status").value("PARTIAL"))
++            .andExpect(jsonPath("$.data.outstandingAmount").value(23000));
++        mvc.perform(post("/api/finance/receivables/1/receive").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":23001}"))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value("收款金额不能超过未收金额"));
++    }
++
++    @Test void concurrentReceiptsNeverExceedTheOutstandingBalance() throws Exception {
++        String authorization = "Bearer " + token();
++        List<Integer> statuses = runConcurrently(8, () -> mvc.perform(post("/api/finance/receivables/1/receive")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"amount\":5000}"))
++            .andReturn().getResponse().getStatus());
++
++        assertThat(statuses).filteredOn(status -> status == 200).hasSize(4);
++        assertThat(statuses).filteredOn(status -> status == 400).hasSize(4);
++        assertThat(jdbc.queryForObject("SELECT received_amount FROM receivable WHERE id=1", java.math.BigDecimal.class)).isEqualByComparingTo("20000");
++        assertThat(jdbc.queryForObject("SELECT outstanding_amount FROM receivable WHERE id=1", java.math.BigDecimal.class)).isEqualByComparingTo("3456");
++    }
++
++    @Test void customerSupplierAndUserCrudPersistAndRespectSafetyRules() throws Exception {
++        String authorization = "Bearer " + token();
++        MvcResult customer = mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"customerName\":\"验收客户\",\"customerType\":\"科技企业\",\"contactName\":\"陈工\",\"phone\":\"13900000000\",\"status\":\"ACTIVE\"}"))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.customerCode").isNotEmpty()).andReturn();
++        long customerId = objectMapper.readTree(customer.getResponse().getContentAsString()).path("data").path("id").asLong();
++        mvc.perform(post("/api/customers/{id}/disable", customerId).header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("DISABLED"));
++        mvc.perform(delete("/api/customers/{id}", customerId).header("Authorization", authorization)).andExpect(status().isOk());
++
++        MvcResult supplier = mvc.perform(post("/api/suppliers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"supplierName\":\"验收供应商\",\"supplierType\":\"设备供应商\",\"contactName\":\"林工\",\"phone\":\"13700000000\",\"status\":\"ACTIVE\"}"))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.supplierCode").isNotEmpty()).andReturn();
++        long supplierId = objectMapper.readTree(supplier.getResponse().getContentAsString()).path("data").path("id").asLong();
++        mvc.perform(post("/api/suppliers/{id}/disable", supplierId).header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("DISABLED"));
++        mvc.perform(delete("/api/suppliers/{id}", supplierId).header("Authorization", authorization)).andExpect(status().isOk());
++
++        MvcResult user = mvc.perform(post("/api/system/users").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"acceptance_user\",\"realName\":\"验收用户\",\"phone\":\"13600000000\",\"departmentId\":1,\"roleId\":1,\"status\":\"ACTIVE\"}"))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.passwordHash").doesNotExist()).andReturn();
++        long userId = objectMapper.readTree(user.getResponse().getContentAsString()).path("data").path("id").asLong();
++        mvc.perform(post("/api/system/users/{id}/reset-password", userId).header("Authorization", authorization)).andExpect(status().isOk());
++        mvc.perform(post("/api/system/users/{id}/disable", userId).header("Authorization", authorization))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("DISABLED"));
++        mvc.perform(delete("/api/system/users/{id}", userId).header("Authorization", authorization)).andExpect(status().isOk());
++        mvc.perform(delete("/api/system/users/1").header("Authorization", authorization))
++            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("不能删除默认管理员"));
++    }
++
++    @Test void pagedSalesQueryIncludesCustomerName() throws Exception {
++        mvc.perform(get("/api/sales/orders?page=1&pageSize=10&customerName=北京").header("Authorization","Bearer "+token()))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1)).andExpect(jsonPath("$.data.records[0].customerName").value("北京科技有限公司"));
++    }
++
++    @Test void dashboardAndExportReturnRealData() throws Exception {
++        String token=token();
++        mvc.perform(get("/api/dashboard/summary").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(jsonPath("$.data.salesOrderAmount").value(69134));
++        mvc.perform(get("/api/dashboard/sales-trend?range=9m").header("Authorization","Bearer "+token))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].month").value("2024-06"))
++            .andExpect(jsonPath("$.data[0].value").value(69134));
++        mvc.perform(get("/api/dashboard/product-sales-ratio").header("Authorization","Bearer "+token))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].name").value("机械设备"))
++            .andExpect(jsonPath("$.data[0].value").value(36000));
++        MvcResult result=mvc.perform(get("/api/export/sales").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(header().string("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")).andReturn();
++        assertThat(result.getResponse().getContentAsByteArray().length).isGreaterThan(1000);
++    }
++
++    @Test void dashboardCacheIsEvictedAfterBusinessWrites() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(get("/api/dashboard/summary").header("Authorization", authorization))
++            .andExpect(jsonPath("$.data.salesOrderAmount").value(69134));
++        String payload = """
++            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
++              {"itemId":1,"quantity":1,"unitPrice":100,"discount":100}
++            ]}
++            """;
++        mvc.perform(post("/api/sales/orders").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON).content(payload))
++            .andExpect(status().isOk());
++        mvc.perform(get("/api/dashboard/summary").header("Authorization", authorization))
++            .andExpect(jsonPath("$.data.salesOrderAmount").value(69234));
++    }
++
++    @Test void dashboardSalesTrendHonorsRequestedMonthCount() throws Exception {
++        jdbc.update("INSERT INTO sales_order(order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES('SO2024050001',1,100,'2024-05-01','2024-05-10','PENDING_REVIEW','',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
++        jdbc.update("INSERT INTO sales_order(order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES('SO2024040001',1,50,'2024-04-01','2024-04-10','PENDING_REVIEW','',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
++        mvc.perform(get("/api/dashboard/sales-trend").param("range", "2m").header("Authorization", "Bearer " + token()))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.length()").value(2))
++            .andExpect(jsonPath("$.data[0].month").value("2024-05"))
++            .andExpect(jsonPath("$.data[1].month").value("2024-06"));
++    }
++
++    @Test void salesExportUsesTheCurrentFilters() throws Exception {
++        MvcResult result = mvc.perform(get("/api/export/sales")
++                .param("customerName", "北京")
++                .header("Authorization", "Bearer " + token()))
++            .andExpect(status().isOk()).andReturn();
++        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(result.getResponse().getContentAsByteArray()))) {
++            var sheet = workbook.getSheetAt(0);
++            assertThat(sheet.getLastRowNum()).isEqualTo(1);
++            assertThat(sheet.getRow(1).getCell(1).getStringCellValue()).isEqualTo("北京科技有限公司");
++        }
++    }
++
++    @Test void salesCreationRejectsUnknownItemsBeforePersistingTheOrder() throws Exception {
++        String payload = """
++            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
++              {"itemId":999,"quantity":1,"unitPrice":100,"discount":100}
++            ]}
++            """;
++        mvc.perform(post("/api/sales/orders").header("Authorization", "Bearer " + token())
++                .contentType(MediaType.APPLICATION_JSON).content(payload))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value("商品不存在"));
++        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sales_order", Integer.class)).isEqualTo(2);
++    }
++
++    @Test void referencedCustomersAndSuppliersReturnConflictInsteadOfServerError() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(delete("/api/customers/1").header("Authorization", authorization))
++            .andExpect(status().isConflict())
++            .andExpect(jsonPath("$.message").value("客户已被业务单据引用，不能删除"));
++        mvc.perform(delete("/api/suppliers/1").header("Authorization", authorization))
++            .andExpect(status().isConflict())
++            .andExpect(jsonPath("$.message").value("供应商已被业务单据引用，不能删除"));
++    }
++
++    @Test void duplicateCustomerAndSupplierCodesReturnConflictInsteadOfServerError() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("""
++                    {"customerCode":"C0001","customerName":"重复客户","customerType":"科技企业",
++                     "contactName":"测试联系人","phone":"13800009999","status":"ACTIVE"}
++                    """))
++            .andExpect(status().isConflict())
++            .andExpect(jsonPath("$.message").value("数据冲突，请检查唯一字段或关联数据"));
++
++        mvc.perform(post("/api/suppliers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("""
++                    {"supplierCode":"S0001","supplierName":"重复供应商","supplierType":"原材料供应商",
++                     "contactName":"测试联系人","phone":"13600009999","status":"ACTIVE"}
++                    """))
++            .andExpect(status().isConflict())
++            .andExpect(jsonPath("$.message").value("数据冲突，请检查唯一字段或关联数据"));
++    }
++
++    @Test void testProfileHealthDoesNotDependOnExternalRedis() throws Exception {
++        mvc.perform(get("/actuator/health"))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.status").value("UP"));
++    }
++
++    @Test void reportExportAppliesTheSameFiltersAsTheReportPage() throws Exception {
++        MvcResult result = mvc.perform(get("/api/export/reports")
++                .param("customer", "北京")
++                .param("category", "电子产品")
++                .param("salesperson", "张管理员")
++                .param("startDate", "2024-06-01")
++                .param("endDate", "2024-06-01")
++                .header("Authorization", "Bearer " + token()))
++            .andExpect(status().isOk())
++            .andReturn();
++
++        try (XSSFWorkbook workbook = new XSSFWorkbook(
++                new ByteArrayInputStream(result.getResponse().getContentAsByteArray()))) {
++            var sheet = workbook.getSheetAt(0);
++            assertThat(sheet.getLastRowNum()).isEqualTo(1);
++            assertThat(sheet.getRow(1).getCell(0).getStringCellValue()).isEqualTo("2024-06");
++            assertThat(sheet.getRow(1).getCell(2).getStringCellValue()).isEqualTo("13600.00");
++        }
++    }
++
++    @Test void reportExportIncludesMoreThanOnePageOfMonthlyGroups() throws Exception {
++        LocalDate firstMonth = LocalDate.of(2010, 1, 1);
++        for (int index = 0; index < 101; index++) {
++            LocalDate orderDate = firstMonth.plusMonths(index);
++            jdbc.update("""
++                INSERT INTO sales_order(
++                    order_no, customer_id, total_amount, order_date, delivery_date, status,
++                    remark, created_by, created_at, updated_at
++                ) VALUES(?, 1, 100, ?, ?, 'PENDING_REVIEW', '', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
++                """, "SO-REPORT-" + index, orderDate, orderDate);
++        }
++
++        MvcResult result = mvc.perform(get("/api/export/reports")
++                .param("startDate", firstMonth.toString())
++                .param("endDate", firstMonth.plusMonths(100).toString())
++                .header("Authorization", "Bearer " + token()))
++            .andExpect(status().isOk())
++            .andReturn();
++
++        try (XSSFWorkbook workbook = new XSSFWorkbook(
++                new ByteArrayInputStream(result.getResponse().getContentAsByteArray()))) {
++            var sheet = workbook.getSheetAt(0);
++            assertThat(sheet.getLastRowNum()).isEqualTo(101);
++            assertThat(sheet.getRow(101).getCell(0).getStringCellValue()).isEqualTo("2010-01");
++        }
++    }
++
++    @Test void salesOrderTotalIsCalculatedFromValidatedLineItems() throws Exception {
++        String payload = """
++            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","remark":"集成测试","items":[
++              {"itemId":1,"quantity":2,"unitPrice":100,"discount":90},
++              {"itemId":2,"quantity":1,"unitPrice":50,"discount":100}
++            ]}
++            """;
++        mvc.perform(post("/api/sales/orders").header("Authorization", "Bearer " + token())
++                .contentType(MediaType.APPLICATION_JSON).content(payload))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.totalAmount").value(230))
++            .andExpect(jsonPath("$.data.items.length()").value(2))
++            .andExpect(jsonPath("$.data.items[0].amount").value(180));
++        Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE action='sales.create' AND target_id=? AND detail LIKE 'status=200%'", Integer.class, 3L);
++        assertThat(auditCount).isEqualTo(1);
++    }
++
++    @Test void passwordChangeRejectsOldPasswordAndAcceptsNewPassword() throws Exception {
++        String adminToken = token();
++        mvc.perform(post("/api/auth/change-password").header("Authorization", "Bearer " + adminToken)
++                .contentType(MediaType.APPLICATION_JSON)
++                 .content("{\"oldPassword\":\"123456\",\"newPassword\":\"654321\"}"))
++            .andExpect(status().isOk());
++
++        mvc.perform(get("/api/sales/orders").header("Authorization", "Bearer " + adminToken))
++            .andExpect(status().isUnauthorized());
++
++        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"admin\",\"password\":\"123456\"}"))
++            .andExpect(status().isUnauthorized());
++        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"admin\",\"password\":\"654321\"}"))
++            .andExpect(status().isOk()).andExpect(jsonPath("$.data.token").isNotEmpty());
++    }
++
++    @Test void disablingUserImmediatelyRevokesAnExistingToken() throws Exception {
++        String viewerToken = token("report_viewer", "123456");
++        mvc.perform(post("/api/system/users/2/disable").header("Authorization", "Bearer " + token()))
++            .andExpect(status().isOk());
++
++        mvc.perform(get("/api/reports/sales/summary").header("Authorization", "Bearer " + viewerToken))
++            .andExpect(status().isUnauthorized());
++    }
++
++    @Test void disablingRoleImmediatelyRemovesItsPermissions() throws Exception {
++        String viewerToken = token("report_viewer", "123456");
++        jdbc.update("UPDATE sys_role SET status='DISABLED', updated_at=CURRENT_TIMESTAMP WHERE id=2");
++
++        mvc.perform(get("/api/reports/sales/summary").header("Authorization", "Bearer " + viewerToken))
++            .andExpect(status().isForbidden());
++        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"report_viewer\",\"password\":\"123456\"}"))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.user.roles").isEmpty())
++            .andExpect(jsonPath("$.data.user.permissions").isEmpty());
++    }
++
++    @Test void businessWritesUseTheAuthenticatedUserIdentity() throws Exception {
++        jdbc.update("INSERT INTO sys_user(id,username,real_name,phone,password_hash,dept_id,status,last_login_at,created_at,updated_at) VALUES(3,'operator','业务操作员','13800000003',(SELECT password_hash FROM sys_user WHERE id=1),2,'ACTIVE',NULL,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
++        jdbc.update("INSERT INTO sys_user_role(user_id,role_id) VALUES(3,1)");
++        String operatorToken = token("operator", "123456");
++        String payload = """
++            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
++              {"itemId":1,"quantity":1,"unitPrice":100,"discount":100}
++            ]}
++            """;
++
++        MvcResult created = mvc.perform(post("/api/sales/orders").header("Authorization", "Bearer " + operatorToken)
++                .contentType(MediaType.APPLICATION_JSON).content(payload))
++            .andExpect(status().isOk()).andReturn();
++        long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).path("data").path("id").asLong();
++        assertThat(jdbc.queryForObject("SELECT created_by FROM sales_order WHERE id=?", Long.class, orderId)).isEqualTo(3L);
++
++        mvc.perform(post("/api/inventory/stock-in").header("Authorization", "Bearer " + operatorToken)
++                .contentType(MediaType.APPLICATION_JSON).content("{\"itemId\":1,\"quantity\":1}"))
++            .andExpect(status().isOk());
++        assertThat(jdbc.queryForObject("SELECT operator_id FROM inventory_transaction ORDER BY id DESC LIMIT 1", Long.class)).isEqualTo(3L);
++    }
++
++    @Test void reportOnlyUserCanReadReportsButCannotCreateSalesOrders() throws Exception {
++        String reportToken = token("report_viewer", "123456");
++        mvc.perform(get("/api/reports/sales/summary").header("Authorization", "Bearer " + reportToken))
++            .andExpect(status().isOk());
++        String validPayload = """
++            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
++              {"itemId":1,"quantity":1,"unitPrice":100,"discount":100}
++            ]}
++            """;
++        mvc.perform(post("/api/sales/orders").header("Authorization", "Bearer " + reportToken)
++                .contentType(MediaType.APPLICATION_JSON).content(validPayload))
++            .andExpect(status().isForbidden());
++        mvc.perform(get("/api/export/users").header("Authorization", "Bearer " + reportToken))
++            .andExpect(status().isForbidden());
++        mvc.perform(get("/api/export/reports").header("Authorization", "Bearer " + reportToken))
++            .andExpect(status().isOk());
++    }
++
++    @Test void userResponsesNeverExposePasswordHashes() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(get("/api/system/users").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.records[0].passwordHash").doesNotExist());
++        mvc.perform(get("/api/system/users/1").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
++    }
++
++    @Test void salesReportReturnsCostsAndAppliesAllSupportedFilters() throws Exception {
++        String authorization = "Bearer " + token();
++        mvc.perform(get("/api/reports/sales/trend").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data[0].costAmount").value(10200));
++        mvc.perform(get("/api/reports/sales/summary")
++                .param("customer", "北京")
++                .param("category", "电子产品")
++                .param("salesperson", "张管理员")
++                .param("startDate", "2024-06-01")
++                .param("endDate", "2024-06-01")
++                .header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.salesAmount").value(13600))
++            .andExpect(jsonPath("$.data.costAmount").value(2400));
++        mvc.perform(get("/api/reports/sales/summary?startDate=2030-01-01").header("Authorization", authorization))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.salesAmount").value(0))
++            .andExpect(jsonPath("$.data.orderCount").value(0));
++    }
++
++    private String token() throws Exception {
++        return token("admin", "123456");
++    }
++
++    private String token(String username, String password) throws Exception {
++        String payload = objectMapper.writeValueAsString(java.util.Map.of("username", username, "password", password));
++        MvcResult result=mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(payload)).andReturn();
++        JsonNode json=objectMapper.readTree(result.getResponse().getContentAsString()); return json.path("data").path("token").asText();
++    }
++
++    private List<Integer> runConcurrently(int taskCount, ThrowingIntSupplier operation) throws Exception {
++        var executor = Executors.newFixedThreadPool(taskCount);
++        var ready = new CountDownLatch(taskCount);
++        var start = new CountDownLatch(1);
++        List<Future<Integer>> futures = new ArrayList<>();
++        try {
++            for (int index = 0; index < taskCount; index++) {
++                futures.add(executor.submit(() -> {
++                    ready.countDown();
++                    start.await();
++                    return operation.getAsInt();
++                }));
++            }
++            ready.await();
++            start.countDown();
++            List<Integer> results = new ArrayList<>();
++            for (Future<Integer> future : futures) results.add(future.get());
++            return results;
++        } finally {
++            executor.shutdownNow();
++        }
++    }
++
++    @FunctionalInterface
+warning: in the working copy of '.superpowers\sdd\2026-08-14-erp-comprehensive-remediation-v2\post-task-10/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java', LF will be replaced by CRLF the next time Git touches it
++    private interface ThrowingIntSupplier { int getAsInt() throws Exception; }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java"
+new file mode 100644
+index 0000000..3f82dc6
+--- /dev/null
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/erp-server/src/test/java/com/example/erp/audit/AuditAndStatusIntegrationTest.java"
+@@ -0,0 +1,261 @@
++package com.example.erp.audit;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.MediaType;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.context.jdbc.Sql;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++
++import java.util.List;
++import java.util.Map;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest
++@AutoConfigureMockMvc(print = MockMvcPrint.NONE, printOnlyOnFailure = false)
++@ActiveProfiles("test")
++@Sql(scripts = {"classpath:schema-test.sql", "classpath:data-test.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
++class AuditAndStatusIntegrationTest {
++    private static final String ENUM_ERROR = "状态值无效，允许值：ACTIVE, DISABLED";
++
++    @Autowired MockMvc mvc;
++    @Autowired ObjectMapper objectMapper;
++    @Autowired JdbcTemplate jdbc;
++
++    @Test
++    void customerCreateAndUpdateRejectUnknownStatusWithoutChangingData() throws Exception {
++        String authorization = authorization("admin", "123456");
++        int initialCount = count("customer");
++        String originalName = jdbc.queryForObject("SELECT customer_name FROM customer WHERE id=1", String.class);
++
++        mvc.perform(post("/api/customers")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-INVALID", "非法客户", "13800009991", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++        mvc.perform(put("/api/customers/1")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C0001", "不应写入", "13800009992", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++
++        assertThat(count("customer")).isEqualTo(initialCount);
++        assertThat(jdbc.queryForObject("SELECT customer_name FROM customer WHERE id=1", String.class)).isEqualTo(originalName);
++    }
++
++    @Test
++    void supplierCreateAndUpdateRejectUnknownStatusWithoutChangingData() throws Exception {
++        String authorization = authorization("admin", "123456");
++        int initialCount = count("supplier");
++        String originalName = jdbc.queryForObject("SELECT supplier_name FROM supplier WHERE id=1", String.class);
++
++        mvc.perform(post("/api/suppliers")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(supplierPayload("S-INVALID", "非法供应商", "13600009991", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++        mvc.perform(put("/api/suppliers/1")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(supplierPayload("S0001", "不应写入", "13600009992", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++
++        assertThat(count("supplier")).isEqualTo(initialCount);
++        assertThat(jdbc.queryForObject("SELECT supplier_name FROM supplier WHERE id=1", String.class)).isEqualTo(originalName);
++    }
++
++    @Test
++    void userCreateAndUpdateRejectUnknownStatusWithoutChangingData() throws Exception {
++        String authorization = authorization("admin", "123456");
++        int initialCount = count("sys_user");
++        String originalName = jdbc.queryForObject("SELECT real_name FROM sys_user WHERE id=2", String.class);
++
++        mvc.perform(post("/api/system/users")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("invalid_user", "非法用户", "13700009991", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++        mvc.perform(put("/api/system/users/2")
++                .header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("report_viewer", "不应写入", "13700009992", "UNKNOWN")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(ENUM_ERROR));
++
++        assertThat(count("sys_user")).isEqualTo(initialCount);
++        assertThat(jdbc.queryForObject("SELECT real_name FROM sys_user WHERE id=2", String.class)).isEqualTo(originalName);
++    }
++
++    @Test
++    void masterDataPhonesUseTheSharedFrontendFormat() throws Exception {
++        String authorization = authorization("admin", "123456");
++
++        mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-PHONE", "手机号校验客户", "12345", "ACTIVE")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("联系电话格式不正确")));
++        mvc.perform(post("/api/suppliers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(supplierPayload("S-PHONE", "手机号校验供应商", "12345", "ACTIVE")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("联系电话格式不正确")));
++        mvc.perform(post("/api/system/users").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(userPayload("phone_invalid", "手机号校验用户", "12345", "ACTIVE")))
++            .andExpect(status().isBadRequest())
++            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("手机号格式不正确")));
++
++        mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-LANDLINE", "座机客户", "010-12345678", null)))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.data.status").value("ACTIVE"));
++    }
++
++    @Test
++    void successfulUpdateRecordsStableActionAndPathTargetExactlyOnce() throws Exception {
++        String authorization = authorization("admin", "123456");
++
++        mvc.perform(put("/api/customers/1").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C0001", "审计更新客户", "13800001001", "ACTIVE")))
++            .andExpect(status().isOk());
++
++        Map<String, Object> audit = singleAudit("customer.update");
++        assertThat(((Number) audit.get("target_id")).longValue()).isEqualTo(1L);
++        assertSafeDetail(audit.get("detail"), 200);
++    }
++
++    @Test
++    void successfulCreateRecordsReturnedIdAndDoesNotLeakItToTheNextRequest() throws Exception {
++        String authorization = authorization("admin", "123456");
++        MvcResult result = mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-AUDIT", "审计新增客户", "13800009993", null)))
++            .andExpect(status().isOk())
++            .andReturn();
++        long createdId = objectMapper.readTree(result.getResponse().getContentAsString()).path("data").path("id").asLong();
++
++        Map<String, Object> successAudit = singleAudit("customer.create");
++        assertThat(((Number) successAudit.get("target_id")).longValue()).isEqualTo(createdId);
++        assertSafeDetail(successAudit.get("detail"), 200);
++
++        mvc.perform(post("/api/customers").header("Authorization", authorization)
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-BAD", "", "13800009994", "ACTIVE")))
++            .andExpect(status().isBadRequest());
++
++        List<Map<String, Object>> audits = audits("customer.create");
++        assertThat(audits).hasSize(2);
++        assertThat(audits.get(1).get("target_id")).isNull();
++        assertSafeDetail(audits.get(1).get("detail"), 400);
++    }
++
++    @Test
++    void forbiddenWriteIsAuditedOnceWithoutCredentials() throws Exception {
++        String authorization = authorization("report_viewer", "123456");
++
++        mvc.perform(post("/api/customers")
++                .header("Authorization", authorization)
++                .header("Cookie", "session=must-not-be-recorded")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(customerPayload("C-FORBIDDEN", "无权限客户", "13800009995", "ACTIVE")))
++            .andExpect(status().isForbidden());
++
++        Map<String, Object> audit = singleAudit("customer.create");
++        assertThat(audit.get("target_id")).isNull();
++        assertSafeDetail(audit.get("detail"), 403);
++    }
++
++    @Test
++    void failedLoginIsAuditedOnceWithoutPasswordOrTokenMaterial() throws Exception {
++        mvc.perform(post("/api/auth/login")
++                .header("Authorization", "Bearer must-not-be-recorded")
++                .header("Cookie", "session=must-not-be-recorded")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content("{\"username\":\"admin\",\"password\":\"must-not-be-recorded\"}"))
++            .andExpect(status().isUnauthorized());
++
++        Map<String, Object> audit = singleAudit("auth.login");
++        assertThat(audit.get("target_id")).isNull();
++        assertSafeDetail(audit.get("detail"), 401);
++    }
++
++    private String authorization(String username, String password) throws Exception {
++        MvcResult result = mvc.perform(post("/api/auth/login")
++                .contentType(MediaType.APPLICATION_JSON)
++                .content(objectMapper.writeValueAsString(Map.of("username", username, "password", password))))
++            .andExpect(status().isOk())
++            .andReturn();
++        JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
++        return "Bearer " + json.path("data").path("token").asText();
++    }
++
++    private Map<String, Object> singleAudit(String action) {
++        List<Map<String, Object>> rows = audits(action);
++        assertThat(rows).as("one audit row per request for %s", action).hasSize(1);
++        return rows.get(0);
++    }
++
++    private List<Map<String, Object>> audits(String action) {
++        return jdbc.queryForList("SELECT target_id, detail FROM sys_audit_log WHERE action=? ORDER BY id", action);
++    }
++
++    private int count(String table) {
++        return jdbc.queryForObject("SELECT COUNT(*) FROM " + table, Integer.class);
++    }
++
++    private void assertSafeDetail(Object value, int status) {
++        String detail = String.valueOf(value);
++        assertThat(detail).contains("status=" + status);
++        assertThat(detail.toLowerCase())
++            .doesNotContain("password", "authorization", "cookie", "token", "jwt")
++            .doesNotContain("select ", "insert ", "update ", "delete ");
++    }
++
++    private String customerPayload(String code, String name, String phone, String status) throws Exception {
++        return objectMapper.writeValueAsString(payload(
++            "customerCode", code, "customerName", name, "customerType", "科技企业",
++            "contactName", "测试联系人", "phone", phone, "status", status,
++            "address", "测试地址", "remark", "测试备注"));
++    }
++
++    private String supplierPayload(String code, String name, String phone, String status) throws Exception {
++        return objectMapper.writeValueAsString(payload(
++            "supplierCode", code, "supplierName", name, "supplierType", "原材料供应商",
++            "contactName", "测试联系人", "phone", phone, "status", status,
++            "address", "测试地址", "remark", "测试备注"));
++    }
++
++    private String userPayload(String username, String realName, String phone, String status) throws Exception {
++        return objectMapper.writeValueAsString(payload(
++            "username", username, "realName", realName, "phone", phone,
++            "departmentId", 2L, "roleId", 1L, "status", status));
++    }
++
++    private Map<String, Object> payload(Object... values) {
++        Map<String, Object> result = new java.util.LinkedHashMap<>();
++        for (int index = 0; index < values.length; index += 2) {
++            if (values[index + 1] != null) result.put(String.valueOf(values[index]), values[index + 1]);
++        }
++        return result;
++    }
++}
+diff --git "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/snapshot-manifest.txt" "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/snapshot-manifest.txt"
+index fe7976e..3c9d320 100644
+--- "a/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\pre-task-10/snapshot-manifest.txt"
++++ "b/.superpowers\\sdd\\2026-08-14-erp-comprehensive-remediation-v2\\post-task-10/snapshot-manifest.txt"
+@@ -1,20 +1,22 @@
+-PRESENT	C352C9AC1BD85E713A3B12FA1AC9303FDB09F2AAEE467DB2262A4AA2FB4F75E4	erp-server\src\main\java\com\example\erp\customer\dto\CustomerRequest.java
+-PRESENT	D9ECDF273D7D879BA343C1AB131D0AEF57D889D17CA35E2BC5FDD70E023C91F4	erp-server\src\main\java\com\example\erp\supplier\dto\SupplierRequest.java
+-PRESENT	743E91521113E02094B60E09048844BC570EDA7B4423D8B4C891A37A8B193A26	erp-server\src\main\java\com\example\erp\system\dto\SysUserRequest.java
+-PRESENT	F26D68404E5E123C03D8E3941A7FB2B6800035CAFA0E56508D728CD5865524B0	erp-server\src\main\java\com\example\erp\customer\service\impl\CustomerServiceImpl.java
+-PRESENT	6DE89E5F6AF760C7BD2ED1C9A8E5242574AC5885AD75B206BF170D0E56810B0F	erp-server\src\main\java\com\example\erp\supplier\service\impl\SupplierServiceImpl.java
+-PRESENT	ECDFCD89967032A3B1020CBB07819027A468283BC94466C069A6E599C6878199	erp-server\src\main\java\com\example\erp\system\service\impl\SysUserServiceImpl.java
+-PRESENT	F747CAEB182D4BB5547F080C5B66D57CC69EB571D271712369042FDEE9D6A8C3	erp-server\src\main\java\com\example\erp\customer\controller\CustomerController.java
+-PRESENT	9B8F870C1018A7EBC13FA24D632AE84ABC8FA4D5FC2EC5624B002DF807755690	erp-server\src\main\java\com\example\erp\supplier\controller\SupplierController.java
+-PRESENT	35F1D0BA36B97235113FA0FF518AFF2065B7337E0DBF185C7DBC6DB35ACC29B0	erp-server\src\main\java\com\example\erp\system\controller\SysUserController.java
+-PRESENT	A03E3C02D4353199E345F39ED929356F2E7A404D887E419EE624F019739622CF	erp-server\src\main\java\com\example\erp\sales\controller\SalesOrderController.java
+-PRESENT	9F83D4256CFBDCBCD18EAF82FBC9568AEDBD5331CE30099C6D7001F37FCE4AC4	erp-server\src\main\java\com\example\erp\purchase\controller\PurchaseOrderController.java
+-PRESENT	D263692956D968C5E42EDB3CC259CA1348D961BA18A9DAD5C55D13F2AC8874E8	erp-server\src\main\java\com\example\erp\production\controller\ProductionOrderController.java
+-MISSING	-	erp-server\src\main\java\com\example\erp\audit\AuditAction.java
+-MISSING	-	erp-server\src\main\java\com\example\erp\audit\AuditTargetResolver.java
+-MISSING	-	erp-server\src\main\java\com\example\erp\audit\AuditContext.java
+-MISSING	-	erp-server\src\main\java\com\example\erp\audit\AuditLogWriter.java
+-PRESENT	72291D06A11929CD2A3E17803CD59ECC6602F1060DA9F2C6055C8AF5AB55900B	erp-server\src\main\java\com\example\erp\audit\AuditLogFilter.java
+-PRESENT	34BA6C983DF8C501DFCEE8E9B526661B24A8B21B4D5AE94F29702CC147532D43	erp-server\src\main\java\com\example\erp\config\SecurityConfig.java
+-PRESENT	B3B97088B99F04278228161067E7870E1B58F60F9E6825B490A371FA14E401A7	erp-server\src\main\java\com\example\erp\common\GlobalExceptionHandler.java
+-MISSING	-	erp-server\src\test\java\com\example\erp\audit\AuditAndStatusIntegrationTest.java
++PRESENT	1E5E05A3F5709F65B0E7F9FFAEB55C062011153F1E433BE280E938621A639369	erp-server\src\main\java\com\example\erp\customer\dto\CustomerRequest.java
++PRESENT	E17FB2391AA9614507338FA2C6B0178922986D94DFA1031234930EB3ABA00054	erp-server\src\main\java\com\example\erp\supplier\dto\SupplierRequest.java
++PRESENT	FDF414BC222252FAEC8CE69C2B3FF8313ABDAA43A96945F56A701B71CEB3F837	erp-server\src\main\java\com\example\erp\system\dto\SysUserRequest.java
++PRESENT	A057ABC8A3401AA670252A30742300EE8F985B06C685C5ABC4AAE7BDBED2B32E	erp-server\src\main\java\com\example\erp\customer\service\impl\CustomerServiceImpl.java
++PRESENT	F429FB0EEAC09B2C987598446C097C923EAE00040EBFF3B1BDBF1892666A3EB9	erp-server\src\main\java\com\example\erp\supplier\service\impl\SupplierServiceImpl.java
++PRESENT	9D5CDDBD692795C8123B0AD403ACAEE4F2C20B7E052021D48D8EDF814EC5E3D2	erp-server\src\main\java\com\example\erp\system\service\impl\SysUserServiceImpl.java
++PRESENT	91047A46496958A9A342B4D7FFA81DED76B39A8816025FA8AE31A12ADDCF7325	erp-server\src\main\java\com\example\erp\customer\controller\CustomerController.java
++PRESENT	0B9DCDAA89F0D1D9DD765CBF435E359170078A3537E2C9F44A40E1969105A9FE	erp-server\src\main\java\com\example\erp\supplier\controller\SupplierController.java
++PRESENT	496BEDC361D756272CBFD7EBC5B8189657DFF0F3CEFE0F65AA5E0F08A4F578E7	erp-server\src\main\java\com\example\erp\system\controller\SysUserController.java
++PRESENT	0210B7EE8F40156A86BC2B765B1A95AC94EC49D904F905E875CA0F19E2B52BFA	erp-server\src\main\java\com\example\erp\sales\controller\SalesOrderController.java
++PRESENT	5AE7247B616BBF0DBF1067B69A257569C63012CBE03BA546410588647FD06810	erp-server\src\main\java\com\example\erp\purchase\controller\PurchaseOrderController.java
++PRESENT	79E24D5E2AB3F935DBEB0AE3B5FB27D67CE557A0339FA3F00BAC3BAF56CC3CDD	erp-server\src\main\java\com\example\erp\production\controller\ProductionOrderController.java
++PRESENT	6B708D2884B2545E1E86E8EE48E77D1C40A2EE456FB3C0798960B385129720B0	erp-server\src\main\java\com\example\erp\inventory\controller\InventoryController.java
++PRESENT	CF4F3834F8CA7050E4B4C4B40833D7F5A93E210CC604F0CF13E84ACD4FDDAFA6	erp-server\src\main\java\com\example\erp\audit\AuditAction.java
++PRESENT	F6AD7B41EF834AAF07B614CA33FB446AFC173B3BA214A7A119E95AD0C4249D9E	erp-server\src\main\java\com\example\erp\audit\AuditTargetResolver.java
++PRESENT	E7F58B6915A8C18EE3AA29C136DB00DD4B9CC0D2FA8BAD119830008C04D35113	erp-server\src\main\java\com\example\erp\audit\AuditContext.java
++PRESENT	CEEB6EBBDCD8FF285C460068DD89FBA043C01010C7E77CBD78D425517E8B9EB8	erp-server\src\main\java\com\example\erp\audit\AuditLogWriter.java
++PRESENT	7341DA00883D2677A524E662D7F96662DF66E9A7ACA24EA6574061BA7188500A	erp-server\src\main\java\com\example\erp\audit\AuditLogFilter.java
++PRESENT	FBC0585E344A1A5A3AFFC4139A77AC5F4E192108E7DE4F177E72AD519647B99F	erp-server\src\main\java\com\example\erp\config\SecurityConfig.java
++PRESENT	1657344DA9E99A30227092A5EC572F63D0ECB3DDCD5FCA58493FE919C1ED7331	erp-server\src\main\java\com\example\erp\common\GlobalExceptionHandler.java
++PRESENT	C56982B2E683A7858FCF093E4D2421304E5D26808FD50636EDEDE4F9045F42D6	erp-server\src\test\java\com\example\erp\audit\AuditAndStatusIntegrationTest.java
++PRESENT	7320F2FC876EECE37C72C4E76F8E51E5C69C7C3D3ACBC5ACF146CD3C2A8E7EF8	erp-server\src\test\java\com\example\erp\ErpApiIntegrationTest.java
