@@ -67,7 +67,7 @@ public class LookupServiceImpl implements LookupService {
 
     @Override
     public List<ProductLookupVO> productionMaterials(String keyword) {
-        return products(keyword, "item_type <> 'FINISHED_GOOD' AND status <> 'DISABLED'");
+        return products(keyword, "item_type IN ('RAW_MATERIAL','COMPONENT','CONSUMABLE','PACKAGING','OTHER_MATERIAL') AND status <> 'DISABLED'");
     }
 
     private List<ProductLookupVO> products(String keyword, String typePredicate) {

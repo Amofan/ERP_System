@@ -1,26 +1,52 @@
 package com.example.erp.migration;
 
+import com.example.erp.config.MybatisPlusConfig;
+import com.example.erp.customer.mapper.CustomerMapper;
+import com.example.erp.inventory.mapper.InventoryItemMapper;
+import com.example.erp.sales.dto.SalesOrderRequest;
+import com.example.erp.sales.mapper.SalesOrderItemMapper;
+import com.example.erp.sales.mapper.SalesOrderMapper;
+import com.example.erp.sales.service.SalesOrderService;
+import com.example.erp.sales.service.impl.SalesOrderServiceImpl;
+import com.example.erp.sales.vo.SalesOrderVO;
+import com.example.erp.security.ErpUserPrincipal;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.mybatis.spring.annotation.MapperScan;
+import org.apache.ibatis.annotations.Mapper;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.testcontainers.containers.MySQLContainer;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,7 +56,7 @@ class FlywayMigrationMySqlTest {
     private static final String MIGRATION_LOCATION = "classpath:db/migration";
 
     @Test
-    void emptyDatabaseMigratesThroughV1AndV2() throws Exception {
+    void emptyDatabaseMigratesThroughV1V2V3AndV4() throws Exception {
         assertMigrationResourcesPresent();
         try (MySQLContainer<?> mysql = newDisposableMySql()) {
             mysql.start();
@@ -38,9 +64,12 @@ class FlywayMigrationMySqlTest {
 
             MigrateResult result = flyway.migrate();
 
-            assertEquals(2, result.migrationsExecuted);
+            assertEquals(4, result.migrationsExecuted);
             assertSuccessfulMigration(mysql, "1", "SQL");
             assertSuccessfulMigration(mysql, "2", "SQL");
+            assertSuccessfulMigration(mysql, "3", "SQL");
+            assertSuccessfulMigration(mysql, "4", "SQL");
+            assertProductBomSchema(mysql);
             LocalDateTime createdAt = LocalDateTime.parse("2026-08-14T09:30:00");
             LocalDateTime updatedAt = LocalDateTime.parse("2026-08-14T10:45:00");
             long orderId = insertOrder(mysql, createdAt, updatedAt);
@@ -66,9 +95,12 @@ class FlywayMigrationMySqlTest {
             Flyway flyway = flyway(mysql, true);
             MigrateResult result = flyway.migrate();
 
-            assertEquals(1, result.migrationsExecuted);
+            assertEquals(3, result.migrationsExecuted);
             assertSuccessfulMigration(mysql, "1", "BASELINE");
             assertSuccessfulMigration(mysql, "2", "SQL");
+            assertSuccessfulMigration(mysql, "3", "SQL");
+            assertSuccessfulMigration(mysql, "4", "SQL");
+            assertProductBomSchema(mysql);
             assertTimestampColumnsNotNull(mysql);
             assertItemTimestamps(mysql, itemRowId, createdAt, updatedAt);
             flyway.validate();
@@ -88,6 +120,129 @@ class FlywayMigrationMySqlTest {
         }
     }
 
+    @Test
+    void applicationServiceCreatesAndReplacesSalesItemTimestamps() throws Exception {
+        assertMigrationResourcesPresent();
+        try (MySQLContainer<?> mysql = newDisposableMySql()) {
+            mysql.start();
+            flyway(mysql, false).migrate();
+
+            try (ConfigurableApplicationContext context = salesOrderFixture(mysql)) {
+                JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
+                seedApplicationPathSalesData(jdbc);
+                SalesOrderService service = context.getBean(SalesOrderService.class);
+                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                    new ErpUserPrincipal(1L, "migration-test", "", true, List.of()), null, List.of()));
+                try {
+                    SalesOrderVO created = service.create(salesOrderRequest(1));
+                    long initialItemId = onlyOrderItemId(jdbc, created.id());
+                    assertApplicationItemTimestamps(jdbc, created.id(), initialItemId, 1);
+
+                    SalesOrderVO updated = service.update(created.id(), salesOrderRequest(2));
+                    long replacementItemId = onlyOrderItemId(jdbc, updated.id());
+                    assertNotEquals(initialItemId, replacementItemId);
+                    assertApplicationItemTimestamps(jdbc, updated.id(), replacementItemId, 2);
+                } finally {
+                    SecurityContextHolder.clearContext();
+                }
+            }
+        }
+    }
+
+    @Test
+    void v4BackfillsBomPermissionsAndGrantsForExistingRoles() throws Exception {
+        assertMigrationResourcesPresent();
+        try (MySQLContainer<?> mysql = newDisposableMySql()) {
+            mysql.start();
+            flyway(mysql, false, "3").migrate();
+            seedBomRoles(mysql);
+            assertEquals(0, queryCount(mysql, "SELECT COUNT(*) FROM sys_permission WHERE permission_code LIKE 'bom:%'"));
+
+            MigrateResult result = flyway(mysql, false).migrate();
+
+            assertEquals(1, result.migrationsExecuted);
+            assertSuccessfulMigration(mysql, "4", "SQL");
+            assertBomPermissionsAndGrants(mysql);
+            executeMigrationSql(mysql, "V4__bom_permissions.sql");
+            assertBomPermissionsAndGrants(mysql);
+        }
+    }
+
+    private static ConfigurableApplicationContext salesOrderFixture(MySQLContainer<?> mysql) {
+        return new SpringApplicationBuilder(SalesOrderFixture.class)
+            .web(WebApplicationType.NONE)
+            .run(
+                "--spring.datasource.url=" + mysql.getJdbcUrl(),
+                "--spring.datasource.username=" + mysql.getUsername(),
+                "--spring.datasource.password=" + mysql.getPassword(),
+                "--spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver",
+                "--spring.flyway.enabled=false",
+                "--spring.sql.init.mode=never",
+                "--spring.cache.type=none",
+                "--management.health.redis.enabled=false"
+            );
+    }
+
+    private static void seedApplicationPathSalesData(JdbcTemplate jdbc) {
+        jdbc.update("""
+            INSERT INTO customer (customer_code, customer_name, status, created_at, updated_at)
+            VALUES ('C-SERVICE', 'Service Customer', 'ACTIVE', NOW(), NOW())
+            """);
+        jdbc.update("""
+            INSERT INTO inventory_item (
+                sku, product_name, item_type, specification, unit, unit_cost,
+                quantity, available_quantity, warning_threshold, status, created_at, updated_at
+            ) VALUES ('SKU-SERVICE', 'Service Finished Good', 'FINISHED_GOOD', 'Test', 'ea', 10.00,
+                10, 10, 1, 'ACTIVE', NOW(), NOW())
+            """);
+    }
+
+    private static SalesOrderRequest salesOrderRequest(int quantity) {
+        return new SalesOrderRequest(
+            1L,
+            LocalDate.of(2026, 8, 26),
+            LocalDate.of(2026, 8, 30),
+            "application path",
+            List.of(new SalesOrderRequest.Item(1L, quantity, new BigDecimal("10.00"), new BigDecimal("100.00")))
+        );
+    }
+
+    private static long onlyOrderItemId(JdbcTemplate jdbc, long orderId) {
+        Long itemId = jdbc.queryForObject(
+            "SELECT id FROM sales_order_item WHERE order_id = ?", Long.class, orderId);
+        assertNotNull(itemId);
+        return itemId;
+    }
+
+    private static void assertApplicationItemTimestamps(
+        JdbcTemplate jdbc,
+        long orderId,
+        long itemId,
+        int quantity
+    ) {
+        Integer matchingItems = jdbc.queryForObject("""
+            SELECT COUNT(*)
+            FROM sales_order_item
+            WHERE id = ?
+              AND order_id = ?
+              AND quantity = ?
+              AND created_at IS NOT NULL
+              AND updated_at IS NOT NULL
+            """, Integer.class, itemId, orderId, quantity);
+        assertEquals(1, matchingItems);
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @EnableAutoConfiguration
+    @EnableTransactionManagement
+    @MapperScan(
+        basePackageClasses = {SalesOrderMapper.class, SalesOrderItemMapper.class, CustomerMapper.class, InventoryItemMapper.class},
+        annotationClass = Mapper.class
+    )
+    @Import({MybatisPlusConfig.class, SalesOrderServiceImpl.class})
+    static class SalesOrderFixture {
+    }
+
     private static MySQLContainer<?> newDisposableMySql() {
         return new MySQLContainer<>(MYSQL_IMAGE)
             .withDatabaseName("erp")
@@ -104,6 +259,14 @@ class FlywayMigrationMySqlTest {
             new ClassPathResource("db/migration/V2__sales_order_item_timestamps.sql").exists(),
             "V2 timestamp migration must exist"
         );
+        assertTrue(
+            new ClassPathResource("db/migration/V3__product_catalog_and_bom.sql").exists(),
+            "V3 product/BOM migration must exist"
+        );
+        assertTrue(
+            new ClassPathResource("db/migration/V4__bom_permissions.sql").exists(),
+            "V4 BOM permission migration must exist"
+        );
     }
 
     private static Flyway flyway(MySQLContainer<?> mysql, boolean baselineOnMigrate) {
@@ -112,6 +275,16 @@ class FlywayMigrationMySqlTest {
             .locations(MIGRATION_LOCATION)
             .baselineOnMigrate(baselineOnMigrate)
             .baselineVersion(MigrationVersion.fromVersion("1"))
+            .load();
+    }
+
+    private static Flyway flyway(MySQLContainer<?> mysql, boolean baselineOnMigrate, String target) {
+        return Flyway.configure()
+            .dataSource(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword())
+            .locations(MIGRATION_LOCATION)
+            .baselineOnMigrate(baselineOnMigrate)
+            .baselineVersion(MigrationVersion.fromVersion("1"))
+            .target(target)
             .load();
     }
 
@@ -124,10 +297,31 @@ class FlywayMigrationMySqlTest {
         }
     }
 
+    private static void executeMigrationSql(MySQLContainer<?> mysql, String filename) throws SQLException {
+        try (Connection connection = connection(mysql)) {
+            ScriptUtils.executeSqlScript(
+                connection,
+                new ClassPathResource("db/migration/" + filename)
+            );
+        }
+    }
+
     private static void executeComposeSql(MySQLContainer<?> mysql, String filename) throws SQLException {
         Path script = composeSqlPath(filename);
         try (Connection connection = rootConnection(mysql)) {
             ScriptUtils.executeSqlScript(connection, new FileSystemResource(script));
+        }
+    }
+
+    private static void seedBomRoles(MySQLContainer<?> mysql) throws SQLException {
+        try (Connection connection = connection(mysql);
+             PreparedStatement statement = connection.prepareStatement("""
+                 INSERT INTO sys_role (role_code, role_name, status, created_at, updated_at)
+                 VALUES
+                   ('SUPER_ADMIN', 'System Admin', 'ACTIVE', NOW(), NOW()),
+                   ('PRODUCTION_MANAGER', 'Production Manager', 'ACTIVE', NOW(), NOW())
+                 """)) {
+            assertEquals(2, statement.executeUpdate());
         }
     }
 
@@ -284,6 +478,32 @@ class FlywayMigrationMySqlTest {
             assertTrue(result.next());
             return result.getInt(1);
         }
+    }
+
+    private static void assertProductBomSchema(MySQLContainer<?> mysql) throws SQLException {
+        assertEquals(1, queryCount(mysql, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='product_bom'"));
+        assertEquals(1, queryCount(mysql, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='product_bom_item'"));
+        String legacyTable = "furn" + "iture_bom";
+        assertEquals(0, queryCount(mysql, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('" + legacyTable + "','" + legacyTable + "_item')"));
+        assertEquals(8, queryCount(mysql, "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='sales_order_item' AND column_name LIKE '%_snapshot'"));
+    }
+
+    private static void assertBomPermissionsAndGrants(MySQLContainer<?> mysql) throws SQLException {
+        assertEquals(5, queryCount(mysql, "SELECT COUNT(*) FROM sys_permission WHERE permission_code LIKE 'bom:%'"));
+        assertEquals(5, queryCount(mysql, """
+            SELECT COUNT(*)
+            FROM sys_role role
+            JOIN sys_role_permission rolePermission ON rolePermission.role_id = role.id
+            JOIN sys_permission permission ON permission.id = rolePermission.permission_id
+            WHERE role.role_code = 'SUPER_ADMIN' AND permission.permission_code LIKE 'bom:%'
+            """));
+        assertEquals(5, queryCount(mysql, """
+            SELECT COUNT(*)
+            FROM sys_role role
+            JOIN sys_role_permission rolePermission ON rolePermission.role_id = role.id
+            JOIN sys_permission permission ON permission.id = rolePermission.permission_id
+            WHERE role.role_code = 'PRODUCTION_MANAGER' AND permission.permission_code LIKE 'bom:%'
+            """));
     }
 
     private static int countSeededOrderItems(MySQLContainer<?> mysql) throws SQLException {

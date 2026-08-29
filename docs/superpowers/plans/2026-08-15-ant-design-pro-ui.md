@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **文档状态（2026-08-26）：** 未采用的历史视觉方向。当前项目继续使用 Vue 3 与 Element Plus，不应将本文的 Ant Design Pro 改造要求视为现行承诺；后续审计见 `docs/audits/2026-08-26-plan-code-line-audit.md`。
+
 **Goal:** Make all authenticated ERP pages use the approved Ant Design Pro standard visual system without changing business behavior.
 
 **Architecture:** Retain Vue 3 and Element Plus. Centralize visual tokens in the existing global stylesheet, remove shell-level route-specific sizing, then apply the shared system to reusable table and drawer components plus the two data-dense dashboard pages.

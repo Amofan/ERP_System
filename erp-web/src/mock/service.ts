@@ -1,7 +1,7 @@
 import type { BusinessRecord, LookupKey, OptionItem, PageQuery, PageResult } from '@/types/common'
 import type { DashboardRange } from '@/api/adapter'
 import type { SalesReportData, SalesReportQuery } from '@/api/adapter'
-import type { BomPage, BomQuery, CatalogItem, CatalogPage, CatalogPayload, CatalogQuery, FurnitureBom, FurnitureBomPayload, ItemType } from '@/types/catalog'
+import type { BomPage, BomQuery, CatalogItem, CatalogPage, CatalogPayload, CatalogQuery, ProductBom, ProductBomPayload, ItemType } from '@/types/catalog'
 import { allowsState, stateMatrix, type StateMatrixModule, workflowAction } from '@/utils/stateMatrix'
 import { createSeedData, dashboardData } from './seed'
 
@@ -175,11 +175,11 @@ const validateRecord = (module: string, row: BusinessRecord) => {
   }
   if (module === 'sales') {
     if (row.orderDate && row.deliveryDate && String(row.deliveryDate) < String(row.orderDate)) throw new Error('交付日期不能早于订单日期')
-    if (!Array.isArray(row.items) || row.items.length === 0) throw new Error('家具产品明细不能为空')
+    if (!Array.isArray(row.items) || row.items.length === 0) throw new Error('产品明细不能为空')
     if (row.items.some((item) => {
       const value = item as Record<string, unknown>
       return !Number.isInteger(Number(value.quantity)) || Number(value.quantity) < 1 || !hasPrecision(value.unitPrice, 2) || Number(value.unitPrice) < 0.01 || !hasPrecision(value.discount, 2) || Number(value.discount) < 0.01 || Number(value.discount) > 100
-    })) throw new Error('家具产品明细格式不正确')
+    })) throw new Error('产品明细格式不正确')
   }
   if (module === 'purchase') {
     if (!hasPrecision(row.totalAmount, 2) || Number(row.totalAmount) < 0.01) throw new Error('采购金额必须大于等于 0.01')
@@ -240,31 +240,50 @@ const createDefaults: Record<string, () => Record<string, unknown>> = {
   users: () => ({ status: 'ACTIVE' }),
 }
 
-const itemTypes = new Set<ItemType>(['FINISHED_GOOD', 'BOARD', 'HARDWARE', 'FABRIC', 'PAINT', 'PACKAGING', 'OTHER_MATERIAL'])
-const safeImageUrl = (value: unknown) => !value || String(value).startsWith('/') || String(value).startsWith('https://')
+const itemTypes = new Set<ItemType>(['FINISHED_GOOD', 'RAW_MATERIAL', 'COMPONENT', 'CONSUMABLE', 'PACKAGING', 'OTHER_MATERIAL'])
+const safeImageUrl = (value: unknown) => {
+  const image = String(value ?? '').trim()
+  if (!image || /^\/(?!\/)/.test(image)) return true
+  try {
+    const url = new URL(image)
+    return url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
 const catalogRow = (id: number) => getRows('inventory').find((row) => row.id === id)
 const validateCatalogPayload = (payload: CatalogPayload, id?: number) => {
   if (!payload.sku?.trim() || !payload.productName?.trim() || !payload.unit?.trim()) throw new Error('SKU、名称和单位不能为空')
   if (!itemTypes.has(payload.itemType)) throw new Error('物品类型无效')
   if (Number(payload.unitCost ?? 0) < 0 || Number(payload.warningThreshold ?? 0) < 0) throw new Error('成本和预警值不能为负数')
-  if (!safeImageUrl(payload.imageUrl)) throw new Error('图片地址只允许项目内路径或 HTTPS')
-  if (payload.itemType === 'FINISHED_GOOD' && (!payload.modelCode?.trim() || !payload.seriesName?.trim() || !payload.specification?.trim())) throw new Error('成品家具必须填写型号、系列和规格')
+  if (!safeImageUrl(payload.imageUrl)) throw new Error('图片地址只允许项目内相对路径或 HTTPS')
+  if (payload.itemType === 'FINISHED_GOOD' && (!payload.modelCode?.trim() || !payload.seriesName?.trim() || !payload.specification?.trim())) throw new Error('成品必须填写型号、系列和规格')
   if (payload.itemType !== 'FINISHED_GOOD' && !payload.category?.trim()) throw new Error('生产物料必须填写类别')
   if (getRows('inventory').some((row) => row.id !== id && String(row.sku).toLowerCase() === payload.sku.trim().toLowerCase())) throw new Error('SKU 已存在')
 }
 
-const exposeBom = (row: BusinessRecord): FurnitureBom => {
+const exposeBom = (row: BusinessRecord): ProductBom => {
   const finished = catalogRow(Number(row.finishedItemId))
   const items = (row.items as Record<string, unknown>[] ?? []).map((item) => {
     const material = catalogRow(Number(item.materialItemId))
     return { ...item, materialName: material?.productName, materialSku: material?.sku }
   })
-  return clone({ ...row, finishedItemName: finished?.productName, finishedItemSku: finished?.sku, itemCount: items.length, items } as unknown as FurnitureBom)
+  return clone({ ...row, finishedItemName: finished?.productName, finishedItemSku: finished?.sku, itemCount: items.length, items } as unknown as ProductBom)
 }
 
-const validateBomPayload = (payload: FurnitureBomPayload, id?: number) => {
+const BOM_ERRORS = {
+  finished: 'BOM 成品必须是启用的成品',
+  materialMissing: 'BOM 物料不存在',
+  materialInvalid: 'BOM 明细只能选择启用的生产物料',
+  draftOnly: '仅草稿 BOM 可编辑',
+  stale: 'BOM 已被其他用户修改，请刷新后重试',
+} as const
+const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+const hasAtMostScale = (value: number, scale: number) =>
+  Math.abs(value * 10 ** scale - Math.round(value * 10 ** scale)) < 1e-8
+const validateBomPayload = (payload: ProductBomPayload, id?: number) => {
   const finished = catalogRow(payload.finishedItemId)
-  if (!finished || finished.itemType !== 'FINISHED_GOOD') throw new Error('BOM 成品必须是成品家具')
+  if (!finished || finished.itemType !== 'FINISHED_GOOD' || finished.status === 'DISABLED') throw new Error(BOM_ERRORS.finished)
   if (!payload.versionNo?.trim()) throw new Error('版本号不能为空')
   if (!Array.isArray(payload.items) || payload.items.length === 0) throw new Error('BOM 至少需要一条物料明细')
   if (getRows('boms').some((row) => row.id !== id && row.finishedItemId === payload.finishedItemId && row.versionNo === payload.versionNo.trim())) throw new Error('该成品的 BOM 版本号已存在')
@@ -272,13 +291,21 @@ const validateBomPayload = (payload: FurnitureBomPayload, id?: number) => {
   payload.items.forEach((item) => {
     if (ids.has(item.materialItemId)) throw new Error('BOM 物料不能重复')
     ids.add(item.materialItemId)
-    const material = catalogRow(item.materialItemId)
-    if (!material || material.itemType === 'FINISHED_GOOD') throw new Error('BOM 明细只能选择生产物料')
-    if (material.status === 'DISABLED') throw new Error('BOM 明细不能使用已停用物料')
     if (item.materialItemId === payload.finishedItemId) throw new Error('BOM 不能引用成品自身')
-    if (Number(item.quantity) <= 0) throw new Error('BOM 用量必须大于 0')
-    if (Number(item.lossRate) < 0 || Number(item.lossRate) > 100) throw new Error('损耗率必须在 0 到 100 之间')
+    if (!isFiniteNumber(item.quantity) || item.quantity <= 0) throw new Error('BOM 用量必须大于 0')
+    if (!hasAtMostScale(item.quantity, 4)) throw new Error('BOM 用量最多保留 4 位小数')
+    if (!isFiniteNumber(item.lossRate) || item.lossRate < 0 || item.lossRate > 100) throw new Error('损耗率必须在 0 到 100 之间')
+    if (!hasAtMostScale(item.lossRate, 4)) throw new Error('损耗率最多保留 4 位小数')
+    if (!item.unit?.trim()) throw new Error('BOM 明细单位不能为空')
+    if (!isFiniteNumber(item.sequenceNo) || !Number.isInteger(item.sequenceNo) || item.sequenceNo < 0) {
+      throw new Error('BOM 明细排序号必须为非负整数')
+    }
   })
+  const materials = payload.items.map((item) => catalogRow(item.materialItemId))
+  if (materials.some((material) => !material)) throw new Error(BOM_ERRORS.materialMissing)
+  if (materials.some((material) => material!.itemType === 'FINISHED_GOOD' || material!.status === 'DISABLED')) {
+    throw new Error(BOM_ERRORS.materialInvalid)
+  }
 }
 
 export const mockService = {
@@ -329,20 +356,20 @@ export const mockService = {
     if (query.status) rows = rows.filter((row) => row.status === query.status)
     if (query.startDate) rows = rows.filter((row) => String(row.effectiveDate ?? '') >= query.startDate!)
     if (query.endDate) rows = rows.filter((row) => String(row.effectiveDate ?? '') <= query.endDate!)
-    rows.sort((left, right) => Number(left.finishedItemId) - Number(right.finishedItemId) || String(right.versionNo).localeCompare(String(left.versionNo)))
+    rows.sort((left, right) => Number(right.finishedItemId) - Number(left.finishedItemId) || String(right.versionNo).localeCompare(String(left.versionNo)))
     const page = Math.max(1, Number(query.page) || 1)
     const pageSize = Math.max(1, Number(query.pageSize) || 10)
     const start = (page - 1) * pageSize
     return wait({ total: rows.length, page, pageSize, records: rows.slice(start, start + pageSize).map(exposeBom) })
   },
 
-  async bomGet(id: number): Promise<FurnitureBom> {
+  async bomGet(id: number): Promise<ProductBom> {
     const row = getRows('boms').find((item) => item.id === id)
     if (!row) throw new Error('BOM 不存在')
     return wait(exposeBom(row))
   },
 
-  async bomCreate(payload: FurnitureBomPayload): Promise<FurnitureBom> {
+  async bomCreate(payload: ProductBomPayload): Promise<ProductBom> {
     validateBomPayload(payload)
     const rows = getRows('boms')
     const id = Math.max(0, ...rows.map((row) => row.id)) + 1
@@ -352,18 +379,18 @@ export const mockService = {
     return wait(exposeBom(row))
   },
 
-  async bomUpdate(id: number, payload: FurnitureBomPayload): Promise<FurnitureBom> {
+  async bomUpdate(id: number, payload: ProductBomPayload): Promise<ProductBom> {
     const rows = getRows('boms')
     const index = rows.findIndex((row) => row.id === id)
     if (index < 0) throw new Error('BOM 不存在')
-    if (rows[index].status !== 'DRAFT') throw new Error('ACTIVE/ARCHIVED BOM 拒绝编辑')
+    if (rows[index].status !== 'DRAFT') throw new Error(BOM_ERRORS.draftOnly)
     validateBomPayload(payload, id)
-    if (Number(payload.rowVersion) !== Number(rows[index].rowVersion)) throw new Error('BOM 已被其他用户修改，请刷新后重试')
+    if (Number(payload.rowVersion) !== Number(rows[index].rowVersion)) throw new Error(BOM_ERRORS.stale)
     rows[index] = { ...rows[index], ...clone(payload), id, status: 'DRAFT', rowVersion: Number(rows[index].rowVersion) + 1, updatedAt: new Date().toISOString() } as BusinessRecord
     return wait(exposeBom(rows[index]))
   },
 
-  async bomActivate(id: number): Promise<FurnitureBom> {
+  async bomActivate(id: number): Promise<ProductBom> {
     const rows = getRows('boms')
     const target = rows.find((row) => row.id === id)
     if (!target) throw new Error('BOM 不存在')
@@ -377,7 +404,7 @@ export const mockService = {
     return wait(exposeBom(target))
   },
 
-  async bomArchive(id: number): Promise<FurnitureBom> {
+  async bomArchive(id: number): Promise<ProductBom> {
     const target = getRows('boms').find((row) => row.id === id)
     if (!target) throw new Error('BOM 不存在')
     if (target.status !== 'ACTIVE') throw new Error('仅启用中的 BOM 可归档')

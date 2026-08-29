@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **文档状态（2026-08-26）：** 历史计划，已由后续产品/BOM计划与审计替代，不应被当作当前待办。本文不根据后续通过结果回填其历史复选框；当前可复核状态见 `docs/audits/2026-08-26-plan-code-line-audit.md` 与 `docs/audits/2026-08-26-generic-product-bom-gap-closure-verification.md`。
+
 **Goal:** Close every mandatory gap identified by the 2026-08-14 line-by-line compliance audit, then produce repeatable functional and visual evidence without changing unconfirmed ERP business rules.
 
 **Architecture:** Preserve the existing Vue configuration-driven pages and Spring Boot module boundaries. Add typed contracts at API boundaries, load dictionary/relationship options through the existing Mock/real adapter, align browser and backend validation/state rules, and extend tests before claiming completion. Database structure changes are isolated behind a migration task and require a separate execution approval.

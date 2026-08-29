@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-08-28T14:05:07.2038845+08:00",
+  "authorization": "user explicitly authorized Task 4 Step 4 on 2026-08-28",
+  "scope": "isolated backup restore, Flyway forward migration, entity-release startup, bounded V2 rollback, isolated restore verification, and optional persistent V4 no-op release check",
+  "safety": {
+    "persistentVolumeTouched": false,
+    "persistentSchemaChanged": false,
+    "persistentBusinessDml": false,
+    "backupContentRead": false,
+    "remoteDeployment": false
+  },
+  "backup": {
+    "path": "C:\\Users\\87090\\AppData\\Local\\Codex\\backups\\erp\\2026-08-15-erp-pre-v2-20260815-223806.sql",
+    "bytes": 32366,
+    "sha256": "839AB4E3064AEC1D72C9CF2C98C8FCACD880231F5FF69C2D7290D270FEC55B98",
+    "manifestMatch": true
+  },
+  "isolated": {
+    "fullForward": {
+      "initial": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "migrationContainer": {
+        "container": "erp-audit-20260828140507184-full-app",
+        "started": true,
+        "flywayBaselineLogged": true,
+        "flywayMigrationLogged": true,
+        "startupLogged": true
+      },
+      "migrated": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 2,
+        "nullTimestampRows": 0,
+        "flywayHistory": [
+          "1|BASELINE|1",
+          "2|SQL|1",
+          "3|SQL|1",
+          "4|SQL|1"
+        ]
+      },
+      "invariants": "sales_order_item row count preserved; two timestamp columns are NOT NULL after migration; null timestamp rows are zero; V1-V4 history recorded"
+    },
+    "boundedRollback": {
+      "initial": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "migrationContainer": {
+        "container": "erp-audit-20260828140507184-rollback-app",
+        "started": true,
+        "flywayBaselineLogged": true,
+        "flywayMigrationLogged": true,
+        "startupLogged": true
+      },
+      "beforeRollback": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 2,
+        "successfulV2Rows": 1,
+        "baselineV1Rows": 1
+      },
+      "afterRollback": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "successfulV2Rows": 0,
+        "baselineV1Rows": 1
+      },
+      "invariants": "row count preserved; exactly two V2 columns removed; one successful V2 history row removed; baseline V1 retained"
+    },
+    "backupRestore": {
+      "restored": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "invariants": "pre-V2 backup import reproduced seven sales_order_item rows and zero timestamp columns"
+    }
+  },
+  "persistent": {
+    "skipped": false,
+    "composeBefore": [
+      "NAME                                      IMAGE                                   COMMAND                  SERVICE    CREATED        STATUS                  PORTS",
+      "erp-houtai-management-system-backend-1    erp-houtai-management-system-backend    \"java -XX:MaxRAMPerc…\"   backend    22 hours ago   Up 22 hours (healthy)   127.0.0.1:8080->8080/tcp",
+      "erp-houtai-management-system-frontend-1   erp-houtai-management-system-frontend   \"/docker-entrypoint.…\"   frontend   22 hours ago   Up 22 hours             127.0.0.1:5173->80/tcp",
+      "erp-houtai-management-system-mysql-1      mysql:8.4                               \"docker-entrypoint.s…\"   mysql      7 days ago     Up 22 hours (healthy)   127.0.0.1:3306->3306/tcp",
+      "erp-houtai-management-system-redis-1      redis:7.4-alpine                        \"docker-entrypoint.s…\"   redis      2 weeks ago    Up 22 hours (healthy)   127.0.0.1:6379->6379/tcp"
+    ],
+    "migrationContainerStarted": true,
+    "migrationContainerFlywaySignals": {
+      "baselineLogged": false,
+      "migrationLogged": true,
+      "startupLogged": true
+    },
+    "historyBeforeNoOp": "1|BASELINE|1\n2|SQL|1\n3|SQL|1\n4|SQL|1",
+    "historyAfterNoOp": "1|BASELINE|1\n2|SQL|1\n3|SQL|1\n4|SQL|1",
+    "countsBeforeNoOp": "sales_order\t5\nsales_order_item\t7\ninventory_item\t5\nproduct_bom\t0\nproduct_bom_item\t0",
+    "countsAfterNoOp": "sales_order\t5\nsales_order_item\t7\ninventory_item\t5\nproduct_bom\t0\nproduct_bom_item\t0",
+    "composeAfter": [
+      "NAME                                      IMAGE                                   COMMAND                  SERVICE    CREATED        STATUS                             PORTS",
+      "erp-houtai-management-system-backend-1    erp-houtai-management-system-backend    \"java -XX:MaxRAMPerc…\"   backend    22 hours ago   Up 12 seconds (health: starting)   127.0.0.1:8080->8080/tcp",
+      "erp-houtai-management-system-frontend-1   erp-houtai-management-system-frontend   \"/docker-entrypoint.…\"   frontend   22 hours ago   Up 22 hours                        127.0.0.1:5173->80/tcp",
+      "erp-houtai-management-system-mysql-1      mysql:8.4                               \"docker-entrypoint.s…\"   mysql      7 days ago     Up 22 hours (healthy)              127.0.0.1:3306->3306/tcp",
+      "erp-houtai-management-system-redis-1      redis:7.4-alpine                        \"docker-entrypoint.s…\"   redis      2 weeks ago    Up 22 hours (healthy)              127.0.0.1:6379->6379/tcp"
+    ],
+    "schemaChanged": false,
+    "businessDml": false,
+    "conclusion": "Current persistent V4 accepted the Flyway-enabled startup without applying a new migration; normal backend was restarted with FLYWAY_ENABLED=false."
+  },
+  "cleanup": {
+    "remainingContainers": []
+  }
+}

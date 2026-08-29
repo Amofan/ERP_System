@@ -20,10 +20,9 @@ const readonly = computed(() => props.mode === 'view')
 const finishedGood = computed(() => form.itemType === 'FINISHED_GOOD')
 const title = computed(() => props.mode === 'create' ? '新增产品/物料' : props.mode === 'edit' ? '编辑产品/物料' : '产品与物料详情')
 const itemTypes: { value: ItemType; label: string }[] = [
-  { value: 'FINISHED_GOOD', label: '成品家具' }, { value: 'BOARD', label: '板材与木料' },
-  { value: 'HARDWARE', label: '五金配件' }, { value: 'FABRIC', label: '面料与软装' },
-  { value: 'PAINT', label: '油漆与涂料' }, { value: 'PACKAGING', label: '包装辅料' },
-  { value: 'OTHER_MATERIAL', label: '其他生产物料' },
+  { value: 'FINISHED_GOOD', label: '成品' }, { value: 'RAW_MATERIAL', label: '原材料' },
+  { value: 'COMPONENT', label: '零部件' }, { value: 'CONSUMABLE', label: '辅料与耗材' },
+  { value: 'PACKAGING', label: '包装材料' }, { value: 'OTHER_MATERIAL', label: '其他物料' },
 ]
 
 watch(() => [props.modelValue, props.record] as const, ([open, record]) => {
@@ -32,13 +31,22 @@ watch(() => [props.modelValue, props.record] as const, ([open, record]) => {
 }, { immediate: true, deep: true })
 
 const close = () => emit('update:modelValue', false)
+const safeImageUrl = (value: unknown) => {
+  const image = String(value ?? '').trim()
+  if (!image || /^\/(?!\/)/.test(image)) return true
+  try {
+    const url = new URL(image)
+    return url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
 const save = () => {
   if (!form.sku.trim() || !form.productName.trim() || !form.unit.trim()) return ElMessage.warning('请填写 SKU、名称和单位')
-  if (finishedGood.value && (!form.modelCode?.trim() || !form.seriesName?.trim() || !form.specification?.trim())) return ElMessage.warning('成品家具必须填写型号、系列和规格')
+  if (finishedGood.value && (!form.modelCode?.trim() || !form.seriesName?.trim() || !form.specification?.trim())) return ElMessage.warning('成品必须填写型号、系列和规格')
   if (!finishedGood.value && !form.category?.trim()) return ElMessage.warning('生产物料必须填写类别')
   if (Number(form.unitCost ?? 0) < 0 || Number(form.warningThreshold ?? 0) < 0) return ElMessage.warning('成本和预警值不能为负数')
-  const image = form.imageUrl?.trim()
-  if (image && !image.startsWith('/') && !image.startsWith('https://')) return ElMessage.warning('图片地址只允许项目内相对路径或 HTTPS')
+  if (!safeImageUrl(form.imageUrl)) return ElMessage.warning('图片地址只允许项目内相对路径或 HTTPS')
   emit('submit', { ...form })
 }
 </script>
@@ -58,7 +66,7 @@ const save = () => {
         </div>
       </section>
       <section class="form-section">
-        <h3>家具属性</h3>
+        <h3>产品属性</h3>
         <div class="form-grid">
           <el-form-item label="产品型号"><el-input v-model="form.modelCode" :disabled="readonly" /></el-form-item>
           <el-form-item label="产品系列"><el-input v-model="form.seriesName" :disabled="readonly" /></el-form-item>

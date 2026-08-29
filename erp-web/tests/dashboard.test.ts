@@ -58,8 +58,8 @@ describe('dashboard', () => {
     await flushPromises()
 
     expect(dashboard).toHaveBeenCalledWith('6m')
-    expect(wrapper.text()).toContain('东兴家具经营看板')
-    expect(wrapper.text()).toContain('本月家具订单额')
+    expect(wrapper.text()).toContain('ERP经营看板')
+    expect(wrapper.text()).toContain('本月销售订单额')
     expect(wrapper.text()).toContain('待生产任务')
     expect(wrapper.text()).toContain('库存预警')
     expect(wrapper.text()).toContain('待回款金额')
@@ -74,6 +74,33 @@ describe('dashboard', () => {
     await flushPromises()
     expect(dashboard).toHaveBeenCalledTimes(1)
     expect(dashboardTrend).toHaveBeenLastCalledWith('12m')
+    wrapper.unmount()
+  })
+
+  it('derives product-category legend percentages from sales amounts instead of rendering the amounts as percentages', async () => {
+    vi.spyOn(apiAdapter, 'dashboard').mockResolvedValue({
+      ...dashboardData,
+      productRatio: [
+        { name: '机械设备', value: 63890 },
+        { name: '电子产品', value: 63278 },
+        { name: '原材料', value: 2345 },
+        { name: '办公用品', value: 9856 },
+      ],
+    })
+    const wrapper = mountDashboard()
+    await flushPromises()
+
+    const charts = wrapper.findAllComponents({ name: 'EChart' })
+    const ratio = charts[1].props('option') as {
+      tooltip: { formatter: string }
+      legend: { formatter: (name: string) => string }
+    }
+
+    expect(ratio.legend.formatter('机械设备')).toBe('机械设备  45.8%')
+    expect(ratio.legend.formatter('电子产品')).toBe('电子产品  45.4%')
+    expect(ratio.legend.formatter('原材料')).toBe('原材料  1.7%')
+    expect(ratio.legend.formatter('办公用品')).toBe('办公用品  7.1%')
+    expect(ratio.tooltip.formatter).toBe('{b}: {d}%')
     wrapper.unmount()
   })
 

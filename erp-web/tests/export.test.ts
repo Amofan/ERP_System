@@ -181,7 +181,7 @@ describe('Mock export lifecycle', () => {
     resolveExport(report.details.records)
     await flushPromises()
     expect(exportButton.attributes('disabled')).toBeUndefined()
-    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('家具销售分析-mock', report.details.records)
+    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售分析-mock', report.details.records)
     wrapper.unmount()
   })
 

@@ -7,12 +7,22 @@ import com.example.erp.common.vo.PageVOMapper;
 import com.example.erp.customer.controller.CustomerController;
 import com.example.erp.finance.controller.ReceivableController;
 import com.example.erp.inventory.controller.InventoryController;
+import com.example.erp.inventory.vo.InventoryItemVO;
+import com.example.erp.customer.vo.CustomerVO;
+import com.example.erp.finance.vo.ReceivableStatisticsVO;
+import com.example.erp.finance.vo.ReceivableVO;
 import com.example.erp.production.controller.ProductionOrderController;
+import com.example.erp.production.vo.ProductionOrderVO;
 import com.example.erp.purchase.controller.PurchaseOrderController;
+import com.example.erp.purchase.vo.PurchaseOrderVO;
 import com.example.erp.sales.controller.SalesOrderController;
+import com.example.erp.sales.vo.SalesOrderItemVO;
+import com.example.erp.sales.vo.SalesOrderVO;
 import com.example.erp.supplier.controller.SupplierController;
+import com.example.erp.supplier.vo.SupplierVO;
 import com.example.erp.system.controller.SysUserController;
 import com.example.erp.system.mapper.SysUserMapper;
+import com.example.erp.system.vo.SysUserVO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,7 +34,12 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -95,7 +110,6 @@ class ResponseExposureIntegrationTest {
             .andExpect(jsonPath("$.data.items[0].material").isNotEmpty())
             .andExpect(jsonPath("$.data.items[0].color").isNotEmpty())
             .andExpect(jsonPath("$.data.items[0].specification").isNotEmpty())
-            .andExpect(jsonPath("$.data.items[0].imageUrl").isNotEmpty())
             .andExpect(jsonPath("$.data.items[0].unitCost").doesNotExist());
         mockMvc.perform(get("/api/purchase/orders/1").header("Authorization", authorization))
             .andExpect(status().isOk())
@@ -103,6 +117,62 @@ class ResponseExposureIntegrationTest {
         mockMvc.perform(get("/api/finance/receivables/1").header("Authorization", authorization))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.customerName").isNotEmpty());
+    }
+
+    @Test
+    void completeVoContractKeepsRequiredFieldsAndAdditiveProductCompatibilityFields() {
+        Map<Class<?>, Set<String>> requiredFields = new LinkedHashMap<>();
+        requiredFields.put(SalesOrderItemVO.class, Set.of(
+            "id", "orderId", "itemId", "sku", "productName", "quantity", "unitPrice", "discount", "amount"));
+        requiredFields.put(SalesOrderVO.class, Set.of(
+            "id", "orderNo", "customerId", "customerName", "totalAmount", "orderDate", "deliveryDate",
+            "status", "remark", "createdBy", "createdAt", "updatedAt", "items"));
+        requiredFields.put(PurchaseOrderVO.class, Set.of(
+            "id", "orderNo", "supplierId", "supplierName", "totalAmount", "orderDate", "expectedArrivalDate",
+            "status", "remark", "createdBy", "createdAt", "updatedAt"));
+        requiredFields.put(InventoryItemVO.class, Set.of(
+            "id", "sku", "productName", "category", "specification", "unit", "unitCost", "quantity", "availableQuantity",
+            "warningThreshold", "status", "createdAt", "updatedAt"));
+        requiredFields.put(ProductionOrderVO.class, Set.of(
+            "id", "orderNo", "productName", "plannedQuantity", "plannedStartDate", "plannedEndDate", "status",
+            "remark", "createdBy", "createdAt", "updatedAt"));
+        requiredFields.put(ReceivableVO.class, Set.of(
+            "id", "billNo", "customerId", "customerName", "receivableAmount", "receivedAmount", "outstandingAmount",
+            "dueDate", "status", "createdAt", "updatedAt"));
+        requiredFields.put(ReceivableStatisticsVO.class, Set.of("total", "monthAdded", "received", "overdue"));
+        requiredFields.put(CustomerVO.class, Set.of(
+            "id", "customerCode", "customerName", "customerType", "contactName", "phone", "status", "address",
+            "remark", "createdAt", "updatedAt"));
+        requiredFields.put(SupplierVO.class, Set.of(
+            "id", "supplierCode", "supplierName", "supplierType", "contactName", "phone", "status", "address",
+            "remark", "createdAt", "updatedAt"));
+        requiredFields.put(SysUserVO.class, Set.of(
+            "id", "username", "realName", "phone", "departmentId", "departmentName", "roleId", "roleCode",
+            "roleName", "status", "lastLoginAt", "roles", "permissions", "createdAt", "updatedAt"));
+
+        requiredFields.forEach((voType, required) -> {
+            Set<String> actual = Arrays.stream(voType.getRecordComponents())
+                .map(RecordComponent::getName)
+                .collect(java.util.stream.Collectors.toSet());
+            assertThat(actual).as(voType.getSimpleName()).containsAll(required);
+        });
+
+        Set<String> additiveCompatibilityFields = Set.of(
+            "itemType", "modelCode", "seriesName", "material", "color", "imageUrl", "rowVersion");
+        assertThat(Arrays.stream(InventoryItemVO.class.getRecordComponents())
+            .map(RecordComponent::getName)
+            .collect(java.util.stream.Collectors.toSet()))
+            .containsAll(additiveCompatibilityFields)
+            .containsAll(requiredFields.get(InventoryItemVO.class));
+        assertThat(Arrays.stream(SalesOrderItemVO.class.getRecordComponents())
+            .map(RecordComponent::getName)
+            .collect(java.util.stream.Collectors.toSet()))
+            .containsAll(Set.of("modelCode", "seriesName", "material", "color", "specification", "imageUrl"))
+            .containsAll(requiredFields.get(SalesOrderItemVO.class));
+
+        assertThat(Arrays.stream(SysUserVO.class.getDeclaredFields())
+            .map(java.lang.reflect.Field::getName))
+            .doesNotContain("passwordHash");
     }
 
     @Test

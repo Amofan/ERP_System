@@ -258,6 +258,42 @@ class AuditAndStatusIntegrationTest {
         assertThat(((Number) audit.get("target_id")).longValue()).isEqualTo(1L);
     }
 
+    @Test
+    void bomLifecycleAuditsTargetAndStatusWithoutLeakingRequestDetails() throws Exception {
+        String authorization = authorization("admin", "123456");
+        String createPayload = """
+            {"finishedItemId":1,"versionNo":"AUDIT-V1","effectiveDate":"2026-08-20",
+             "remark":"不得进入审计详情的完整备注",
+             "items":[{"materialItemId":4,"quantity":2.5000,"lossRate":3.0000,"unit":"张","sequenceNo":1}]}
+            """;
+        MvcResult created = mvc.perform(post("/api/boms").header("Authorization", authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(createPayload))
+            .andExpect(status().isOk()).andReturn();
+        JsonNode bom = objectMapper.readTree(created.getResponse().getContentAsString()).path("data");
+        long bomId = bom.path("id").asLong();
+
+        String updatePayload = """
+            {"finishedItemId":1,"versionNo":"AUDIT-V1","effectiveDate":"2026-08-20",
+             "remark":"更新后仍不得进入审计详情","rowVersion":%d,
+             "items":[{"materialItemId":5,"quantity":1.0000,"lossRate":0.0000,"unit":"台","sequenceNo":1}]}
+            """.formatted(bom.path("rowVersion").asInt());
+        mvc.perform(put("/api/boms/{id}", bomId).header("Authorization", authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(updatePayload))
+            .andExpect(status().isOk());
+        mvc.perform(post("/api/boms/{id}/activate", bomId).header("Authorization", authorization))
+            .andExpect(status().isOk());
+        mvc.perform(post("/api/boms/{id}/archive", bomId).header("Authorization", authorization))
+            .andExpect(status().isOk());
+
+        for (String action : List.of("bom.create", "bom.update", "bom.activate", "bom.archive")) {
+            Map<String, Object> audit = singleAudit(action);
+            assertThat(((Number) audit.get("target_id")).longValue()).isEqualTo(bomId);
+            assertSafeDetail(audit.get("detail"), 200);
+            assertThat(String.valueOf(audit.get("detail")))
+                .doesNotContain("不得进入", "materialItemId", "quantity", "lossRate");
+        }
+    }
+
     private String authorization(String username, String password) throws Exception {
         MvcResult result = mvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)

@@ -109,7 +109,7 @@ describe('sales report lookup filters', () => {
 
     expect(pagination.props('currentPage')).toBe(2)
     expect(apiAdapter.export).toHaveBeenCalledWith('reports', expect.objectContaining({ page: 2, pageSize: 10 }))
-    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('家具销售分析-mock', allDetails)
+    expect(formatMocks.downloadCsv).toHaveBeenCalledWith('销售分析-mock', allDetails)
     wrapper.unmount()
   })
 
@@ -132,13 +132,14 @@ describe('sales report lookup filters', () => {
     const charts = wrapper.findAllComponents({ name: 'EChart' })
     const trend = charts[0].props('option') as { xAxis: { data: string[] }; series: { data: number[] }[] }
     const categories = charts[1].props('option') as {
-      legend: { formatter: (name: string) => string }
-      series: { data: { name: string; value: number }[] }[]
+      legend?: unknown
+      series: { center: string[]; data: { name: string; value: number }[] }[]
     }
     expect(trend.xAxis.data).toEqual(['2099-01'])
     expect(trend.series.map((series) => series.data)).toEqual([[987654], [123456]])
     expect(categories.series[0].data).toEqual([{ name: '适配器分类', value: 73.25 }])
-    expect(categories.legend.formatter('适配器分类')).toBe('适配器分类      100.0%')
+    expect(categories.legend).toBeUndefined()
+    expect(categories.series[0].center).toEqual(['50%', '50%'])
     wrapper.unmount()
   })
 })

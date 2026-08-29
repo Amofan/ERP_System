@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **文档状态（2026-08-27）：** 历史计划。本文复选框与 `[x]/[ ]` 仅保留原实施窗口的执行痕迹，不表示 2026-08-27 的当前完成率或待办状态。当前事实以 `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md` 和 `docs/superpowers/plans/2026-08-27-erp-total-plan-fact-closure.md` 为准。
+
 **Goal:** 逐项关闭 `docs/audits/2026-08-14-plan-compliance-audit.md` 中全部 P1、P2 差距，使 ERP 的前后端契约、真实数据、业务状态、导出、审计、数据库演进、真实浏览器流程和十页视觉验收达到可重复验证的完成状态。
 
 **Architecture:** 保留现有 Vue 3 通用业务页、Mock/real adapter、Spring Boot 分层、MyBatis-Plus、MySQL、Redis 与 Docker Compose 架构。修复按“先冻结契约和验收口径，再建立 VO/查询边界，再修数据与交互一致性，最后补齐真实 E2E 和视觉证据”的顺序推进；数据库迁移文件可以编写和在一次性数据库中验证，但不得未经单独确认应用到当前持久化 MySQL。
@@ -1862,6 +1864,13 @@ git status --short
 [ ] 三套 E2E 串行通过
 [x] README 与当前事实一致
 ```
+
+> **较早同日事实快照（2026-08-27，持久原子回归单独批准前）：**
+> - 业务 Task 1-10、Task 12-14：当前源码、H2/前端测试、视觉矩阵与 real-adapter 验证已覆盖，现行结论见 `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md`。
+> - Task 11：Flyway V1-V4 代码路径与普通 H2 覆盖存在；一次性 MySQL/Testcontainers 专项已于 2026-08-27 通过（5 tests，0 failures，0 errors），持久 MySQL 原子回归仍未在本轮执行。
+> - Task 15：运行文档事实收口与 Compose smoke 已于 2026-08-27 复验；`test:e2e:compose` 为 1 passed 且包含登录审计写入，`AtomicUpdateMySqlRegressionTest` 仍未获本轮明确授权，不能描述为已通过。
+
+> **后续同日更正（2026-08-27，取得单独明确批准后）：** `AtomicUpdateMySqlRegressionTest` 已针对持久 Compose MySQL 运行并通过 3/3；每个测试在事务内写入、断言后回滚，`MYSQL_TEST_*` 环境变量随后清理。该结果及其安全边界以 `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md` 的后续附录为准，不改写上方早期快照。
 
 ---
 

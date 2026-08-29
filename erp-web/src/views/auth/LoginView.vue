@@ -26,7 +26,7 @@ const submit = async () => {
 <template>
   <main class="login-page">
     <section class="login-panel">
-      <div class="login-brand"><span><el-icon><Lock /></el-icon></span><div><h1>东兴家具 ERP</h1><p>家具经营与生产管理平台</p></div></div>
+      <div class="login-brand"><span><el-icon><Lock /></el-icon></span><div><h1>ERP管理系统</h1><p>制造企业经营与生产管理平台</p></div></div>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @keyup.enter="submit">
         <el-form-item label="用户名" prop="username"><el-input v-model="form.username" size="large" placeholder="请输入用户名" :prefix-icon="User" /></el-form-item>
         <el-form-item label="密码" prop="password"><el-input v-model="form.password" size="large" type="password" show-password placeholder="请输入密码" :prefix-icon="Lock" /></el-form-item>

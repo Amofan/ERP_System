@@ -91,6 +91,33 @@ describe('accessible Header behavior', () => {
     wrapper.unmount()
   })
 
+  it('keeps an empty page search open on repeated icon clicks and closes it after an outside click', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const auth = useAuthStore(pinia)
+    auth.token = 'test-token'
+    auth.user = { id: 1, username: 'admin', realName: '张管理员', roles: ['SUPER_ADMIN'], permissions: [] }
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/dashboard', component: { template: '<div />' }, meta: { title: '工作台', group: '首页' } }] })
+    await router.push('/dashboard')
+    await router.isReady()
+    const wrapper = mount(AppHeader, { attachTo: document.body, global: { plugins: [pinia, router, ElementPlus] } })
+
+    const searchButton = wrapper.get('button[aria-label="搜索页面"]')
+    await searchButton.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('暂无匹配页面')
+
+    await searchButton.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('暂无匹配页面')
+
+    document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('暂无匹配页面')
+    expect(wrapper.get('input[aria-label="全局页面搜索"]').attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+  })
+
   it('shows a real profile summary and an explicit empty notification list', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)

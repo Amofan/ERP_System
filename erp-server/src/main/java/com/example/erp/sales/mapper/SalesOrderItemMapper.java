@@ -11,11 +11,18 @@ import java.util.List;
 @Mapper
 public interface SalesOrderItemMapper extends BaseMapper<SalesOrderItem> {
     @Select("""
-        SELECT soi.id, soi.order_id, soi.item_id, i.sku, i.product_name,
-               i.model_code, i.series_name, i.material, i.color, i.specification, i.image_url,
+        SELECT soi.id, soi.order_id, soi.item_id,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.sku ELSE soi.sku_snapshot END AS sku,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.product_name ELSE soi.product_name_snapshot END AS product_name,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.model_code ELSE soi.model_code_snapshot END AS model_code,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.series_name ELSE soi.series_name_snapshot END AS series_name,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.material ELSE soi.material_snapshot END AS material,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.color ELSE soi.color_snapshot END AS color,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.specification ELSE soi.specification_snapshot END AS specification,
+               CASE WHEN soi.product_name_snapshot IS NULL AND soi.sku_snapshot IS NULL THEN i.image_url ELSE soi.image_url_snapshot END AS image_url,
                soi.quantity, soi.unit_price, soi.discount, soi.amount
         FROM sales_order_item soi
-        JOIN inventory_item i ON i.id = soi.item_id
+        LEFT JOIN inventory_item i ON i.id = soi.item_id
         WHERE soi.order_id = #{orderId}
         ORDER BY soi.id
         """)

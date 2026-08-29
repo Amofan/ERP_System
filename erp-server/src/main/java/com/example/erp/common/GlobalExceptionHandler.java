@@ -2,6 +2,7 @@ package com.example.erp.common;
 
 import com.example.erp.audit.AuditContext;
 import com.example.erp.common.validation.ActiveStatus;
+import com.example.erp.common.json.NonNegativeIntegerDeserializer;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,9 @@ public class GlobalExceptionHandler {
         InvalidFormatException invalidFormat = findCause(exception, InvalidFormatException.class);
         if (invalidFormat != null && invalidFormat.getTargetType() == ActiveStatus.class) {
             return Result.error(400, "状态值无效，允许值：ACTIVE, DISABLED");
+        }
+        if (invalidFormat != null && invalidFormat.getOriginalMessage().contains(NonNegativeIntegerDeserializer.MESSAGE)) {
+            return Result.error(400, NonNegativeIntegerDeserializer.MESSAGE);
         }
         return Result.error(400, "请求体格式错误");
     }

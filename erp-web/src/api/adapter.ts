@@ -38,12 +38,12 @@ export interface SalesReportData {
 }
 
 const dashboardDefinitions = [
-  ['salesOrderAmount', '本月家具订单额', 'salesMoM', 'salesMoMAvailable', 'ShoppingCart', '#4c8dff'],
+  ['salesOrderAmount', '本月销售订单额', 'salesMoM', 'salesMoMAvailable', 'ShoppingCart', '#4c8dff'],
   ['purchaseOrderAmount', '原材料采购额', 'purchaseMoM', 'purchaseMoMAvailable', 'ShoppingBag', '#21b890'],
   ['inventoryValue', '成品与物料库存值', 'inventoryMoM', 'inventoryMoMAvailable', 'Box', '#7c5cfc'],
   ['receivableAmount', '待回款金额', 'receivableMoM', 'receivableMoMAvailable', 'Wallet', '#f59e0b'],
   ['payableAmount', '应付账款', 'payableMoM', 'payableMoMAvailable', 'CreditCard', '#ef5b63'],
-  ['productionOrderCount', '家具生产任务', 'productionMoM', 'productionMoMAvailable', 'SetUp', '#6f9dfb'],
+  ['productionOrderCount', '生产任务', 'productionMoM', 'productionMoMAvailable', 'SetUp', '#6f9dfb'],
 ] as const
 
 const toDashboardSummary = (summary: DashboardSummary) => dashboardDefinitions.map(([key, label, changeKey, availableKey, icon, color], index) => ({

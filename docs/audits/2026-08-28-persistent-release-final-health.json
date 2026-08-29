@@ -1,0 +1,10 @@
+{
+  "actuatorStatus": "UP",
+  "flywayEnabled": "FLYWAY_ENABLED=false",
+  "tempAuditContainers": [
+    "erp-debug-20260828135726801-app",
+    "erp-debug-20260828135726801-db",
+    "erp-debug-20260828135313994-app",
+    "erp-debug-20260828135313994-db"
+  ]
+}

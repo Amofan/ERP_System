@@ -58,4 +58,48 @@ The previously approval-gated local-environment checks were subsequently approve
 | Final `npm run test:e2e:compose` | exit 0; 1/1 passed across ten routes and three viewports |
 | Final `mvn test` | exit 0; 118 tests; 0 failures/errors; 6 dedicated-gate skips |
 
-The final local status is `FULL_ENVIRONMENT_VERIFIED`. Gate F deployment/remote operations and backup restore testing were not executed. Full evidence is in `docs/audits/2026-08-15-persistent-environment-closure.md` and its manifest.
+The final local status was `FULL_ENVIRONMENT_VERIFIED` for the 2026-08-15 historical execution window only; it is not a claim about the current 2026-08-28 state. The current strict boundary is [2026-08-28 literal audit](2026-08-28-total-plan-literal-audit.md). Gate F deployment/remote operations and backup restore testing were not executed. Full evidence is in `docs/audits/2026-08-15-persistent-environment-closure.md` and its manifest.
+
+## Current Status Addendum / 2026-08-27
+
+The tables and conclusions above describe their historical execution windows; they do not represent the current persistent Compose state on 2026-08-28. The canonical current status is [2026-08-28 literal audit](2026-08-28-total-plan-literal-audit.md), supported by `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md` and actual read-only checks performed on 2026-08-27: the persistent Compose `flyway_schema_history` contains successful V1, V2, V3 and V4 rows, while normal application and Compose backend startup retain `FLYWAY_ENABLED=false`.
+
+`npm run test:e2e:compose` is not a zero-write check. It logs in to the persistent system, updates the administrator `last_login_at` and `updated_at` timestamps, and writes an `auth.login` audit record.
+
+`AtomicUpdateMySqlRegressionTest` was separately approved and run in the 2026-08-27 execution window: 3/3 passed with transactional rollback assertions, and all `MYSQL_TEST_*` variables were cleared without recording their values. The 3/3 atomic result in the historical table above still belongs to the 2026-08-15 window; the current result is recorded in the 2026-08-27 audit.
+
+## Current Testcontainers Addendum / 2026-08-27
+
+The 2026-08-15 historical tables above remain unchanged. Current 2026-08-27 evidence is:
+
+- `docker context ls` showed active `desktop-linux`; `docker version --format '{{.Client.Version}}|{{.Server.Version}}'` returned `29.6.2|29.6.2`; `docker info --format '{{.ServerVersion}}|{{.OSType}}'` returned `29.6.2|linux`.
+- `mvn "-Dtest=FlywayMigrationMySqlTest" test` passed with 5 tests, 0 failures and 0 errors.
+- The disposable container was `mysql:8.4`, and Flyway retained the warning that support/test coverage is through MySQL 8.1.
+- This addendum does not replace the historical 2026-08-15 Docker-unavailable or Task 11 historical rows; it only records the later 2026-08-27 recovery and disposable Testcontainers result.
+
+## Full-Plan Gap-Closure Addendum / 2026-08-27
+
+本历史验证报告保留原执行窗口及原始计数。新计划本轮补充的当前证据如下：
+
+- `mvn test`：146 tests，0 failures，0 errors，8 skipped；`ResponseExposureIntegrationTest` 8/8、`DashboardMetricsIntegrationTest` 6/6。
+- `npm test`：19 files，132 tests passed；`vue-tsc --noEmit -p tsconfig.app.json` exit 0；`npm run build` exit 0（保留既有 PURE/大 chunk 警告）。
+- Mock `visual-matrix.spec.ts`：33 passed；隔离 H2 `npm run test:e2e:real`：14 passed。
+- Compose 结构 smoke：12 route tests，覆盖 12 路由 x 3 视口、36 张结构截图，exit 0；登录会更新管理员时间戳并写 `auth.login`，因此不是零写入检查。
+- 持久 Flyway 只读复核见 `docs/audits/2026-08-27-persistent-flyway-recheck.ps1` 与 `docs/audits/2026-08-27-erp-total-plan-fact-matrix.md`。原始持久 forward/entity-release/rollback 控制台链、隔离备份恢复和真实数据像素基线仍未独立复现。
+
+因此当前严格结论仍为：**业务主体已实现；严格总计划证据仍有部分缺口**。
+
+## Safe Verification Refresh / 2026-08-28
+
+本轮重新执行了不涉及持久 MySQL 写入的验证：backend `mvn test` 为 146 tests、0 failures、0 errors、8 skipped；frontend `npm test` 为 19 files、132 tests passed；`vue-tsc --noEmit -p tsconfig.app.json` exit 0；`npm run build` exit 0，2341 modules transformed；Mock visual 33/33；隔离 H2 real E2E 14/14。最新一次完整 Compose 结构 smoke 为 11 passed、1 failed（首个 Dashboard 登录在请求仍处于 loading 时未完成跳转）；随后仅 Dashboard 的 `--repeat-each=3` 为 3/3。故完整 Compose 套件尚不能作为稳定当前验收，当前严格结论以 [2026-08-28 literal audit](2026-08-28-total-plan-literal-audit.md) 为准。Compose 前后服务均保持 healthy。持久 MySQL 原子回归本轮未重跑，仍受单独审批门禁约束；其 2026-08-27 的 3/3 结果保留为已批准的历史证据。
+
+## Compose Stability Follow-up / 2026-08-28
+
+The earlier 11/1 result above remains an accurate pre-fix snapshot. The
+failure was traced to the Playwright helper asserting navigation at its
+five-second default before a valid login response could return inside the
+Axios 15-second request bound. A controlled six-second response-delay
+regression failed before the helper change and passed after it. The updated
+full Compose suite then passed 13/13: the login-delay regression plus 12
+route structure checks across three viewports. Details and scope are in
+`docs/audits/2026-08-28-compose-login-stability.md`.

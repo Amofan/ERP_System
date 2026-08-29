@@ -1,3 +1,5 @@
+import type { ItemType } from './catalog'
+
 export interface AuditedRecord {
   id: number
   createdAt: string
@@ -13,6 +15,12 @@ export interface SalesOrderItem {
   itemId: number
   sku: string
   productName: string
+  modelCode: string | null
+  seriesName: string | null
+  material: string | null
+  color: string | null
+  specification: string | null
+  imageUrl: string | null
   quantity: number
   unitPrice: number
   discount: number
@@ -54,9 +62,17 @@ export interface InventoryItem {
   id: number
   sku: string
   productName: string
+  itemType: ItemType | null
   category: string | null
+  modelCode: string | null
+  seriesName: string | null
+  material: string | null
+  color: string | null
+  imageUrl: string | null
+  rowVersion: number
   specification: string | null
   unit: string | null
+  unitCost: number
   quantity: number
   availableQuantity: number
   warningThreshold: number

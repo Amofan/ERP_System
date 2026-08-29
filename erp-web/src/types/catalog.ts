@@ -1,8 +1,8 @@
 import type { PageResult } from './common'
 
 export type ItemType =
-  | 'FINISHED_GOOD' | 'BOARD' | 'HARDWARE' | 'FABRIC'
-  | 'PAINT' | 'PACKAGING' | 'OTHER_MATERIAL'
+  | 'FINISHED_GOOD' | 'RAW_MATERIAL' | 'COMPONENT'
+  | 'CONSUMABLE' | 'PACKAGING' | 'OTHER_MATERIAL'
 
 export interface CatalogItem {
   id: number
@@ -41,7 +41,7 @@ export interface CatalogQuery {
   status?: string
 }
 
-export interface FurnitureBomItem {
+export interface ProductBomItem {
   id?: number
   materialItemId: number
   materialName?: string
@@ -54,7 +54,7 @@ export interface FurnitureBomItem {
 
 export type BomStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED'
 
-export interface FurnitureBom {
+export interface ProductBom {
   id: number
   finishedItemId: number
   finishedItemName?: string
@@ -67,11 +67,11 @@ export interface FurnitureBom {
   itemCount: number
   createdAt?: string
   updatedAt?: string
-  items: FurnitureBomItem[]
+  items: ProductBomItem[]
 }
 
-export type FurnitureBomPayload = Pick<FurnitureBom, 'finishedItemId' | 'versionNo' | 'items'>
-  & Partial<Pick<FurnitureBom, 'effectiveDate' | 'remark' | 'rowVersion'>>
+export type ProductBomPayload = Pick<ProductBom, 'finishedItemId' | 'versionNo' | 'items'>
+  & Partial<Pick<ProductBom, 'effectiveDate' | 'remark' | 'rowVersion'>>
 
 export interface BomQuery {
   page: number
@@ -83,4 +83,4 @@ export interface BomQuery {
 }
 
 export type CatalogPage = PageResult<CatalogItem>
-export type BomPage = PageResult<FurnitureBom>
+export type BomPage = PageResult<ProductBom>

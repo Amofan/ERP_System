@@ -14,7 +14,7 @@
 
 ## Executive Conclusion
 
-安全范围代码、H2 后端、前端 unit/type/build、Mock E2E、隔离 H2 real-adapter、30 视口视觉矩阵以及后续持久环境闭环均已完成验证。2026-08-15 的补充闭环完成了 disposable Flyway、持久 MySQL atomic/V2、源码当前态 Compose health 和 Compose E2E；本地状态为 `FULL_ENVIRONMENT_VERIFIED`。部署/远程操作和 Chapter 31 产品规则不属于该本地完成声明。
+安全范围代码、H2 后端、前端 unit/type/build、Mock E2E、隔离 H2 real-adapter、30 视口视觉矩阵以及后续持久环境闭环均已完成验证。2026-08-15 的补充闭环完成了 disposable Flyway、持久 MySQL atomic/V2、源码当前态 Compose health 和 Compose E2E；`FULL_ENVIRONMENT_VERIFIED` 仅描述该 2026-08-15 执行窗口的历史快照，不代表 2026-08-28 当前状态。当前严格状态见 [2026-08-28 literal audit](2026-08-28-total-plan-literal-audit.md)。部署/远程操作和 Chapter 31 产品规则不属于该本地完成声明。
 
 | Status | Chapters | Count |
 |---|---|---:|
@@ -69,6 +69,10 @@
 | 41 | Complete | root structure and README | Required project form is present. |
 | 42 | Complete | sequential Mock `37/37`, isolated-H2 real `12/12`, Compose smoke `1/1` | Frontend-to-real-API closure is verified for isolated H2 and the persistent local MySQL/Redis/Compose stack. Deployment remains outside local verification. |
 
+## Timestamp Semantics
+
+inventory_transaction and sys_audit_log are append-only records and intentionally contain created_at only. sales_order_item can be rebuilt when its parent sales order changes, so it contains both created_at and updated_at.
+
 ## P1/P2 Closure
 
 All implementation P1/P2 items and local environment gates map to current code and passing evidence: typed Controller boundaries, dynamic lookup, Dashboard metrics, state/validation parity, exact report export/pagination/empty state, shared Blob handling, semantic audit records, seven real business families, 10-page visual regression, dedicated disposable/persistent MySQL tests, V2 and source-current Compose E2E. Only deployment/remote operations, backup restore testing and the Chapter 31 product decision remain outside this closure.
@@ -79,3 +83,24 @@ All implementation P1/P2 items and local environment gates map to current code a
 - Vite retains third-party PURE annotation and large chunk warnings; this plan did not introduce a packaging refactor.
 - Mockito/Byte Buddy dynamic-agent and deprecated `@SpyBean` warnings remain test-tooling debt.
 - Chapter 31 integrations require explicit product rules and a separate plan.
+
+## Current-State Boundary Addendum / 2026-08-28
+
+The chapter table above preserves its 2026-08-15 historical audit window and
+its `FULL_ENVIRONMENT_VERIFIED` wording. That label is a 2026-08-15 historical
+snapshot, not a current unconditional closure claim. The canonical current
+strict boundary is [2026-08-28 literal audit](2026-08-28-total-plan-literal-audit.md);
+the earlier matrix and code-line audit remain supporting dated evidence:
+
+- VO minimum/additive-field and sensitive-field contracts are now covered by
+  current regression tests; Dashboard UTC/Shanghai, percentage, zero-state and
+  cache-key boundaries are current evidence.
+- Persistent Flyway V1-V4 history, schema, row counts, backup metadata and
+  normal `FLYWAY_ENABLED=false` runtime were read-only rechecked. The original
+  forward/entity-release/rollback console chain and isolated backup restore
+  remain unavailable for independent replay and still require a separate
+  approval before any rehearsal.
+- Compose structure acceptance now covers 12 routes x 3 viewports with 36
+  screenshots. It is structural dynamic-data evidence, not a real-data pixel
+  baseline; fixed-threshold pixels remain provided by the Mock visual matrix.
+- The correct current overall wording is **业务主体已实现；严格总计划证据仍有部分缺口**.

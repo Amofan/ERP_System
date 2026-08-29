@@ -35,7 +35,7 @@ describe('RecordDrawer lookup loading', () => {
     document.body.replaceChildren()
   })
 
-  it('loads customers and products each time a new sales drawer opens', async () => {
+  it('loads customers and finished products each time a new sales drawer opens', async () => {
     const wrapper = mountDrawer()
     await flushPromises()
 
@@ -52,6 +52,28 @@ describe('RecordDrawer lookup loading', () => {
     await wrapper.setProps({ modelValue: true })
     await flushPromises()
     expect(lookup).toHaveBeenCalledTimes(4)
+    wrapper.unmount()
+  })
+
+  it('limits sales order items to sellable finished products', async () => {
+    lookup.mockImplementation(async (key) => {
+      if (key === 'customers') return [{ value: 7, label: '动态客户', code: 'C0007', disabled: false }]
+      if (key === 'finished-products') return [{ value: 9, label: '成品控制柜', code: 'FG-0009', itemType: 'FINISHED_GOOD', disabled: false }]
+      if (key === 'products') return [{ value: 10, label: '原材料电阻', code: 'RM-0010', itemType: 'RAW_MATERIAL', disabled: false }]
+      return []
+    })
+    const wrapper = mountDrawer()
+    await flushPromises()
+
+    expect(lookup).toHaveBeenCalledWith('customers')
+    expect(lookup).toHaveBeenCalledWith('finished-products')
+    expect(lookup).not.toHaveBeenCalledWith('products')
+    expect(wrapper.text()).toContain('仅显示可销售的成品')
+    const productSelect = wrapper.findAll('.el-select')[1]
+    await productSelect.trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain('成品控制柜')
+    expect(document.body.textContent).not.toContain('原材料电阻')
     wrapper.unmount()
   })
 
@@ -102,37 +124,37 @@ describe('RecordDrawer lookup loading', () => {
     wrapper.unmount()
   })
 
-  it('shows a read-only furniture profile in sales order details without adding submit fields', async () => {
+  it('shows a read-only product profile in sales order details without adding submit fields', async () => {
     lookup.mockResolvedValue([])
     const wrapper = mount(RecordDrawer, {
       attachTo: document.body,
       props: {
         modelValue: true,
-        title: '家具销售订单',
+        title: '销售订单',
         mode: 'view',
         fields: salesConfig.formFields,
         module: 'sales',
         orderItems: true,
-        record: { id: 1, deliveryDate: '2024-06-10', items: [{ productName: '云栖布艺沙发', modelCode: 'YQ-SF-01', seriesName: '云栖系列', material: '白蜡木 + 棉麻', color: '烟灰蓝', specification: '三人位', imageUrl: '/furniture-placeholder.svg' }] },
+        record: { id: 1, deliveryDate: '2024-06-10', items: [{ productName: '标准控制柜', modelCode: 'CAB-01', seriesName: '标准系列', material: '冷轧钢板', color: '工业灰', specification: '800x600x1800mm', imageUrl: '/product-placeholder.svg' }] },
       },
       global: { plugins: [ElementPlus] },
     })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('家具属性')
-    expect(wrapper.text()).toContain('云栖布艺沙发')
-    expect(wrapper.text()).toContain('云栖系列')
-    expect(wrapper.text()).toContain('白蜡木 + 棉麻')
+    expect(wrapper.text()).toContain('产品属性')
+    expect(wrapper.text()).toContain('标准控制柜')
+    expect(wrapper.text()).toContain('标准系列')
+    expect(wrapper.text()).toContain('冷轧钢板')
     expect(wrapper.text()).toContain('交付信息')
     expect(wrapper.text()).toContain('展示信息，不参与提交')
     wrapper.unmount()
   })
 
-  it('shows 未维护 instead of deriving missing furniture attributes', async () => {
+  it('shows 未维护 instead of deriving missing product attributes', async () => {
     lookup.mockResolvedValue([])
     const wrapper = mount(RecordDrawer, {
       attachTo: document.body,
-      props: { modelValue: true, title: '家具销售订单', mode: 'view', fields: salesConfig.formFields, module: 'sales', orderItems: true, record: { id: 99, items: [{ itemId: 1, productName: '仅名称产品', quantity: 1, unitPrice: 100, discount: 100 }] } },
+      props: { modelValue: true, title: '销售订单', mode: 'view', fields: salesConfig.formFields, module: 'sales', orderItems: true, record: { id: 99, items: [{ itemId: 1, productName: '仅名称产品', quantity: 1, unitPrice: 100, discount: 100 }] } },
       global: { plugins: [ElementPlus] },
     })
     await flushPromises()

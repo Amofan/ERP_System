@@ -1,0 +1,5 @@
+NAME                                      IMAGE                                   COMMAND                  SERVICE    CREATED        STATUS                        PORTS
+erp-houtai-management-system-backend-1    erp-houtai-management-system-backend    "java -XX:MaxRAMPerc…"   backend    22 hours ago   Up About a minute (healthy)   127.0.0.1:8080->8080/tcp
+erp-houtai-management-system-frontend-1   erp-houtai-management-system-frontend   "/docker-entrypoint.…"   frontend   22 hours ago   Up 22 hours                   127.0.0.1:5173->80/tcp
+erp-houtai-management-system-mysql-1      mysql:8.4                               "docker-entrypoint.s…"   mysql      7 days ago     Up 22 hours (healthy)         127.0.0.1:3306->3306/tcp
+erp-houtai-management-system-redis-1      redis:7.4-alpine                        "docker-entrypoint.s…"   redis      2 weeks ago    Up 22 hours (healthy)         127.0.0.1:6379->6379/tcp

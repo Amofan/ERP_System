@@ -29,7 +29,7 @@ class InventoryItemIntegrationTest {
     @Autowired ObjectMapper objectMapper;
 
     @Test
-    void adminCreatesUpdatesAndFiltersFurnitureCatalogItems() throws Exception {
+    void adminCreatesUpdatesAndFiltersProductCatalogItems() throws Exception {
         String authorization = bearer(token("admin"));
         Map<String, Object> payload = validPayload("FG-DESK-001", "书房系列");
 
@@ -51,7 +51,7 @@ class InventoryItemIntegrationTest {
                 .param("itemType", "FINISHED_GOOD")
                 .param("seriesName", "书房"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.records[?(@.sku == 'FG-DESK-001')].modelCode").value("DX-DSK-01"));
+            .andExpect(jsonPath("$.data.records[?(@.sku == 'FG-DESK-001')].modelCode").value("CTRL-DESK-01"));
 
         payload.put("productName", "栖境书桌");
         payload.put("rowVersion", item.path("rowVersion").asInt());
@@ -93,7 +93,7 @@ class InventoryItemIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(negative)))
             .andExpect(status().isBadRequest());
 
-        Map<String, Object> duplicate = validPayload("FG-SOFA-001", "重复 SKU");
+        Map<String, Object> duplicate = validPayload("FG-CABINET-001", "重复 SKU");
         mvc.perform(post("/api/inventory/items").header("Authorization", admin)
                 .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(duplicate)))
             .andExpect(status().isBadRequest())
@@ -128,14 +128,24 @@ class InventoryItemIntegrationTest {
             .andExpect(status().isBadRequest());
 
         for (String imageUrl : new String[]{
-            "javascript:alert(1)", "data:image/png;base64,AAAA", "http://example.com/a.png", "//example.com/a.png"
+            "javascript:alert(1)", "data:image/png;base64,AAAA", "http://example.com/a.png", "//example.com/a.png",
+            "https://", "https://user@example.com/a.png"
         }) {
             Map<String, Object> unsafeImage = validPayload("FG-UNSAFE-" + Math.abs(imageUrl.hashCode()), "不安全图片");
             unsafeImage.put("imageUrl", imageUrl);
             mvc.perform(post("/api/inventory/items").header("Authorization", admin)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(unsafeImage)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("图片地址只允许项目内相对路径或 HTTPS"));
+        }
+
+        for (String imageUrl : new String[]{"", "/product-placeholder.svg", "/assets/a.png", "https://cdn.example.com/a.png"}) {
+            Map<String, Object> safeImage = validPayload("FG-SAFE-" + Math.abs(imageUrl.hashCode()), "安全图片");
+            safeImage.put("imageUrl", imageUrl);
+            mvc.perform(post("/api/inventory/items").header("Authorization", admin)
+                    .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(safeImage)))
+                .andExpect(status().isOk());
         }
     }
 
@@ -163,31 +173,31 @@ class InventoryItemIntegrationTest {
     private Map<String, Object> validPayload(String sku, String seriesName) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("sku", sku);
-        payload.put("productName", "栖境书桌");
+        payload.put("productName", "模块化控制台");
         payload.put("itemType", "FINISHED_GOOD");
-        payload.put("category", "书房家具");
-        payload.put("modelCode", "DX-DSK-01");
+        payload.put("category", "工业设备");
+        payload.put("modelCode", "CTRL-DESK-01");
         payload.put("seriesName", seriesName);
-        payload.put("material", "白蜡木");
-        payload.put("color", "自然木色");
-        payload.put("specification", "1400 x 700 x 750 mm");
-        payload.put("unit", "张");
+        payload.put("material", "冷轧钢板");
+        payload.put("color", "工业灰");
+        payload.put("specification", "1400 x 700 x 1200 mm");
+        payload.put("unit", "台");
         payload.put("unitCost", new BigDecimal("1299.50"));
         payload.put("warningThreshold", 3);
-        payload.put("imageUrl", "/assets/products/dx-dsk-01.png");
+        payload.put("imageUrl", "/assets/products/control-desk-01.png");
         return payload;
     }
 
     private Map<String, Object> materialPayload(String sku) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("sku", sku);
-        payload.put("productName", "白橡木板材");
-        payload.put("itemType", "BOARD");
-        payload.put("category", "板材");
+        payload.put("productName", "冷轧钢板");
+        payload.put("itemType", "RAW_MATERIAL");
+        payload.put("category", "金属材料");
         payload.put("unit", "张");
         payload.put("unitCost", new BigDecimal("320.00"));
         payload.put("warningThreshold", 10);
-        payload.put("imageUrl", "/assets/products/board.png");
+        payload.put("imageUrl", "/assets/products/steel-sheet.png");
         return payload;
     }
 

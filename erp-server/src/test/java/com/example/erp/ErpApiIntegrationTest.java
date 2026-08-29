@@ -97,7 +97,7 @@ class ErpApiIntegrationTest {
         assertThat(statuses).filteredOn(status -> status == 200).hasSize(4);
         assertThat(statuses).filteredOn(status -> status == 400).hasSize(4);
         assertThat(jdbc.queryForObject("SELECT available_quantity FROM inventory_item WHERE id=1", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM inventory_transaction WHERE sku='FG-SOFA-001' AND type='OUT'", Integer.class)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM inventory_transaction WHERE sku='FG-CABINET-001' AND type='OUT'", Integer.class)).isEqualTo(4);
     }
 
     @Test void inventoryAlertsIncludeOutOfStockItems() throws Exception {
@@ -204,7 +204,7 @@ class ErpApiIntegrationTest {
             .andExpect(jsonPath("$.data[8].month").value(currentMonth.toString()));
         mvc.perform(get("/api/dashboard/product-sales-ratio").header("Authorization","Bearer "+token))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data[0].name").value("餐厅家具"))
+            .andExpect(jsonPath("$.data[0].name").value("流体设备"))
             .andExpect(jsonPath("$.data[0].value").value(36000));
         MvcResult result=mvc.perform(get("/api/export/sales").header("Authorization","Bearer "+token)).andExpect(status().isOk()).andExpect(header().string("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")).andReturn();
         assertThat(result.getResponse().getContentAsByteArray().length).isGreaterThan(1000);
@@ -263,7 +263,7 @@ class ErpApiIntegrationTest {
     @Test void salesCreationOnlyAcceptsEnabledFinishedProducts() throws Exception {
         String materialPayload = """
             {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
-              {"itemId":3,"quantity":1,"unitPrice":100,"discount":100}
+              {"itemId":4,"quantity":1,"unitPrice":100,"discount":100}
             ]}
             """;
         String disabledProductPayload = """
@@ -276,13 +276,13 @@ class ErpApiIntegrationTest {
         mvc.perform(post("/api/sales/orders").header("Authorization", authorization)
                 .contentType(MediaType.APPLICATION_JSON).content(materialPayload))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("销售订单只能选择启用的成品家具"));
+            .andExpect(jsonPath("$.message").value("销售订单只能选择启用的成品"));
 
         jdbc.update("UPDATE inventory_item SET status='DISABLED' WHERE id=2");
         mvc.perform(post("/api/sales/orders").header("Authorization", authorization)
                 .contentType(MediaType.APPLICATION_JSON).content(disabledProductPayload))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("销售订单只能选择启用的成品家具"));
+            .andExpect(jsonPath("$.message").value("销售订单只能选择启用的成品"));
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sales_order", Integer.class)).isEqualTo(2);
     }
@@ -327,7 +327,7 @@ class ErpApiIntegrationTest {
     @Test void reportExportAppliesTheSameFiltersAsTheReportPage() throws Exception {
         MvcResult result = mvc.perform(get("/api/export/reports")
                 .param("customer", "北京")
-                .param("category", "客厅家具")
+                .param("category", "电气设备")
                 .param("salesperson", "张管理员")
                 .param("startDate", "2024-06-01")
                 .param("endDate", "2024-06-01")
@@ -386,6 +386,58 @@ class ErpApiIntegrationTest {
             .andExpect(jsonPath("$.data.items[0].amount").value(180));
         Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM sys_audit_log WHERE action='sales.create' AND target_id=? AND detail LIKE 'status=200%'", Integer.class, 3L);
         assertThat(auditCount).isEqualTo(1);
+    }
+
+    @Test void salesProductSnapshotsRemainStableAndLegacyRowsFallback() throws Exception {
+        String authorization = "Bearer " + token();
+        String payload = """
+            {"customerId":1,"orderDate":"2024-07-01","deliveryDate":"2024-07-10","items":[
+              {"itemId":1,"quantity":1,"unitPrice":100,"discount":100}
+            ]}
+            """;
+        MvcResult created = mvc.perform(post("/api/sales/orders").header("Authorization", authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(payload))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[0].productName").value("标准控制柜"))
+            .andReturn();
+        long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).path("data").path("id").asLong();
+        assertThat(jdbc.queryForObject("""
+            SELECT COUNT(*) FROM sales_order_item
+            WHERE order_id = ? AND created_at IS NOT NULL AND updated_at IS NOT NULL
+            """, Integer.class, orderId)).isEqualTo(1);
+        mvc.perform(put("/api/sales/orders/{id}", orderId).header("Authorization", authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(payload))
+            .andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("""
+            SELECT COUNT(*) FROM sales_order_item
+            WHERE order_id = ? AND created_at IS NOT NULL AND updated_at IS NOT NULL
+            """, Integer.class, orderId)).isEqualTo(1);
+
+        jdbc.update("""
+            UPDATE inventory_item
+            SET product_name='已修改控制柜', sku='FG-CABINET-CHANGED', model_code='CHANGED-01',
+                series_name='已修改系列', material='已修改材料', color='已修改颜色',
+                specification='已修改规格', image_url='https://example.invalid/changed.png'
+            WHERE id=1
+            """);
+
+        mvc.perform(get("/api/sales/orders/{id}", orderId).header("Authorization", authorization))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[0].productName").value("标准控制柜"))
+            .andExpect(jsonPath("$.data.items[0].sku").value("FG-CABINET-001"))
+            .andExpect(jsonPath("$.data.items[0].modelCode").value("CAB-01"));
+
+        jdbc.update("""
+            UPDATE sales_order_item
+            SET product_name_snapshot=NULL, sku_snapshot=NULL, model_code_snapshot=NULL,
+                series_name_snapshot=NULL, material_snapshot=NULL, color_snapshot=NULL,
+                specification_snapshot=NULL, image_url_snapshot=NULL
+            WHERE id=1
+            """);
+        mvc.perform(get("/api/sales/orders/1").header("Authorization", authorization))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items[0].productName").value("已修改控制柜"))
+            .andExpect(jsonPath("$.data.items[0].sku").value("FG-CABINET-CHANGED"));
     }
 
     @Test void passwordChangeRejectsOldPasswordAndAcceptsNewPassword() throws Exception {
@@ -485,7 +537,7 @@ class ErpApiIntegrationTest {
             .andExpect(jsonPath("$.data[0].costAmount").value(109400));
         mvc.perform(get("/api/reports/sales/summary")
                 .param("customer", "北京")
-                .param("category", "客厅家具")
+                .param("category", "电气设备")
                 .param("salesperson", "张管理员")
                 .param("startDate", "2024-06-01")
                 .param("endDate", "2024-06-01")

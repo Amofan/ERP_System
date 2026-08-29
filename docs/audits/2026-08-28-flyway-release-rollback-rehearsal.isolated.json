@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-08-28T14:01:05.6529197+08:00",
+  "authorization": "user explicitly authorized Task 4 Step 4 on 2026-08-28",
+  "scope": "isolated backup restore, Flyway forward migration, entity-release startup, bounded V2 rollback, isolated restore verification, and optional persistent V4 no-op release check",
+  "safety": {
+    "persistentVolumeTouched": false,
+    "persistentSchemaChanged": false,
+    "persistentBusinessDml": false,
+    "backupContentRead": false,
+    "remoteDeployment": false
+  },
+  "backup": {
+    "path": "C:\\Users\\87090\\AppData\\Local\\Codex\\backups\\erp\\2026-08-15-erp-pre-v2-20260815-223806.sql",
+    "bytes": 32366,
+    "sha256": "839AB4E3064AEC1D72C9CF2C98C8FCACD880231F5FF69C2D7290D270FEC55B98",
+    "manifestMatch": true
+  },
+  "isolated": {
+    "fullForward": {
+      "initial": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "migrationContainer": {
+        "container": "erp-audit-20260828140105627-full-app",
+        "started": true,
+        "flywayBaselineLogged": true,
+        "flywayMigrationLogged": true,
+        "startupLogged": true
+      },
+      "migrated": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 2,
+        "nullTimestampRows": 0,
+        "flywayHistory": [
+          "1|BASELINE|1",
+          "2|SQL|1",
+          "3|SQL|1",
+          "4|SQL|1"
+        ]
+      },
+      "invariants": "sales_order_item row count preserved; two timestamp columns are NOT NULL after migration; null timestamp rows are zero; V1-V4 history recorded"
+    },
+    "boundedRollback": {
+      "initial": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "migrationContainer": {
+        "container": "erp-audit-20260828140105627-rollback-app",
+        "started": true,
+        "flywayBaselineLogged": true,
+        "flywayMigrationLogged": true,
+        "startupLogged": true
+      },
+      "beforeRollback": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 2,
+        "successfulV2Rows": 1,
+        "baselineV1Rows": 1
+      },
+      "afterRollback": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "successfulV2Rows": 0,
+        "baselineV1Rows": 1
+      },
+      "invariants": "row count preserved; exactly two V2 columns removed; one successful V2 history row removed; baseline V1 retained"
+    },
+    "backupRestore": {
+      "restored": {
+        "salesOrderItemRows": 7,
+        "timestampColumnCount": 0,
+        "flywayTableCount": 0
+      },
+      "invariants": "pre-V2 backup import reproduced seven sales_order_item rows and zero timestamp columns"
+    }
+  },
+  "persistent": {
+    "skipped": true
+  },
+  "cleanup": {
+    "remainingContainers": []
+  }
+}

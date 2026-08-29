@@ -8,13 +8,13 @@ describe('mockService', () => {
     const result = await mockService.list('sales', {
       page: 1,
       pageSize: 10,
-      keyword: '北京宜居',
+      keyword: '北京中科',
       status: 'PENDING_REVIEW',
     })
 
     expect(result.total).toBeGreaterThan(0)
     expect(result.records.length).toBeLessThanOrEqual(10)
-    expect(result.records.every((row) => row.customerName === '北京宜居家居经销中心')).toBe(true)
+    expect(result.records.every((row) => row.customerName === '北京中科自动化有限公司')).toBe(true)
     expect(result.records.every((row) => row.status === 'PENDING_REVIEW')).toBe(true)
   })
 
@@ -51,8 +51,8 @@ describe('mockService', () => {
     const before = await mockService.list('sales', { page: 1, pageSize: 100 })
     const base = { customerId: 1, orderDate: '2024-06-01', deliveryDate: '2024-06-10' }
 
-    await expect(mockService.create('sales', base)).rejects.toThrow('家具产品明细不能为空')
-    await expect(mockService.create('sales', { ...base, items: [] })).rejects.toThrow('家具产品明细不能为空')
+    await expect(mockService.create('sales', base)).rejects.toThrow('产品明细不能为空')
+    await expect(mockService.create('sales', { ...base, items: [] })).rejects.toThrow('产品明细不能为空')
 
     const after = await mockService.list('sales', { page: 1, pageSize: 100 })
     expect(after.total).toBe(before.total)
@@ -162,8 +162,8 @@ describe('mockService', () => {
   })
 
   it('recalculates report data when filters are applied', async () => {
-    const report = await mockService.report({ customer: '北京宜居', salesperson: '张管理员' })
-    expect(report.customerTop.every((item) => item.name === '北京宜居家居经销中心')).toBe(true)
+    const report = await mockService.report({ customer: '北京中科', salesperson: '张管理员' })
+    expect(report.customerTop.every((item) => item.name === '北京中科自动化有限公司')).toBe(true)
     expect(report.details.records.length).toBeGreaterThan(0)
     expect(report.summary.salesAmount).toBeGreaterThan(0)
   })

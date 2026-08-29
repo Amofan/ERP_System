@@ -6,3 +6,6 @@ erp-server/target/
 .idea/
 .vscode/
 *.log
+deploy/tencent-lighthouse/.env
+deploy/tencent-lighthouse/artifacts/
+deploy/tencent-lighthouse/backups/

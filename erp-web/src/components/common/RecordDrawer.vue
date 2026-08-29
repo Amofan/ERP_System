@@ -6,7 +6,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { useLookupOptions } from '@/composables/useLookupOptions'
 import type { BusinessRecord, FieldConfig, LookupKey, OptionItem } from '@/types/common'
 import { hasAllowedPrecision, toFormRules, validateFormValues } from '@/utils/validation'
-import { furniturePlaceholder, getFurnitureDisplayProfile } from '@/utils/furniture'
+import { getProductDisplayProfile, productPlaceholder } from '@/utils/productProfile'
 
 type OrderItem = { itemId: number; productName: string; quantity: number; unitPrice: number | undefined; discount: number }
 
@@ -36,7 +36,7 @@ const readonly = computed(() => props.mode === 'view')
 const productOptions = computed(() => stateFor('finished-products').options)
 const rules = computed<FormRules>(() => toFormRules(props.fields, form))
 const drawerTitle = computed(() => `${props.mode === 'create' ? '新增' : props.mode === 'edit' ? '编辑' : '查看'}${props.title}`)
-const furnitureProfile = computed(() => getFurnitureDisplayProfile(props.module, props.record))
+const productProfile = computed(() => getProductDisplayProfile(props.module, props.record))
 
 const hasValue = (value: unknown) => value !== '' && value !== null && value !== undefined
 const optionFor = (options: OptionItem[], value: unknown) => options.find((option) => option.value === value)
@@ -95,7 +95,7 @@ const submit = async () => {
   }
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
-  if (props.orderItems && (!items.value.length || items.value.some((item) => item.itemId <= 0 || !Number.isInteger(item.quantity) || item.quantity < 1 || !hasAllowedPrecision(item.unitPrice, 2) || Number(item.unitPrice) < 0.01 || !hasAllowedPrecision(item.discount, 2) || item.discount < 0.01 || item.discount > 100))) return ElMessage.warning('请填写有效的家具产品明细')
+  if (props.orderItems && (!items.value.length || items.value.some((item) => item.itemId <= 0 || !Number.isInteger(item.quantity) || item.quantity < 1 || !hasAllowedPrecision(item.unitPrice, 2) || Number(item.unitPrice) < 0.01 || !hasAllowedPrecision(item.discount, 2) || item.discount < 0.01 || item.discount > 100))) return ElMessage.warning('请填写有效的产品明细')
   emit('submit', { ...form, ...(props.orderItems ? { items: items.value.map(({ itemId, quantity, unitPrice, discount }) => ({ itemId, quantity, unitPrice, discount })) } : {}) })
 }
 const chooseProduct = (item: OrderItem, id: string | number) => {
@@ -149,31 +149,31 @@ watch(form, () => {
           </el-form-item>
         </el-col>
       </el-row>
-      <section v-if="furnitureProfile && mode !== 'create'" class="furniture-profile" aria-label="家具属性展示">
-        <header><strong>家具属性</strong><span>展示信息，不参与提交</span></header>
-        <div class="furniture-profile-body">
-          <div class="furniture-thumbnail">
-            <img :src="thumbnailFailed || !furnitureProfile.imageUrl ? furniturePlaceholder : furnitureProfile.imageUrl" :alt="`${furnitureProfile.productName}产品图片`" @error="thumbnailFailed = true" />
+      <section v-if="productProfile && mode !== 'create'" class="product-profile" aria-label="产品属性展示">
+        <header><strong>产品属性</strong><span>展示信息，不参与提交</span></header>
+        <div class="product-profile-body">
+          <div class="product-thumbnail">
+            <img :src="thumbnailFailed || !productProfile.imageUrl ? productPlaceholder : productProfile.imageUrl" :alt="`${productProfile.productName}产品图片`" @error="thumbnailFailed = true" />
           </div>
           <dl>
-            <div><dt>家具款式</dt><dd>{{ furnitureProfile.productName }}</dd></div>
-            <div><dt>产品型号</dt><dd>{{ furnitureProfile.modelCode }}</dd></div>
-            <div><dt>产品系列</dt><dd>{{ furnitureProfile.series }}</dd></div>
-            <div><dt>材质</dt><dd>{{ furnitureProfile.material }}</dd></div>
-            <div><dt>颜色</dt><dd><i class="color-swatch" />{{ furnitureProfile.color }}</dd></div>
-            <div class="wide"><dt>规格尺寸</dt><dd>{{ furnitureProfile.specification }}</dd></div>
+            <div><dt>产品名称</dt><dd>{{ productProfile.productName }}</dd></div>
+            <div><dt>产品型号</dt><dd>{{ productProfile.modelCode }}</dd></div>
+            <div><dt>产品系列</dt><dd>{{ productProfile.series }}</dd></div>
+            <div><dt>材质</dt><dd>{{ productProfile.material }}</dd></div>
+            <div><dt>颜色</dt><dd><i class="color-swatch" />{{ productProfile.color }}</dd></div>
+            <div class="wide"><dt>规格尺寸</dt><dd>{{ productProfile.specification }}</dd></div>
           </dl>
         </div>
-        <div class="furniture-progress">
-          <div><span>生产进度</span><strong>{{ furnitureProfile.progress }}</strong></div>
-          <div><span>交付信息</span><strong>{{ furnitureProfile.deliveryDate }}</strong></div>
+        <div class="product-progress">
+          <div><span>生产进度</span><strong>{{ productProfile.progress }}</strong></div>
+          <div><span>交付信息</span><strong>{{ productProfile.deliveryDate }}</strong></div>
         </div>
       </section>
       <section v-if="orderItems" class="order-items">
-        <header><strong>家具产品明细</strong><el-button v-if="!readonly" type="primary" link :icon="Plus" @click="addItem">添加家具产品</el-button></header>
-        <div class="item-head"><span>家具产品</span><span>数量</span><span>单价</span><span>折扣%</span><span>金额</span><i /></div>
+        <header><strong>产品明细</strong><el-button v-if="!readonly" type="primary" link :icon="Plus" @click="addItem">添加产品</el-button></header>
+        <div class="item-head"><span>产品</span><span>数量</span><span>单价</span><span>折扣%</span><span>金额</span><i /></div>
         <div v-for="(item, index) in items" :key="index" class="item-row">
-          <div class="item-cell product-cell" data-label="家具产品"><el-select v-model="item.itemId" :loading="stateFor('finished-products').loading" :disabled="readonly || stateFor('finished-products').loading" no-data-text="暂无可选家具产品" placeholder="选择家具产品" @change="chooseProduct(item, $event)"><el-option v-for="product in itemOptions(item)" :key="product.value" :label="product.label" :value="product.value" :disabled="product.disabled" /></el-select><div v-if="stateFor('finished-products').error" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryLookup('finished-products')">重试</el-button></div></div>
+          <div class="item-cell product-cell" data-label="产品"><el-select v-model="item.itemId" :loading="stateFor('finished-products').loading" :disabled="readonly || stateFor('finished-products').loading" no-data-text="暂无可选产品" placeholder="选择产品" @change="chooseProduct(item, $event)"><el-option v-for="product in itemOptions(item)" :key="product.value" :label="product.label" :value="product.value" :disabled="product.disabled" /></el-select><div v-if="!readonly" class="lookup-hint">仅显示可销售的成品</div><div v-if="stateFor('finished-products').error" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryLookup('finished-products')">重试</el-button></div></div>
           <div class="item-cell" data-label="数量"><el-input-number v-model="item.quantity" :disabled="readonly" :min="1" :precision="0" :step="1" controls-position="right" /></div>
           <div class="item-cell" data-label="单价"><el-input-number v-model="item.unitPrice" :disabled="readonly" :min="0.01" :precision="2" controls-position="right" /></div>
           <div class="item-cell" data-label="折扣%"><el-input-number v-model="item.discount" :disabled="readonly" :min="0.01" :max="100" :precision="2" :step="0.01" controls-position="right" /></div>
@@ -195,23 +195,24 @@ watch(form, () => {
   .read-value { width: 100%; min-height: 32px; padding: 5px 11px; color: var(--erp-text, #1f1f1f); background: #fafafa; border: 1px solid var(--erp-border); border-radius: 6px; line-height: 20px; }
   .lookup-error { display: flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--erp-danger, #ff4d4f); font-size: 12px; }
   .lookup-error :deep(.el-button) { height: auto; padding: 0; }
-  .furniture-profile { margin: 2px 0 20px; padding: 18px; background: #fbfaf8; border: 1px solid #eadfd2; border-radius: 8px; }
-  .furniture-profile > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .furniture-profile > header span { color: #8a6b52; font-size: 12px; }
-  .furniture-profile-body { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
-  .furniture-thumbnail { aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; color: var(--erp-muted); background: #f1ede7; border-radius: 6px; }
-  .furniture-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
-  .furniture-thumbnail .el-icon { font-size: 28px; }
-  .furniture-profile dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
-  .furniture-profile dl div { min-width: 0; }
-  .furniture-profile dl .wide { grid-column: 1 / -1; }
-  .furniture-profile dt { margin-bottom: 3px; color: var(--erp-muted); font-size: 11px; }
-  .furniture-profile dd { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--erp-text); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
+  .lookup-hint { margin-top: 5px; color: var(--erp-secondary); font-size: 12px; line-height: 18px; }
+  .product-profile { margin: 2px 0 20px; padding: 18px; background: #f7f9fc; border: 1px solid var(--erp-border); border-radius: 8px; }
+  .product-profile > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .product-profile > header span { color: var(--erp-secondary); font-size: 12px; }
+  .product-profile-body { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
+  .product-thumbnail { aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; color: var(--erp-muted); background: #eef2f6; border-radius: 6px; }
+  .product-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+  .product-thumbnail .el-icon { font-size: 28px; }
+  .product-profile dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
+  .product-profile dl div { min-width: 0; }
+  .product-profile dl .wide { grid-column: 1 / -1; }
+  .product-profile dt { margin-bottom: 3px; color: var(--erp-muted); font-size: 11px; }
+  .product-profile dd { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--erp-text); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
   .color-swatch { flex: 0 0 12px; width: 12px; height: 12px; background: #8a746a; border: 1px solid rgb(0 0 0 / 10%); border-radius: 3px; }
-  .furniture-progress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eadfd2; }
-  .furniture-progress div { display: flex; flex-direction: column; gap: 4px; }
-  .furniture-progress span { color: var(--erp-muted); font-size: 11px; }
-  .furniture-progress strong { color: var(--erp-secondary); font-size: 13px; font-weight: 500; }
+  .product-progress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--erp-border); }
+  .product-progress div { display: flex; flex-direction: column; gap: 4px; }
+  .product-progress span { color: var(--erp-muted); font-size: 11px; }
+  .product-progress strong { color: var(--erp-secondary); font-size: 13px; font-weight: 500; }
   .order-items { margin-top: 4px; padding-top: 20px; border-top: 1px solid var(--erp-border); } .order-items header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; } .item-row, .item-head { display: grid; grid-template-columns: 1.7fr .8fr 1fr .8fr .85fr 32px; gap: 8px; align-items: center; margin-bottom: 12px; } .item-cell { min-width: 0; } .item-cell::before, .item-amount::before { display: none; } .item-amount { text-align: right; color: var(--erp-text, #1f1f1f); font-size: 12px; } .item-cell :deep(.el-select), .item-cell :deep(.el-input-number) { width: 100%; } .item-head { margin-bottom: 8px; color: var(--erp-muted); font-size: 12px; } .item-head span:nth-child(n+2) { text-align: center; } .order-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; margin-top: 20px; color: var(--erp-secondary); } .order-total strong { color: var(--erp-primary); font-size: 20px; }
-@media (max-width: 640px) { .furniture-profile { padding: 14px; } .furniture-profile-body { grid-template-columns: 86px minmax(0, 1fr); } .furniture-profile dl { grid-template-columns: 1fr; } .furniture-profile dl .wide { grid-column: auto; } .furniture-progress { grid-template-columns: 1fr; } .item-head { display: none; } .item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; border: 1px solid var(--erp-border); border-radius: 6px; } .product-cell { grid-column: 1 / -1; } .item-cell::before, .item-amount::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--erp-muted); font-size: 11px; } .item-amount { text-align: left; } .item-row > .el-button { align-self: end; justify-self: end; } .order-total { justify-content: space-between; } }
+@media (max-width: 640px) { .product-profile { padding: 14px; } .product-profile-body { grid-template-columns: 86px minmax(0, 1fr); } .product-profile dl { grid-template-columns: 1fr; } .product-profile dl .wide { grid-column: auto; } .product-progress { grid-template-columns: 1fr; } .item-head { display: none; } .item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; border: 1px solid var(--erp-border); border-radius: 6px; } .product-cell { grid-column: 1 / -1; } .item-cell::before, .item-amount::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--erp-muted); font-size: 11px; } .item-amount { text-align: left; } .item-row > .el-button { align-self: end; justify-self: end; } .order-total { justify-content: space-between; } }
 </style>

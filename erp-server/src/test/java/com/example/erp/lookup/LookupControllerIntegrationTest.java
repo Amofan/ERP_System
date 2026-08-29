@@ -79,8 +79,8 @@ class LookupControllerIntegrationTest {
         jdbc.update("INSERT INTO inventory_item(id,sku,product_name,category,unit_cost,quantity,available_quantity,warning_threshold,status,created_at,updated_at) VALUES(10,'P-SPACED','空格分类商品', '  空格分类  ',25,10,10,2,'NORMAL',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
         jdbc.update("INSERT INTO inventory_item(id,sku,product_name,category,unit_cost,quantity,available_quantity,warning_threshold,status,created_at,updated_at) VALUES(11,'P-TRIMMED','规范分类商品','空格分类',25,10,10,2,'NORMAL',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
         jdbc.update("INSERT INTO sales_order(id,order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES(10,'SO-TRIMMED-CATEGORY',1,150,'2024-07-03','2024-07-20','PENDING_REVIEW','',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
-        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount) VALUES(10,10,10,2,50,100,100)");
-        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount) VALUES(11,10,11,1,50,100,50)");
+        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount,created_at,updated_at) VALUES(10,10,10,2,50,100,100,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
+        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount,created_at,updated_at) VALUES(11,10,11,1,50,100,50,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
         String authorization = bearer(token("admin"));
 
         mvc.perform(get("/api/lookups/categories").param("keyword", "空格分类").header("Authorization", authorization))
@@ -142,20 +142,20 @@ class LookupControllerIntegrationTest {
     }
 
     @Test
-    void furnitureLookupsAndBomPermissionsFollowBusinessRoles() throws Exception {
+    void productLookupsAndBomPermissionsFollowBusinessRoles() throws Exception {
         createActor(20, "production_manager", "bom:list", "bom:create", "bom:update", "bom:activate", "bom:archive");
         String admin = bearer(token("admin"));
 
         mvc.perform(get("/api/lookups/finished-products").header("Authorization", admin))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.length()").value(2))
+            .andExpect(jsonPath("$.data.length()").value(3))
             .andExpect(jsonPath("$.data[?(@.itemType != 'FINISHED_GOOD')]").isEmpty())
             .andExpect(jsonPath("$.data[0].modelCode").isNotEmpty())
             .andExpect(jsonPath("$.data[0].seriesName").isNotEmpty());
 
         mvc.perform(get("/api/lookups/production-materials").header("Authorization", admin))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.length()").value(2))
+            .andExpect(jsonPath("$.data.length()").value(6))
             .andExpect(jsonPath("$.data[?(@.itemType == 'FINISHED_GOOD')]").isEmpty())
             .andExpect(jsonPath("$.data[0].unit").isNotEmpty());
 
@@ -245,7 +245,7 @@ class LookupControllerIntegrationTest {
     void reportIdsTakePriorityWhileLegacyNameFiltersRemainSupported() throws Exception {
         jdbc.update("INSERT INTO sys_user(id,username,real_name,phone,password_hash,dept_id,status,last_login_at,created_at,updated_at) VALUES(10,'second_sales','第二销售员','13600000010',(SELECT password_hash FROM sys_user WHERE id=1),2,'ACTIVE',NULL,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
         jdbc.update("INSERT INTO sales_order(id,order_no,customer_id,total_amount,order_date,delivery_date,status,remark,created_by,created_at,updated_at) VALUES(10,'SO-ID-FILTER',2,999,'2024-06-03','2024-06-20','PENDING_REVIEW','',10,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
-        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount) VALUES(10,10,1,1,999,100,999)");
+        jdbc.update("INSERT INTO sales_order_item(id,order_id,item_id,quantity,unit_price,discount,amount,created_at,updated_at) VALUES(10,10,1,1,999,100,999,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");
         String authorization = bearer(token("admin"));
 
         mvc.perform(get("/api/reports/sales/summary")

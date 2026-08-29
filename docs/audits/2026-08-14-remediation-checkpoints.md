@@ -1067,3 +1067,40 @@ The two full-suite failures are explicit stale Dashboard assertions outside Task
 - Gate F deployment and remote state changes were not approved or executed.
 - The backup has integrity metadata but no isolated restore exercise.
 - Chapter 31 automatic business linkage remains pending product rules.
+
+## Fact Closure Addendum / 2026-08-27 (early snapshot)
+
+本附录只记录当前事实，不改写上方 2026-08-14/15 的历史执行窗口：
+
+| Command/check | Exit/result |
+|---|---|
+| `mvn test` | exit 0；143 tests，0 failures，0 errors，8 skipped |
+| `npm test` | exit 0；19 files，132 tests passed |
+| `npx vue-tsc --noEmit -p tsconfig.app.json` | exit 0；无诊断 |
+| `npm run build` | exit 0；2341 modules transformed；既有 PURE/大 chunk 警告 |
+| `npm run test:e2e -- e2e/visual-matrix.spec.ts` | exit 0；33 passed |
+| `npm run test:e2e:real` | exit 0；14 passed，0 failed，0 skipped |
+
+当前 Docker/Testcontainers 与持久 Compose 只读/冒烟证据见 `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md`。在本附录对应的较早时段，`AtomicUpdateMySqlRegressionTest` 尚未运行，仍须本轮单独批准；不得将本附录理解为总计划全部完成。
+
+**后续覆盖（2026-08-27）：** 在取得单独明确批准后，`AtomicUpdateMySqlRegressionTest` 针对持久 Compose MySQL 通过 3/3；测试写入均在事务内回滚，且 `MYSQL_TEST_*` 环境变量已清理。该后续结果不改写本附录的早期快照，当前汇总以同文件后续检查点和 `docs/audits/2026-08-27-erp-total-plan-code-line-audit.md` 为准。
+
+## Full-Plan Gap-Closure Checkpoint / 2026-08-27
+
+本追加检查点不改写历史勾选，仅登记新计划的当前证据：
+
+- Task 1：302-entry current manifest、130 条逐步追踪矩阵、P1/P2 严格边界已完成。
+- Task 2：VO 最小字段、产品/BOM additive 字段和 `passwordHash` 排除契约已通过 8/8。
+- Task 3：Dashboard 上海时区边界、300.0/33.3 HALF_UP、双零和 6m/9m/12m 缓存失效已通过 6/6；Dashboard Vitest 4/4。
+- Task 4：持久 Flyway 当前 V1-V4、备份大小/SHA-256、列定义、业务行数、健康和 Flyway-off 启动已只读复核；原始 forward/entity-release/rollback 链与隔离恢复仍不可复核。
+- Task 5：Compose 结构 smoke 12/12，覆盖 36 route/viewports 并生成 36 张截图；移动端不要求侧栏可见；该证据不是动态真实数据像素基线。
+- Task 6：最终全量门禁已在 2026-08-27 重新执行，当前总计划仍保持“业务主体已实现；严格总计划证据仍有部分缺口”。
+
+## Current Status Pointer / 2026-08-28
+
+This ledger preserves historical checkpoint headings and result text. In
+particular, its `FULL_ENVIRONMENT_VERIFIED` heading describes only the
+2026-08-15 execution window. It is not a present-tense closure assertion.
+For current completion, evidence boundaries, and remaining approval-gated
+work, use `docs/audits/2026-08-28-total-plan-literal-audit.md` and
+`docs/audits/2026-08-28-current-status-pointer.md`.

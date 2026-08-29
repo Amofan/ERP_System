@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Bell, FullScreen, Grid, Menu, Search, User, Lock, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
@@ -12,6 +12,7 @@ const appStore = useAppStore()
 const auth = useAuthStore()
 const keyword = ref('')
 const searchOpen = ref(false)
+const searchWrap = ref<HTMLElement>()
 const profileOpen = ref(false)
 const passwordOpen = ref(false)
 const passwordSaving = ref(false)
@@ -30,8 +31,14 @@ watch(() => auth.mustChangePassword, (required) => { if (required) passwordOpen.
 const closePasswordDialog = (done: () => void) => { if (!auth.mustChangePassword) done() }
 
 const openSearch = () => { searchOpen.value = true }
+const closeSearch = () => { searchOpen.value = false }
+const closeSearchOnOutsidePointerDown = (event: PointerEvent) => {
+  if (!searchWrap.value?.contains(event.target as Node)) closeSearch()
+}
+onMounted(() => document.addEventListener('pointerdown', closeSearchOnOutsidePointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeSearchOnOutsidePointerDown))
 const chooseSearchResult = async (path: string) => {
-  searchOpen.value = false
+  closeSearch()
   keyword.value = ''
   await router.push(path)
 }
@@ -67,7 +74,7 @@ const savePassword = async () => {
       <span class="mobile-page-title current-page-title">{{ title }}</span>
     </div>
     <div class="header-actions">
-      <div class="search-wrap">
+      <div ref="searchWrap" class="search-wrap">
       <el-input v-model="keyword" class="global-search" :class="{ 'is-open': searchOpen }" aria-label="全局页面搜索" placeholder="搜索页面" clearable role="combobox" :aria-expanded="searchOpen" aria-controls="global-search-results" @focus="openSearch" @input="openSearch" @keyup.enter="openSearch" @keyup.esc="searchOpen=false">
         <template #prefix><button class="input-icon-button" type="button" aria-label="搜索页面" title="搜索页面" @click="openSearch"><el-icon><Search /></el-icon></button></template>
       </el-input>

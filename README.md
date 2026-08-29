@@ -51,9 +51,10 @@ API 根地址为 `http://localhost:8080/api`，Swagger UI 为 `http://localhost:
 ## 当前业务契约
 
 - 九个动态主数据路由位于 `/api/lookups`：`customers`、`suppliers`、`products`、`finished-products`、`production-materials`、`roles`、`departments`、`categories`、`salespersons`。页面每次打开编辑抽屉或使用报表筛选时读取当前启用数据，新建启用主数据无需前端 rebuild。
-- 产品与物料目录位于 `/catalog/items`，统一维护成品家具及生产物料；库存数量只允许通过入库、出库业务改变。
+- 产品与物料目录位于 `/catalog/items`，统一维护成品及生产物料；库存数量只允许通过入库、出库业务改变。
 - 版本化 BOM 位于 `/production/boms`，支持草稿、启用、归档和版本历史；同一成品任一时刻只有一个有效版本。
-- 家具销售订单只能选择启用的成品家具，订单详情显示真实型号、系列、材质、颜色、规格与图片字段，未维护字段明确显示“未维护”。
+- 销售订单只能选择启用的成品，订单详情优先显示创建或更新时保存的产品快照；历史空快照数据回退当前主数据。
+- inventory_transaction and sys_audit_log are append-only records and intentionally contain created_at only. sales_order_item can be rebuilt when its parent sales order changes, so it contains both created_at and updated_at.
 - Dashboard 趋势仅接受 `6m`、`9m`、`12m`，按上海时区当前自然月生成连续窗口；环比由后端计算，无数据来源的库存、应收和应付环比显示不可用。
 - 销售报表可见四 KPI 固定为销售总额、销售成本、毛利额、毛利率；趋势图为销售额柱线与成本折线，明细支持分页和空状态。
 - 报表精确导出路由为 `GET /api/reports/sales/export`。real adapter 下载后端 Apache POI 生成的 `.xlsx`；Mock adapter 汇总全部过滤结果并在浏览器生成标注为 `-mock` 的 `.csv`，两者文件格式不同但筛选范围一致。
@@ -63,7 +64,7 @@ API 根地址为 `http://localhost:8080/api`，Swagger UI 为 `http://localhost:
 
 新空库可依次执行 `sql/schema.sql`、`sql/permission.sql`、`sql/data.sql`。已有持久库不得直接重放初始化脚本。
 
-Flyway 在应用、Compose 和普通 H2 测试中均默认关闭：`FLYWAY_ENABLED=false`。V1/V2/V3 migration 与一次性 MySQL 8.4 Testcontainers 验证机制已准备；V3 文件位于 `erp-server/src/main/resources/db/migration/V3__furniture_product_and_bom.sql`。对当前持久 MySQL 应用 V3、执行 DDL、备份/恢复或重建镜像都必须单独审批。当前状态是“V3 文件已准备，未执行”，不得把持久实例描述为已迁移。
+截至 2026-08-26，本地持久 Compose 开发库在获得明确批准后已应用 Flyway V1-V4；普通应用和 Compose 后端仍以 FLYWAY_ENABLED=false 启动，常规重启不会重放 migration。V3/V4 的历史迁移与权限回填不应在已有库上手工重放。后续 migration、DDL、备份恢复或卷操作仍须单独审批。
 
 ## 验证命令
 
@@ -90,7 +91,9 @@ npm run test:e2e:compose
 
 - `test:e2e` 使用 Mock Adapter，单 worker。
 - `test:e2e:real` 由 Playwright 启动隔离的 H2 test profile，不依赖本机 MySQL/Redis。
-- `test:e2e:compose` 使用持久 Compose 服务；只有在镜像、数据库和执行权限获得确认后运行。
+- `test:e2e:compose` 使用持久 Compose 服务；按本项目 `AGENTS.md` 已获常规本地验收授权。该冒烟会登录，因此不是零写入检查：它会更新管理员的 `last_login_at` 和 `updated_at`，并产生 `auth.login` 审计记录；不得借此执行业务创建、修改、删除或 migration。
+
+当前 Compose 结构验收覆盖 12 个路由 × `1600x900`、`1920x1080`、`390x844` 三个视口，共 12 个 Playwright 测试和 36 张结构截图，截图输出到 `erp-web/artifacts/compose-structure/`。该验收检查 shell/header、桌面侧栏、页面 landmark、无横向溢出、页面错误和 API 4xx/5xx；动态 Compose 数据不做固定阈值像素对比。固定阈值像素证据仍由 Mock `visual-matrix.spec.ts` 提供。
 
 产品目录、BOM 与销售主流程可使用以下 Mock 定向验证；端口被占用时调整 `E2E_PORT`：
 
@@ -124,7 +127,7 @@ mvn -Dtest=AtomicUpdateMySqlRegressionTest test
 Remove-Item Env:MYSQL_TEST_URL,Env:MYSQL_TEST_USERNAME,Env:MYSQL_TEST_PASSWORD
 ```
 
-Flyway 专项测试仅在明确选择时启用，并会创建一次性 MySQL 8.4 Testcontainers；启动 Docker 前同样需要批准：
+Flyway 专项测试仅在明确选择时启用，并会创建一次性 MySQL 8.4 Testcontainers。按本项目 `AGENTS.md`，Docker Desktop 与该常规本地专项可直接执行；它不连接持久 Compose 卷。持久 MySQL 原子回归、migration/DDL、卷操作和备份恢复仍须单独批准：
 
 ```powershell
 cd erp-server

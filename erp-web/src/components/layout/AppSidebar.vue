@@ -33,7 +33,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', syncViewport))
   <aside class="app-sidebar" :class="{ collapsed: appStore.collapsed, mobileOpen: appStore.mobileSidebarOpen }" :aria-hidden="isMobile && !appStore.mobileSidebarOpen ? 'true' : undefined" :inert="isMobile && !appStore.mobileSidebarOpen">
     <div class="brand">
       <span class="brand-mark"><Tickets /></span>
-      <strong v-show="!appStore.collapsed">东兴家具 ERP</strong>
+      <strong v-show="!appStore.collapsed">ERP管理系统</strong>
     </div>
     <nav class="menu-list" aria-label="主要导航">
       <button

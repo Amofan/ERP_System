@@ -243,8 +243,8 @@ test('dashboard links and charts expose meaningful destinations and names', asyn
   await expect(moreLinks.nth(0)).toHaveAttribute('href', '/sales/orders')
   await expect(moreLinks.nth(1)).toHaveAttribute('href', '/sales/orders')
   await expect(moreLinks.nth(2)).toHaveAttribute('href', '/inventory/list')
-  await expect(page.getByRole('img', { name: '6m家具销售额趋势折线图' })).toBeVisible()
-  await expect(page.getByRole('img', { name: '各家具品类销售额占比环形图' })).toBeVisible()
+  await expect(page.getByRole('img', { name: '6m销售额趋势折线图' })).toBeVisible()
+  await expect(page.getByRole('img', { name: '各产品品类销售额占比环形图' })).toBeVisible()
 })
 
 test('mobile business tables keep primary and contextual row actions available', async ({ page }) => {
@@ -283,8 +283,8 @@ test('header names and keyboard actions expose real search and account behavior'
   await searchButton.focus()
   await searchButton.press('Enter')
   const search = page.getByRole('textbox', { name: '全局页面搜索' })
-  await search.fill('家具销售订单')
-  const salesResult = page.getByRole('option', { name: /家具销售订单.*\/sales\/orders/ })
+  await search.fill('销售订单')
+  const salesResult = page.getByRole('option', { name: /销售订单.*\/sales\/orders/ })
   await expect(salesResult).toBeVisible()
   await salesResult.focus()
   await salesResult.press('Enter')

@@ -74,18 +74,18 @@ test('real API renders all planned routes and draws report charts', async ({ pag
   await loginAs(page, 'admin')
 
   const routes: [string, string][] = [
-    ['/dashboard', '本月家具订单额'],
-    ['/sales/orders', '家具销售订单'],
-    ['/purchase/orders', '原材料采购单'],
-    ['/inventory/list', '成品与物料库存'],
-    ['/catalog/items', '家具产品与物料'],
-    ['/production/orders', '家具生产任务'],
-    ['/production/boms', '家具 BOM 管理'],
-    ['/finance/receivables', '客户回款管理'],
-    ['/reports/sales', '家具销售分析'],
-    ['/customers', '经销商与定制客户'],
-    ['/suppliers', '原料与配件供应商'],
-    ['/system/users', '企业组织与权限'],
+    ['/dashboard', '本月销售订单额'],
+    ['/sales/orders', '销售订单'],
+    ['/purchase/orders', '采购订单'],
+    ['/inventory/list', '库存管理'],
+    ['/catalog/items', '产品与物料'],
+    ['/production/orders', '生产任务'],
+    ['/production/boms', 'BOM管理'],
+    ['/finance/receivables', '应收管理'],
+    ['/reports/sales', '销售分析'],
+    ['/customers', '客户管理'],
+    ['/suppliers', '供应商管理'],
+    ['/system/users', '用户与权限'],
   ]
 
   for (const [route, landmark] of routes) {
@@ -130,7 +130,7 @@ test('real product and BOM foundation persists contracts and rejects sales mater
     sku: `E2E-FG-${suffix}`,
     productName: `E2E 成品 ${suffix}`,
     itemType: 'FINISHED_GOOD',
-    category: '客厅家具',
+    category: '电气设备',
     modelCode: `MODEL-${suffix}`,
     seriesName: 'E2E 系列',
     material: '白蜡木 + 棉麻',
@@ -139,7 +139,7 @@ test('real product and BOM foundation persists contracts and rejects sales mater
     unit: '套',
     unitCost: 2200,
     warningThreshold: 5,
-    imageUrl: '/furniture-placeholder.svg',
+    imageUrl: '/product-placeholder.svg',
     rowVersion: 0,
   }
   const createdFinished = await browserApi<{ id: number; rowVersion: number }>(page, '/api/inventory/items', 'POST', finishedPayload)
@@ -158,8 +158,8 @@ test('real product and BOM foundation persists contracts and rejects sales mater
   const materialPayload = {
     sku: `E2E-MAT-${suffix}`,
     productName: `E2E 板材 ${suffix}`,
-    itemType: 'BOARD',
-    category: '板材与木料',
+    itemType: 'RAW_MATERIAL',
+    category: '金属材料',
     modelCode: '',
     seriesName: '',
     material: '白橡木',
@@ -200,7 +200,7 @@ test('real product and BOM foundation persists contracts and rejects sales mater
       items: [{ itemId: materialId, quantity: 1, unitPrice: 100, discount: 100 }],
     }),
   )
-  expect(rejectedSale.payload.message).toBe('销售订单只能选择启用的成品家具')
+  expect(rejectedSale.payload.message).toBe('销售订单只能选择启用的成品')
 
   await page.goto('/catalog/items')
   await page.getByPlaceholder('SKU').fill(finishedPayload.sku)
@@ -208,6 +208,105 @@ test('real product and BOM foundation persists contracts and rejects sales mater
   await expect(rowContaining(page, finishedPayload.sku)).toContainText('已更新')
   await page.goto('/production/boms')
   await expect(rowContaining(page, finishedPayload.productName)).toContainText('ACTIVE')
+  monitor.assertClean()
+})
+
+test('real BOM stale update returns 409 and preserves the open draft editor', async ({ page }) => {
+  const monitor = monitorUnexpectedIssues(page)
+  const suffix = uniqueName('BOM-STALE')
+  const versionNo = `V-${Date.now().toString(36).toUpperCase()}`
+  const finishedPayload = {
+    sku: `E2E-STALE-FG-${suffix}`,
+    productName: `E2E 冲突成品 ${suffix}`,
+    itemType: 'FINISHED_GOOD',
+    category: '测试分类',
+    modelCode: `STALE-${suffix}`,
+    seriesName: '冲突回归',
+    material: '',
+    color: '',
+    specification: '1000 x 800 x 600 mm',
+    unit: '套',
+    unitCost: 1000,
+    warningThreshold: 1,
+    imageUrl: '',
+    rowVersion: 0,
+  }
+  const materialPayload = {
+    sku: `E2E-STALE-MAT-${suffix}`,
+    productName: `E2E 冲突物料 ${suffix}`,
+    itemType: 'RAW_MATERIAL',
+    category: '测试材料',
+    modelCode: '',
+    seriesName: '',
+    material: '',
+    color: '',
+    specification: '1000 x 20 mm',
+    unit: '米',
+    unitCost: 10,
+    warningThreshold: 1,
+    imageUrl: '',
+    rowVersion: 0,
+  }
+
+  await loginAs(page, 'admin')
+  const createdFinished = await browserApi<{ id: number }>(page, '/api/inventory/items', 'POST', finishedPayload)
+  expect(createdFinished.status).toBe(200)
+  const createdMaterial = await browserApi<{ id: number }>(page, '/api/inventory/items', 'POST', materialPayload)
+  expect(createdMaterial.status).toBe(200)
+
+  const createdBom = await browserApi<{ id: number; rowVersion: number }>(page, '/api/boms', 'POST', {
+    finishedItemId: createdFinished.payload.data.id,
+    versionNo,
+    effectiveDate: '2026-09-01',
+    remark: '初始草稿',
+    rowVersion: 0,
+    items: [{ materialItemId: createdMaterial.payload.data.id, quantity: 2.5, lossRate: 3, unit: '米', sequenceNo: 1 }],
+  })
+  expect(createdBom.status).toBe(200)
+
+  await page.goto('/production/boms')
+  const row = rowContaining(page, versionNo)
+  await expect(row).toBeVisible()
+  await row.getByRole('button', { name: '编辑', exact: true }).click()
+  const drawer = page.locator('.el-drawer:visible')
+  await expect(drawer).toBeVisible()
+
+  const editedVersion = `${versionNo}-LOCAL`
+  const editedRemark = '保留本地编辑内容'
+  const materialRow = drawer.locator('.material-row').first()
+  await fillDrawerField(page, '版本号', editedVersion)
+  await fillDrawerField(page, '备注', editedRemark)
+  await materialRow.locator('.el-input-number input').first().fill('4.25')
+  await expect(materialRow.locator('.el-input-number input').first()).toHaveValue('4.25')
+
+  const advanced = await browserApi<{ rowVersion: number }>(page, `/api/boms/${createdBom.payload.data.id}`, 'PUT', {
+    finishedItemId: createdFinished.payload.data.id,
+    versionNo,
+    effectiveDate: '2026-09-01',
+    remark: '服务端已推进版本',
+    rowVersion: createdBom.payload.data.rowVersion,
+    items: [{ materialItemId: createdMaterial.payload.data.id, quantity: 2.5, lossRate: 3, unit: '米', sequenceNo: 1 }],
+  })
+  expect(advanced.status).toBe(200)
+  expect(advanced.payload.data.rowVersion).toBe(createdBom.payload.data.rowVersion + 1)
+
+  const stale = await monitor.expectApiError(
+    { method: 'PUT', path: `/api/boms/${createdBom.payload.data.id}`, status: 409 },
+    async () => {
+      const response = page.waitForResponse((candidate) =>
+        candidate.url().endsWith(`/api/boms/${createdBom.payload.data.id}`) && candidate.request().method() === 'PUT')
+      await drawer.getByRole('button', { name: '保存草稿', exact: true }).click()
+      return response
+    },
+  )
+  const stalePayload = await stale.json() as ApiEnvelope<null>
+  expect(stalePayload.message).toBe('BOM 已被其他用户修改，请刷新后重试')
+  await expect(page.locator('.el-message__content').filter({ hasText: 'BOM 已被其他用户修改，请刷新后重试' }).last()).toBeVisible()
+  await expect(drawer).toBeVisible()
+  await expect(drawerField(page, '版本号').locator('input')).toHaveValue(editedVersion)
+  await expect(drawerField(page, '备注').locator('textarea')).toHaveValue(editedRemark)
+  await expect(materialRow.locator('.el-input-number input').first()).toHaveAttribute('aria-valuenow', '4.25')
+  await expect(materialRow.locator('.el-input-number input').first()).toHaveValue('4.2500')
   monitor.assertClean()
 })
 
@@ -228,14 +327,14 @@ test('real dashboard requests the selected trend range without writing business 
     '/api/dashboard/inventory-alerts',
   ]
   await expect.poll(() => fullDashboardEndpoints.every((endpoint) => dashboardRequests.some((url) => url.includes(endpoint)))).toBe(true)
-  await page.locator('.app-sidebar').getByRole('button', { name: '家具销售订单' }).click()
+  await page.locator('.app-sidebar').getByRole('button', { name: '销售订单' }).click()
   await expect(page).toHaveURL(/sales\/orders/)
-  await expect(page.getByText('家具销售订单', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('销售订单', { exact: false }).first()).toBeVisible()
 
   dashboardRequests.length = 0
   await page.locator('.app-sidebar').getByRole('button', { name: '经营看板' }).click()
   await expect(page).toHaveURL(/dashboard/)
-  await expect(page.getByText('家具销售趋势', { exact: true })).toBeVisible()
+  await expect(page.getByText('销售趋势', { exact: true })).toBeVisible()
   await expect.poll(() => fullDashboardEndpoints.every((endpoint) => dashboardRequests.some((url) => url.includes(endpoint)))).toBe(true)
   expect(dashboardRequests.some((url) => url.includes('/api/dashboard/sales-trend') && url.includes('range=6m'))).toBe(true)
 
@@ -253,7 +352,7 @@ test('real sales workflow persists item pricing and reloads drawer details', asy
   await loginAs(page, 'admin')
   await page.goto('/sales/orders')
   await page.getByRole('button', { name: '新增' }).click()
-  await expect(page.getByText('新增家具销售订单')).toBeVisible()
+  await expect(page.getByText('新增销售订单')).toBeVisible()
 
   await page.locator('.el-drawer .el-form-item').filter({ hasText: '客户' }).locator('.el-select').click()
   await page.getByRole('option', { name: '北京科技有限公司' }).click()
@@ -263,7 +362,7 @@ test('real sales workflow persists item pricing and reloads drawer details', asy
   await page.getByPlaceholder('请选择交付日期').press('Enter')
   const itemRow = page.locator('.el-drawer .item-row').first()
   await itemRow.locator('.el-select').click()
-  await page.getByRole('option', { name: '云栖布艺沙发', exact: true }).click()
+  await page.getByRole('option', { name: '标准控制柜', exact: true }).click()
   const itemNumbers = itemRow.locator('.el-input-number input')
   await itemNumbers.nth(0).fill('1')
   await itemNumbers.nth(1).fill('680')
@@ -283,8 +382,8 @@ test('real sales workflow persists item pricing and reloads drawer details', asy
   const firstRow = page.locator('.el-table__body tr').first()
   await expect(firstRow).toContainText('¥680.00')
   await firstRow.getByText('查看').click()
-  await expect(page.getByText('查看家具销售订单')).toBeVisible()
-  await expect(page.getByText('家具产品明细')).toBeVisible()
+  await expect(page.getByText('查看销售订单')).toBeVisible()
+  await expect(page.getByText('产品明细')).toBeVisible()
   await expect(page.getByText('680.00', { exact: true })).toBeVisible()
   await page.screenshot({ path: `${artifacts}/real-sales-drawer-1600.png`, fullPage: true })
 
@@ -308,8 +407,8 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
   await datePicker.locator('input').nth(1).fill('2024-06-01')
   await page.keyboard.press('Enter')
   await page.getByPlaceholder('客户/经销商').fill('北京')
-  await page.locator('.filters .el-select').filter({ hasText: '家具品类' }).click()
-  await page.getByRole('option', { name: '客厅家具' }).click()
+  await page.locator('.filters .el-select').filter({ hasText: '产品品类' }).click()
+  await page.getByRole('option', { name: '电气设备' }).click()
   await page.locator('.filters .el-select').filter({ hasText: '销售人员' }).click()
   await page.getByRole('option', { name: '张管理员' }).click()
   await page.getByRole('button', { name: '查询' }).click()
@@ -330,7 +429,7 @@ test('real report filters its charts, table and downloaded workbook', async ({ p
   await expect(exportButton).toBeDisabled()
   const download = await downloadPromise
   await expect(exportButton).toBeEnabled()
-  expect(download.suggestedFilename()).toBe('家具销售分析.xlsx')
+  expect(download.suggestedFilename()).toBe('销售分析.xlsx')
   const path = await download.path()
   expect(path).not.toBeNull()
   expect((await import('node:fs/promises')).stat(path!)).resolves.toMatchObject({ size: expect.any(Number) })
@@ -359,8 +458,8 @@ test('real report-only account cannot reach unauthorized modules', async ({ page
   await loginAs(page, 'report_viewer')
   await page.goto('/system/users')
   await expect(page).toHaveURL(/dashboard/)
-  await expect(page.getByText('企业组织与权限', { exact: true })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '家具销售分析', exact: true })).toBeVisible()
+  await expect(page.getByText('用户与权限', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '销售分析', exact: true })).toBeVisible()
   await page.goto('/reports/sales')
   await expect(page.locator('.report-kpis')).toBeVisible()
   monitor.assertClean()
@@ -375,7 +474,7 @@ test('real customer and supplier lifecycles feed dynamic lookups and preserve re
   await page.goto('/customers')
   await page.getByRole('button', { name: '新增', exact: true }).click()
   await fillDrawerField(page, '客户名称', customerName)
-  await selectDrawerOption(page, '客户类型', '工程客户')
+  await selectDrawerOption(page, '客户类型', '科技企业')
   await fillDrawerField(page, '联系人', '测试联系人')
   await fillDrawerField(page, '联系电话', '13900001001')
   await selectDrawerOption(page, '状态', '正常')
@@ -429,7 +528,7 @@ test('real customer and supplier lifecycles feed dynamic lookups and preserve re
   await page.goto('/suppliers')
   await page.getByRole('button', { name: '新增', exact: true }).click()
   await fillDrawerField(page, '供应商名称', supplierName)
-  await selectDrawerOption(page, '供应品类', '板材与木料')
+  await selectDrawerOption(page, '供应品类', '原材料供应商')
   await fillDrawerField(page, '联系人', '测试供应商联系人')
   await fillDrawerField(page, '联系电话', '13900002001')
   await selectDrawerOption(page, '状态', '正常')
@@ -532,7 +631,7 @@ test('real inventory workflow changes exact available stock and rejects overdraw
   await page.goto('/inventory/list')
   const initialItem = (await browserApi<{ quantity: number; availableQuantity: number }>(page, '/api/inventory/items/1')).payload.data
   const initial = initialItem.availableQuantity
-  let row = rowContaining(page, 'FG-SOFA-001')
+  let row = rowContaining(page, 'FG-CABINET-001')
   await row.getByRole('button', { name: '更多', exact: true }).click()
   await page.getByRole('menuitem', { name: '入库', exact: true }).click()
   const stockInInput = page.locator('.el-dialog:visible .el-input-number input')
@@ -551,7 +650,7 @@ test('real inventory workflow changes exact available stock and rejects overdraw
   expect(afterStockIn.quantity).toBe(initialItem.quantity + 3)
   expect(afterStockIn.availableQuantity).toBe(initial + 3)
 
-  row = rowContaining(page, 'FG-SOFA-001')
+  row = rowContaining(page, 'FG-CABINET-001')
   await row.getByRole('button', { name: '更多', exact: true }).click()
   await page.getByRole('menuitem', { name: '出库', exact: true }).click()
   await page.locator('.el-dialog:visible .el-input-number input').fill('2')
@@ -579,7 +678,7 @@ test('real production workflow exposes only legal actions through completion', a
   await loginAs(page, 'admin')
   await page.goto('/production/orders')
   await page.getByRole('button', { name: '新增', exact: true }).click()
-  await fillDrawerField(page, '家具款式', productName)
+  await fillDrawerField(page, '产品名称', productName)
   await fillDrawerField(page, '计划数量', 7)
   await fillDrawerField(page, '计划开工日', '2026-08-16')
   await fillDrawerField(page, '预计完工日', '2026-08-20')
@@ -669,8 +768,8 @@ test('real user workflow enforces one report role, token invalidation and passwo
   await loginWith(userPage, username, '123456')
   const userSidebar = userPage.locator('.app-sidebar')
   await expect(userSidebar.getByRole('button', { name: '经营看板', exact: true })).toBeVisible()
-  await expect(userSidebar.getByRole('button', { name: '家具销售分析', exact: true })).toBeVisible()
-  for (const hiddenGroup of ['家具销售订单', '原材料采购单', '成品与物料库存', '家具生产任务', '客户回款管理', '经销商与定制客户', '原料与配件供应商', '企业组织与权限']) {
+  await expect(userSidebar.getByRole('button', { name: '销售分析', exact: true })).toBeVisible()
+  for (const hiddenGroup of ['销售订单', '采购订单', '库存管理', '生产任务', '应收管理', '客户管理', '供应商管理', '用户与权限']) {
     await expect(userSidebar.getByRole('button', { name: hiddenGroup, exact: true })).toHaveCount(0)
   }
   await userPage.goto('/system/users')
@@ -698,7 +797,7 @@ test('real user workflow enforces one report role, token invalidation and passwo
   const resetPage = await resetContext.newPage()
   const resetMonitor = monitorUnexpectedIssues(resetPage)
   await loginWith(resetPage, username, '123456')
-  await expect(resetPage.getByRole('button', { name: '家具销售分析', exact: true })).toBeVisible()
+  await expect(resetPage.getByRole('button', { name: '销售分析', exact: true })).toBeVisible()
   resetMonitor.assertClean()
   await resetContext.close()
 

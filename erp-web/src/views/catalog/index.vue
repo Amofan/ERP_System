@@ -21,7 +21,7 @@ const drawerMode = ref<'create' | 'edit' | 'view'>('create')
 const current = ref<CatalogItem | null>(null)
 const canCreate = computed(() => auth.hasPermission('inventory:item:create'))
 const canUpdate = computed(() => auth.hasPermission('inventory:item:update'))
-const typeLabels: Record<ItemType, string> = { FINISHED_GOOD: '成品家具', BOARD: '板材与木料', HARDWARE: '五金配件', FABRIC: '面料与软装', PAINT: '油漆与涂料', PACKAGING: '包装辅料', OTHER_MATERIAL: '其他生产物料' }
+const typeLabels: Record<ItemType, string> = { FINISHED_GOOD: '成品', RAW_MATERIAL: '原材料', COMPONENT: '零部件', CONSUMABLE: '辅料与耗材', PACKAGING: '包装材料', OTHER_MATERIAL: '其他物料' }
 
 const load = async () => {
   loading.value = true; error.value = ''
@@ -46,12 +46,13 @@ onMounted(load)
 
 <template>
   <section class="catalog-page">
-    <header class="page-heading"><div><h1>家具产品与物料</h1><p>统一维护成品家具、板材、五金、面料与包装辅料。</p></div><el-button v-if="canCreate" type="primary" :icon="Plus" @click="open('create')">新增产品/物料</el-button></header>
+    <header class="page-heading"><div><h1>产品与物料</h1><p>统一维护成品、原材料、零部件、辅料与包装材料。</p></div><el-button v-if="canCreate" type="primary" :icon="Plus" @click="open('create')">新增产品/物料</el-button></header>
     <div class="filter-bar">
-      <el-select v-model="query.itemType" clearable placeholder="物品类型"><el-option label="成品家具" value="FINISHED_GOOD" /><el-option v-for="type in (['BOARD','HARDWARE','FABRIC','PAINT','PACKAGING','OTHER_MATERIAL'] as ItemType[])" :key="type" :label="typeLabels[type]" :value="type" /></el-select>
+      <el-select v-model="query.itemType" clearable placeholder="物品类型"><el-option v-for="type in (['FINISHED_GOOD','RAW_MATERIAL','COMPONENT','CONSUMABLE','PACKAGING','OTHER_MATERIAL'] as ItemType[])" :key="type" :label="typeLabels[type]" :value="type" /></el-select>
       <el-input v-model="query.sku" clearable placeholder="SKU" />
       <el-input v-model="query.productName" clearable placeholder="名称" />
       <el-input v-model="query.seriesName" clearable placeholder="产品系列" />
+      <el-select v-model="query.status" clearable placeholder="状态"><el-option label="正常" value="ACTIVE" /><el-option label="停用" value="DISABLED" /></el-select>
       <div class="filter-actions"><el-button type="primary" :icon="Search" @click="query.page = 1; load()">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button></div>
     </div>
     <div class="table-region">
@@ -80,7 +81,7 @@ onMounted(load)
 .page-heading { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--erp-border); }
 .page-heading h1 { margin: 0; color: var(--erp-text); font-size: 18px; font-weight: 600; }
 .page-heading p { margin: 6px 0 0; color: var(--erp-secondary); font-size: 12px; }
-.filter-bar { display: grid; grid-template-columns: repeat(4, minmax(120px, 180px)) 1fr; gap: 12px; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--erp-border); }
+.filter-bar { display: grid; grid-template-columns: repeat(5, minmax(120px, 180px)) 1fr; gap: 12px; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--erp-border); }
 .filter-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .filter-actions .el-button { margin: 0; }
 .table-region { padding: 16px 24px 0; overflow-x: auto; }

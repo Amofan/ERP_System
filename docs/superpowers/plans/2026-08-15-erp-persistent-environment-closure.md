@@ -8,6 +8,10 @@
 
 **Tech Stack:** Java 17、Maven 3.9、Spring Boot 3.5、Flyway、MySQL 8.4、Redis 7.4、Docker Compose、Vue 3、Playwright、PowerShell。
 
+## 后续状态（2026-08-26）
+
+本文保留 2026-08-15 的审批与安全历史，不再作为当前迁移指令。经后续明确用户批准，持久 Compose `erp` schema 已从本文记录的 V2 状态推进至 Flyway V4；常规 Compose 后端仍保持 `FLYWAY_ENABLED=false`。当前验证与风险见 `docs/audits/2026-08-26-generic-product-bom-gap-closure-verification.md`。
+
 ## Global Constraints
 
 - 当前日期为 `2026-08-15`；所有证据写入绝对日期、命令、退出码和计数。

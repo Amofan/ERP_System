@@ -94,16 +94,16 @@ const exportReport = async () => {
   exporting.value = true
   try {
     const result = await apiAdapter.export('reports', reportQuery())
-    if (apiAdapter.isMock) downloadCsv('家具销售分析-mock', result as Record<string, unknown>[])
-    else downloadBlob('家具销售分析.xlsx', result as Blob)
+    if (apiAdapter.isMock) downloadCsv('销售分析-mock', result as Record<string, unknown>[])
+    else downloadBlob('销售分析.xlsx', result as Blob)
   } catch (exception) {
     if (!wasRequestErrorNotified(exception)) ElMessage.error(exception instanceof Error ? exception.message : '报表导出失败')
   }
   finally { exporting.value = false }
 }
 const kpis = computed(() => data.value ? [
-  { label: '家具订单额', value: data.value.summary.salesAmount, format: 'money' },
-  { label: '家具销售成本', value: data.value.summary.costAmount, format: 'money' },
+  { label: '销售订单额', value: data.value.summary.salesAmount, format: 'money' },
+  { label: '销售成本', value: data.value.summary.costAmount, format: 'money' },
   { label: '毛利额', value: data.value.summary.grossProfit, format: 'money' },
   { label: '毛利率', value: data.value.summary.grossMargin, format: 'percent' },
 ] : [])
@@ -113,11 +113,6 @@ const hasActiveFilters = computed(() => Boolean(
 const useMockVisualStyle = computed(() => apiAdapter.isMock && !hasActiveFilters.value)
 const reportTrend = computed(() => data.value?.trend ?? [])
 const reportCategories = computed(() => data.value?.category ?? [])
-const reportCategoryTotal = computed(() => reportCategories.value.reduce((total, item) => total + Number(item.value), 0))
-const reportCategoryShare = (name: string) => {
-  const value = Number(reportCategories.value.find((item) => item.name === name)?.value ?? 0)
-  return reportCategoryTotal.value ? value * 100 / reportCategoryTotal.value : 0
-}
 const formatReportMoney = (value: number) => new Intl.NumberFormat('zh-CN', {
   style: 'currency', currency: 'CNY', maximumFractionDigits: 0,
 }).format(value)
@@ -136,17 +131,9 @@ const trendOption = computed<EChartsOption>(() => ({
   ],
 }))
 const ratioOption = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'item' }, legend: {
-    orient: 'vertical', right: useMockVisualStyle.value ? 28 : 5, top: useMockVisualStyle.value ? '27%' : 'center',
-    icon: useMockVisualStyle.value ? 'circle' : undefined, itemWidth: useMockVisualStyle.value ? 8 : undefined,
-    itemHeight: useMockVisualStyle.value ? 8 : undefined, itemGap: useMockVisualStyle.value ? 39 : undefined,
-    textStyle: { fontSize: useMockVisualStyle.value ? 16 : 10 },
-    formatter: useMockVisualStyle.value
-      ? (name: string) => `${name}      ${reportCategoryShare(name).toFixed(1)}%`
-      : undefined,
-  },
+  tooltip: { trigger: 'item' },
   color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
-  series: [{ type: 'pie', radius: ['50.75%', '73%'], center: ['28%', useMockVisualStyle.value ? '47.25%' : '50%'], label: { show: false }, data: reportCategories.value }],
+  series: [{ type: 'pie', radius: ['50.75%', '73%'], center: ['50%', '50%'], label: { show: false }, data: reportCategories.value }],
 }))
 const categoryOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:10,right:10,bottom:8,containLabel:true}, xAxis:{type:'category',data:data.value?.category.map(item=>item.name),axisLabel:{fontSize:10,interval:0}}, yAxis:{type:'value',splitLine:{lineStyle:{color:'#eef1f5'}}}, series:[{type:'bar',data:data.value?.category.map(item=>item.value),itemStyle:{color:'#21b890',borderRadius:[3,3,0,0]}}] }))
 const customerOption = computed<EChartsOption>(() => ({ tooltip:{trigger:'axis'}, grid:{left:12,right:14,bottom:8,containLabel:true}, xAxis:{type:'value',axisLabel:{formatter:compactAxisAmount},splitLine:{lineStyle:{color:'#eef1f5'}}}, yAxis:{type:'category',inverse:true,data:data.value?.customerTop.map(item=>item.name),axisLabel:{fontSize:9,width:90,overflow:'truncate'}}, series:[{type:'bar',data:data.value?.customerTop.map(item=>item.value),itemStyle:{color:'#7c5cfc',borderRadius:[0,3,3,0]}}] }))
@@ -160,19 +147,19 @@ onMounted(() => {
 
 <template>
   <section v-loading="loading" class="report-page erp-card">
-    <header class="report-heading"><span>经营分析</span><h1>家具销售分析</h1></header>
+    <header class="report-heading"><span>经营分析</span><h1>销售分析</h1></header>
     <div class="filters">
       <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
       <div class="lookup-filter"><el-autocomplete v-model="customerText" :fetch-suggestions="loadCustomers" value-key="label" placeholder="客户/经销商" clearable :loading="lookupLoading.customers" @input="onCustomerInput" @select="selectCustomer" /><div v-if="lookupError.customers" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="retryCustomers">重试</el-button></div></div>
-      <div class="lookup-filter"><el-select v-model="query.category" aria-label="家具品类" placeholder="家具品类" clearable :loading="lookupLoading.categories"><el-option v-for="category in categoryOptions" :key="category.value" :label="category.label" :value="category.value" :disabled="category.disabled" /></el-select><div v-if="lookupError.categories" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('categories')">重试</el-button></div></div>
+      <div class="lookup-filter"><el-select v-model="query.category" aria-label="产品品类" placeholder="产品品类" clearable :loading="lookupLoading.categories"><el-option v-for="category in categoryOptions" :key="category.value" :label="category.label" :value="category.value" :disabled="category.disabled" /></el-select><div v-if="lookupError.categories" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('categories')">重试</el-button></div></div>
       <div class="lookup-filter"><el-select v-model="query.salespersonId" aria-label="销售人员" placeholder="销售人员" clearable :loading="lookupLoading.salespersons"><el-option v-for="salesperson in salespersonOptions" :key="salesperson.value" :label="salesperson.label" :value="salesperson.value" :disabled="salesperson.disabled" /></el-select><div v-if="lookupError.salespersons" class="lookup-error"><span>名称加载失败</span><el-button link type="primary" @click="loadFilterLookup('salespersons')">重试</el-button></div></div>
       <el-button type="primary" :icon="Search" :loading="loading" @click="load(true)">查询</el-button><el-button :icon="Refresh" @click="reset">重置</el-button><el-button :icon="Download" :loading="exporting" :disabled="exporting" @click="exportReport">导出</el-button>
     </div>
     <el-alert v-if="error" class="report-error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重新加载</el-button></el-alert>
     <template v-if="data">
       <div class="report-kpis"><div v-for="item in kpis" :key="item.label"><span>{{ item.label }}</span><strong>{{ item.format === 'money' ? formatReportMoney(item.value) : `${item.value}%` }}</strong></div></div>
-      <div class="report-charts"><article><h2>家具销售趋势</h2><EChart :option="trendOption" label="月度家具销售额与成本趋势组合图" /></article><article><h2>家具品类占比</h2><EChart :option="ratioOption" label="各家具品类销售占比环形图" /></article><article><h2>产品系列销售</h2><EChart :option="categoryOption" label="各家具产品系列销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户与经销商销售额排名横向柱状图" /></article></div>
-      <div class="report-table"><h2>家具销售明细</h2><el-table v-if="data.details.total" :data="data.details.records"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="家具订单数"/><el-table-column label="订单金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="销售成本"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table><EmptyState v-else message="暂无家具销售明细" /><el-pagination v-if="data.details.total" v-model:current-page="query.page" v-model:page-size="query.pageSize" class="report-pagination" background layout="total, sizes, prev, pager, next" :total="data.details.total" :page-sizes="[10, 20, 50, 100]" @current-change="changePage" @size-change="changePageSize" /></div>
+      <div class="report-charts"><article><h2>销售趋势</h2><EChart :option="trendOption" label="月度销售额与成本趋势组合图" /></article><article><h2>产品品类占比</h2><EChart :option="ratioOption" label="各产品品类销售占比环形图" /></article><article><h2>产品系列销售</h2><EChart :option="categoryOption" label="各产品系列销售额柱状图" /></article><article><h2>客户销售 Top10</h2><EChart :option="customerOption" label="客户销售额排名横向柱状图" /></article></div>
+      <div class="report-table"><h2>销售明细</h2><el-table v-if="data.details.total" :data="data.details.records"><el-table-column prop="month" label="月份"/><el-table-column prop="orderCount" label="订单数"/><el-table-column label="订单金额"><template #default="{row}">{{formatMoney(row.salesAmount)}}</template></el-table-column><el-table-column label="销售成本"><template #default="{row}">{{formatMoney(row.costAmount)}}</template></el-table-column><el-table-column label="毛利额"><template #default="{row}">{{formatMoney(row.grossProfit)}}</template></el-table-column><el-table-column label="毛利率"><template #default="{row}">{{row.grossMargin}}%</template></el-table-column></el-table><EmptyState v-else message="暂无销售明细" /><el-pagination v-if="data.details.total" v-model:current-page="query.page" v-model:page-size="query.pageSize" class="report-pagination" background layout="total, sizes, prev, pager, next" :total="data.details.total" :page-sizes="[10, 20, 50, 100]" @current-change="changePage" @size-change="changePageSize" /></div>
     </template>
   </section>
 </template>

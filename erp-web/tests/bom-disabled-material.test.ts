@@ -34,6 +34,6 @@ describe('disabled production materials', () => {
       finishedItemId: 1,
       versionNo: 'DISABLED-MATERIAL',
       items: [{ materialItemId: 4, quantity: 1, lossRate: 0, unit: '副', sequenceNo: 1 }],
-    })).rejects.toThrow('BOM 明细不能使用已停用物料')
+    })).rejects.toThrow('BOM 明细只能选择启用的生产物料')
   })
 })

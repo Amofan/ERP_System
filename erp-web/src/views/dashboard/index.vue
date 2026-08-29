@@ -13,19 +13,25 @@ const data = ref<DashboardData | null>(null)
 const range = ref<DashboardRange>('6m')
 const iconFor = (name: string) => Icons[name as keyof typeof Icons]
 const salesOrderAmount = computed(() => data.value?.summary.find((item) => item.key === 'salesOrderAmount')?.value ?? 0)
+const productRatioTotal = computed(() => data.value?.productRatio.reduce((total, item) => total + Math.max(0, Number(item.value) || 0), 0) ?? 0)
 const dashboardKpis = computed(() => {
   if (!data.value) return []
   const summary = data.value.summary
   const item = (key: string) => summary.find((entry) => entry.key === key)
   const todoCount = (keyword: string) => data.value?.todos.find((todo) => todo.label.includes(keyword))?.count ?? 0
   return [
-    { ...(item('salesOrderAmount') ?? summary[0]), key: 'monthlyFurnitureOrders', label: '本月家具订单额', count: false },
-    { ...(item('productionOrderCount') ?? summary[0]), key: 'pendingProduction', label: '待生产任务', value: todoCount('待生产家具'), count: true, available: false },
+    { ...(item('salesOrderAmount') ?? summary[0]), key: 'monthlySalesOrders', label: '本月销售订单额', count: false },
+    { ...(item('productionOrderCount') ?? summary[0]), key: 'pendingProduction', label: '待生产任务', value: todoCount('待生产任务'), count: true, available: false },
     { ...(item('inventoryValue') ?? summary[0]), key: 'inventoryWarnings', label: '库存预警', value: data.value.inventoryAlerts.length, count: true, available: false },
     { ...(item('receivableAmount') ?? summary[0]), key: 'pendingReceivables', label: '待回款金额', count: false },
   ]
 })
 const formatKpiMoney = (value: number) => `¥${formatNumber(value)}`
+const formatProductRatioLegend = (name: string) => {
+  const value = Math.max(0, Number(data.value?.productRatio.find((item) => item.name === name)?.value) || 0)
+  const percentage = productRatioTotal.value > 0 ? (value / productRatioTotal.value) * 100 : 0
+  return `${name}  ${percentage.toFixed(1)}%`
+}
 const todoIconFor = (label: string) => iconFor(label.includes('销售') ? 'Tickets' : label.includes('采购') ? 'ShoppingCart' : label.includes('库存') ? 'Warning' : label.includes('生产') ? 'SetUp' : 'Wallet')
 const momPresentation = (change: number) => {
   const value = Math.abs(change).toFixed(1)
@@ -43,8 +49,8 @@ const trendOption = computed<EChartsOption>(() => ({
 }))
 
 const ratioOption = computed<EChartsOption>(() => ({
-  tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
-  legend: { orient: 'vertical', right: 2, top: 'center', itemWidth: 8, itemHeight: 8, formatter: (name: string) => `${name}  ${data.value?.productRatio.find((item) => item.name === name)?.value ?? 0}%`, textStyle: { color: '#667085', fontSize: 10 } },
+  tooltip: { trigger: 'item', formatter: '{b}: {d}%' },
+  legend: { orient: 'vertical', right: 2, top: 'center', itemWidth: 8, itemHeight: 8, formatter: formatProductRatioLegend, textStyle: { color: '#667085', fontSize: 10 } },
   color: ['#5b8ff9', '#5ad8a6', '#f6bd16', '#7c5cfc', '#9ca3af'],
   series: [{ type: 'pie', radius: ['46%', '68%'], center: ['32%', '51%'], label: { show: false }, data: data.value?.productRatio }],
 }))
@@ -89,7 +95,7 @@ onMounted(load)
       <el-button size="small" @click="load">重新加载</el-button>
     </el-alert>
     <template v-else-if="data">
-      <header class="dashboard-heading"><div><span>DX FURNITURE</span><h1>东兴家具经营看板</h1></div><p>今日经营概览</p></header>
+      <header class="dashboard-heading"><div><span>ERP MANAGEMENT</span><h1>ERP经营看板</h1></div><p>今日经营概览</p></header>
       <div class="kpi-grid">
         <article v-for="item in dashboardKpis" :key="item.key" class="kpi-card erp-card">
           <span class="kpi-icon" :style="{ background: item.color }">
@@ -105,12 +111,12 @@ onMounted(load)
       </div>
       <div class="chart-grid">
         <article class="panel trend-panel erp-card">
-          <header><strong>家具销售趋势</strong><el-select :model-value="range" size="small" style="width: 92px" @update:model-value="changeRange"><el-option label="近6个月" value="6m" /><el-option label="近9个月" value="9m" /><el-option label="近12个月" value="12m" /></el-select></header>
-          <EChart :option="trendOption" :label="`${range}家具销售额趋势折线图`" />
+          <header><strong>销售趋势</strong><el-select :model-value="range" size="small" style="width: 92px" @update:model-value="changeRange"><el-option label="近6个月" value="6m" /><el-option label="近9个月" value="9m" /><el-option label="近12个月" value="12m" /></el-select></header>
+          <EChart :option="trendOption" :label="`${range}销售额趋势折线图`" />
         </article>
         <article class="panel ratio-panel erp-card">
-          <header><strong>家具品类占比</strong></header>
-          <div class="ratio-wrap"><EChart :option="ratioOption" label="各家具品类销售额占比环形图" /><div class="ratio-total"><b><span aria-hidden="true">{{ formatKpiMoney(salesOrderAmount) }}</span><span class="sr-only">{{ formatMoney(salesOrderAmount) }}</span></b><span>订单总额</span></div></div>
+          <header><strong>产品品类占比</strong></header>
+          <div class="ratio-wrap"><EChart :option="ratioOption" label="各产品品类销售额占比环形图" /><div class="ratio-total"><b><span aria-hidden="true">{{ formatKpiMoney(salesOrderAmount) }}</span><span class="sr-only">{{ formatMoney(salesOrderAmount) }}</span></b><span>订单总额</span></div></div>
         </article>
         <article class="panel todo-panel erp-card">
           <header><strong>待办事项</strong><RouterLink class="panel-more" to="/sales/orders">更多</RouterLink></header>
@@ -120,7 +126,7 @@ onMounted(load)
       <div class="bottom-grid">
         <article class="panel erp-card">
           <header><strong>最新业务单据</strong><RouterLink class="panel-more" to="/sales/orders">更多</RouterLink></header>
-          <nav class="document-tabs" aria-label="业务单据分类"><span class="active">家具销售订单</span><span>原材料采购</span><span>生产任务</span><span>成品入库</span></nav>
+          <nav class="document-tabs" aria-label="业务单据分类"><span class="active">销售订单</span><span>采购订单</span><span>生产任务</span><span>成品入库</span></nav>
           <el-table :data="data.recentDocuments" size="small">
             <el-table-column prop="orderNo" label="订单编号" min-width="120" />
             <el-table-column prop="customerName" label="客户/经销商" min-width="150" show-overflow-tooltip />

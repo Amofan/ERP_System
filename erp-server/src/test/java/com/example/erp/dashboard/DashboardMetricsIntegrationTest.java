@@ -2,6 +2,8 @@ package com.example.erp.dashboard;
 
 import com.example.erp.inventory.dto.StockOperationRequest;
 import com.example.erp.inventory.service.InventoryService;
+import com.example.erp.dashboard.service.impl.DashboardServiceImpl;
+import com.example.erp.dashboard.vo.DashboardRange;
 import com.example.erp.security.ErpUserPrincipal;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -93,6 +95,34 @@ class DashboardMetricsIntegrationTest {
     }
 
     @Test
+    void utcInstantBeforeShanghaiJulyUsesJuneForSummaryAndTrend() {
+        clearBusinessDocuments();
+        insertSales("SO-MAY", LocalDate.of(2024, 5, 1), new BigDecimal("1.00"));
+        insertSales("SO-JUNE", LocalDate.of(2024, 6, 1), new BigDecimal("4.00"));
+        insertSales("SO-JULY", LocalDate.of(2024, 7, 1), new BigDecimal("4.00"));
+
+        DashboardServiceImpl beforeShanghaiJuly = dashboardServiceAt("2024-06-30T15:59:59Z");
+        assertThat(beforeShanghaiJuly.summary().salesMoM()).isEqualByComparingTo("300.0");
+        assertThat(beforeShanghaiJuly.salesTrend(DashboardRange.SIX_MONTHS))
+            .extracting(point -> point.month())
+            .containsExactly("2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06");
+    }
+
+    @Test
+    void utcInstantAtShanghaiJulyUsesJulyForSummaryAndTrend() {
+        clearBusinessDocuments();
+        insertSales("SO-MAY", LocalDate.of(2024, 5, 1), new BigDecimal("1.00"));
+        insertSales("SO-JUNE", LocalDate.of(2024, 6, 1), new BigDecimal("4.00"));
+        insertSales("SO-JULY", LocalDate.of(2024, 7, 1), new BigDecimal("4.00"));
+
+        DashboardServiceImpl atShanghaiJuly = dashboardServiceAt("2024-06-30T16:00:00Z");
+        assertThat(atShanghaiJuly.summary().salesMoM()).isEqualByComparingTo("0.0");
+        assertThat(atShanghaiJuly.salesTrend(DashboardRange.SIX_MONTHS))
+            .extracting(point -> point.month())
+            .containsExactly("2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07");
+    }
+
+    @Test
     void summaryUsesZeroForBothEmptyMonthsAndOneHundredWhenOnlyCurrentMonthExists() throws Exception {
         clearBusinessDocuments();
         insertPurchase("PO-CURRENT", LocalDate.of(2024, 7, 1), new BigDecimal("100.00"));
@@ -123,7 +153,9 @@ class DashboardMetricsIntegrationTest {
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void transactionalInventoryWriteClearsEveryPrewarmedDashboardCacheAndRefreshesSummary() throws Exception {
-        summary();
+        BigDecimal initialInventoryValue = summary().path("inventoryValue").decimalValue();
+        BigDecimal unitCost = jdbc.queryForObject(
+            "SELECT unit_cost FROM inventory_item WHERE id = 1", BigDecimal.class);
         mvc.perform(get("/api/dashboard/product-sales-ratio")).andExpect(status().isOk());
         mvc.perform(get("/api/dashboard/sales-trend").param("range", "6m")).andExpect(status().isOk());
         mvc.perform(get("/api/dashboard/sales-trend").param("range", "9m")).andExpect(status().isOk());
@@ -135,7 +167,8 @@ class DashboardMetricsIntegrationTest {
         inventoryService.stockIn(new StockOperationRequest(1L, 2, "DASHBOARD-CACHE-TEST", "cache invalidation"));
 
         assertDashboardCachesCleared();
-        assertThat(summary().path("inventoryValue").decimalValue()).isEqualByComparingTo("294680.00");
+        BigDecimal expectedInventoryValue = initialInventoryValue.add(unitCost.multiply(BigDecimal.valueOf(2)));
+        assertThat(summary().path("inventoryValue").decimalValue()).isEqualByComparingTo(expectedInventoryValue);
     }
 
     private JsonNode summary() throws Exception {
@@ -143,6 +176,10 @@ class DashboardMetricsIntegrationTest {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(body).path("data");
+    }
+
+    private DashboardServiceImpl dashboardServiceAt(String utcInstant) {
+        return new DashboardServiceImpl(jdbc, Clock.fixed(Instant.parse(utcInstant), SHANGHAI));
     }
 
     private void assertContinuousTrend(String range, int expectedSize) throws Exception {
